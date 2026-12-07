@@ -1,0 +1,209 @@
+:root {
+  /* Colors: Surfaces & Borders */
+  --color-bg: #0f1115;
+  --color-content-bg: #0b0d11;
+  --color-sidebar-bg: #13161e;
+  --color-header-bg: #181c26;
+  --color-surface: #171a21;
+  --color-surface-elevated: #1e222b;
+  --color-surface-recessed: #12151b;
+  --color-rail-bg-top: #1a1e28;
+  --color-rail-bg-bottom: #13161d;
+  --color-rail-border: #2a303d;
+  --color-rail-sheen: rgba(255, 255, 255, 0.04);
+  --color-border: #282d38;
+  --color-border-strong: #373e4d;
+  --color-chrome-border: #2c3342;
+  --color-chrome-highlight: rgba(255, 255, 255, 0.045);
+  --color-overlay: rgba(15, 17, 21, 0.82);
+  --shadow-rail: 0 14px 36px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --shadow-sidebar: 4px 0 18px rgba(0, 0, 0, 0.25);
+  --shadow-bottom-bar: 0 -8px 24px rgba(0, 0, 0, 0.35);
+  --shadow-content-inset: inset 0 1px 0 rgba(0, 0, 0, 0.45), inset 1px 0 0 rgba(0, 0, 0, 0.35);
+  --shadow-card-hover: 0 10px 28px rgba(0, 0, 0, 0.35);
+
+  /* Layout Dimensions */
+  --header-height: 56px;
+  --sidebar-width: 248px;
+  --bottom-bar-height: 84px;
+
+  /* Colors: Text */
+  --color-text: #eef1f6;
+  --color-text-muted: #939cad;
+  --color-text-subtle: #646e82;
+  --color-text-inverse: #ffffff;
+
+  /* Colors: Action / Button Accent */
+  --color-btn-accent: #5865f2;
+  --color-btn-accent-hover: #6d79f7;
+  --color-btn-accent-soft: rgba(88, 101, 242, 0.14);
+  --color-btn-accent-border: rgba(88, 101, 242, 0.45);
+  --color-btn-accent-text: #ffffff;
+
+  /* Colors: Brand & Accent */
+  --color-accent: #4f8cff;
+  --color-accent-hover: #649bff;
+  --color-accent-purple: #7c5cff;
+  --color-accent-soft: rgba(79, 140, 255, 0.08);
+  --color-accent-soft-md: rgba(79, 140, 255, 0.14);
+  --color-accent-soft-strong: rgba(79, 140, 255, 0.16);
+  --color-accent-border: rgba(79, 140, 255, 0.35);
+  --color-accent-border-subtle: rgba(79, 140, 255, 0.28);
+  --color-accent-glow: rgba(79, 140, 255, 0.32);
+  --color-accent-ambient: rgba(79, 140, 255, 0.12);
+  --color-hero-grad-start: rgba(79, 140, 255, 0.1);
+  --color-hero-grad-end: rgba(124, 92, 255, 0.06);
+
+  /* Colors: Tool Accents */
+  --color-tool-cyan: #38bdf8;
+  --color-tool-cyan-soft: rgba(56, 189, 248, 0.13);
+  --color-tool-cyan-soft-strong: rgba(56, 189, 248, 0.22);
+  --color-tool-cyan-border: rgba(56, 189, 248, 0.38);
+  --color-tool-cyan-glow: rgba(56, 189, 248, 0.34);
+  --color-tool-cyan-ambient: rgba(56, 189, 248, 0.12);
+
+  --color-tool-orange: #fb923c;
+  --color-tool-orange-soft: rgba(251, 146, 60, 0.13);
+  --color-tool-orange-soft-strong: rgba(251, 146, 60, 0.22);
+  --color-tool-orange-border: rgba(251, 146, 60, 0.38);
+  --color-tool-orange-glow: rgba(251, 146, 60, 0.34);
+  --color-tool-orange-ambient: rgba(251, 146, 60, 0.12);
+
+  --color-tool-violet: #a78bfa;
+  --color-tool-violet-soft: rgba(167, 139, 250, 0.13);
+  --color-tool-violet-soft-strong: rgba(167, 139, 250, 0.22);
+  --color-tool-violet-border: rgba(167, 139, 250, 0.38);
+  --color-tool-violet-glow: rgba(167, 139, 250, 0.34);
+  --color-tool-violet-ambient: rgba(167, 139, 250, 0.12);
+
+  --color-tool-rose: #fb7185;
+  --color-tool-rose-soft: rgba(251, 113, 133, 0.13);
+  --color-tool-rose-soft-strong: rgba(251, 113, 133, 0.22);
+  --color-tool-rose-border: rgba(251, 113, 133, 0.38);
+  --color-tool-rose-glow: rgba(251, 113, 133, 0.34);
+  --color-tool-rose-ambient: rgba(251, 113, 133, 0.12);
+
+  --color-tool-emerald: #34d399;
+  --color-tool-emerald-soft: rgba(52, 211, 153, 0.13);
+  --color-tool-emerald-soft-strong: rgba(52, 211, 153, 0.22);
+  --color-tool-emerald-border: rgba(52, 211, 153, 0.38);
+  --color-tool-emerald-glow: rgba(52, 211, 153, 0.34);
+  --color-tool-emerald-ambient: rgba(52, 211, 153, 0.12);
+
+  /* Default active tool variables (fallback to brand accent) */
+  --tool-color: var(--color-accent-hover);
+  --tool-soft: var(--color-accent-soft-md);
+  --tool-soft-strong: var(--color-accent-soft-strong);
+  --tool-border: var(--color-accent-border);
+  --tool-glow: var(--color-accent-glow);
+  --tool-ambient: var(--color-accent-ambient);
+
+  /* Colors: Semantic Status */
+  --color-success: #34d399;
+  --color-success-soft: rgba(52, 211, 153, 0.1);
+  --color-success-soft-md: rgba(52, 211, 153, 0.14);
+  --color-success-border: rgba(52, 211, 153, 0.35);
+  --color-success-text: #a7f3d0;
+
+  --color-warning: #fbbf24;
+  --color-warning-soft: rgba(251, 191, 36, 0.1);
+  --color-warning-soft-md: rgba(251, 191, 36, 0.14);
+  --color-warning-border: rgba(251, 191, 36, 0.35);
+  --color-warning-text: #fde68a;
+
+  --color-danger: #f87171;
+  --color-danger-soft: rgba(248, 113, 113, 0.1);
+  --color-danger-border: rgba(248, 113, 113, 0.35);
+  --color-danger-border-strong: rgba(248, 113, 113, 0.5);
+  --color-danger-text: #fecaca;
+
+  /* Typography */
+  --font-sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+  --font-size-2xs: 10px;
+  --font-size-xs: 11px;
+  --font-size-sm: 12px;
+  --font-size-md: 13px;
+  --font-size-base: 14px;
+  --font-size-lg: 15px;
+  --font-size-xl: 16px;
+  --font-size-2xl: 22px;
+  --font-size-3xl: 24px;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  /* Radii */
+  --radius: 4px;
+
+  /* Transitions */
+  --transition-fast: 0.12s;
+  --transition-base: 0.15s;
+  --transition-slow: 0.25s;
+
+  font-family: var(--font-sans);
+  font-size: var(--font-size-base);
+  color: var(--color-text);
+  background: var(--color-bg);
+  color-scheme: dark;
+}
+
+[data-tool-color="cyan"] {
+  --tool-color: var(--color-tool-cyan);
+  --tool-soft: var(--color-tool-cyan-soft);
+  --tool-soft-strong: var(--color-tool-cyan-soft-strong);
+  --tool-border: var(--color-tool-cyan-border);
+  --tool-glow: var(--color-tool-cyan-glow);
+  --tool-ambient: var(--color-tool-cyan-ambient);
+}
+
+[data-tool-color="orange"] {
+  --tool-color: var(--color-tool-orange);
+  --tool-soft: var(--color-tool-orange-soft);
+  --tool-soft-strong: var(--color-tool-orange-soft-strong);
+  --tool-border: var(--color-tool-orange-border);
+  --tool-glow: var(--color-tool-orange-glow);
+  --tool-ambient: var(--color-tool-orange-ambient);
+}
+
+[data-tool-color="violet"] {
+  --tool-color: var(--color-tool-violet);
+  --tool-soft: var(--color-tool-violet-soft);
+  --tool-soft-strong: var(--color-tool-violet-soft-strong);
+  --tool-border: var(--color-tool-violet-border);
+  --tool-glow: var(--color-tool-violet-glow);
+  --tool-ambient: var(--color-tool-violet-ambient);
+}
+
+[data-tool-color="rose"] {
+  --tool-color: var(--color-tool-rose);
+  --tool-soft: var(--color-tool-rose-soft);
+  --tool-soft-strong: var(--color-tool-rose-soft-strong);
+  --tool-border: var(--color-tool-rose-border);
+  --tool-glow: var(--color-tool-rose-glow);
+  --tool-ambient: var(--color-tool-rose-ambient);
+}
+
+[data-tool-color="emerald"] {
+  --tool-color: var(--color-tool-emerald);
+  --tool-soft: var(--color-tool-emerald-soft);
+  --tool-soft-strong: var(--color-tool-emerald-soft-strong);
+  --tool-border: var(--color-tool-emerald-border);
+  --tool-glow: var(--color-tool-emerald-glow);
+  --tool-ambient: var(--color-tool-emerald-ambient);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+}

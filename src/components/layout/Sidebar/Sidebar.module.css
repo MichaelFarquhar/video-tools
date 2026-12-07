@@ -1,0 +1,410 @@
+.rail {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  background: var(--color-sidebar-bg);
+  border-right: 1px solid var(--color-border);
+  box-shadow: var(--shadow-sidebar);
+  overflow: hidden;
+}
+
+.ambientGlow {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 140px;
+  background: radial-gradient(
+    130% 100% at 15% 0%,
+    var(--tool-ambient) 0%,
+    transparent 72%
+  );
+  pointer-events: none;
+  transition: background var(--transition-slow);
+}
+
+.sidebarHeader {
+  position: relative;
+  z-index: 1;
+  height: var(--header-height);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--color-border);
+  background: linear-gradient(
+    90deg,
+    var(--color-rail-sheen) 0%,
+    transparent 100%
+  );
+  user-select: none;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.brandMark {
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius);
+  background: linear-gradient(
+    135deg,
+    var(--color-accent),
+    var(--color-accent-purple)
+  );
+  display: grid;
+  place-items: center;
+  color: var(--color-text-inverse);
+  flex-shrink: 0;
+  box-shadow: 0 3px 10px var(--color-accent-glow);
+}
+
+.brandCopy {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.brandTitle {
+  font-weight: var(--font-weight-semibold);
+  font-size: var(--font-size-base);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  color: var(--color-text);
+  white-space: nowrap;
+}
+
+.brandSub {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-2xs);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.12em;
+  color: var(--color-text-subtle);
+  white-space: nowrap;
+}
+
+.settingsBtn {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: var(--radius);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-recessed);
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition:
+    background var(--transition-base),
+    border-color var(--transition-base),
+    color var(--transition-base);
+}
+
+.settingsBtn:hover {
+  color: var(--color-text);
+  background: var(--color-surface-elevated);
+  border-color: var(--color-border-strong);
+}
+
+.settingsBtnActive {
+  color: var(--color-text);
+  background: var(--color-accent-soft-md);
+  border-color: var(--color-accent-border);
+}
+
+.railInner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  padding: 16px 12px 12px;
+  gap: 20px;
+}
+
+.primaryNav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.primaryItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 9px 10px;
+  border: none;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.2;
+  cursor: pointer;
+  transition:
+    background var(--transition-base),
+    color var(--transition-base);
+}
+
+.primaryItem:hover:not(.primaryItemActive) {
+  background: var(--color-rail-sheen);
+}
+
+.primaryItemActive {
+  font-weight: var(--font-weight-semibold);
+  background: var(--color-surface-elevated);
+  cursor: default;
+}
+
+.primaryItemLeft {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.primaryIcon {
+  color: var(--color-text-muted);
+  flex-shrink: 0;
+  transition: color var(--transition-base);
+}
+
+.primaryItem:hover .primaryIcon {
+  color: var(--color-text);
+}
+
+.primaryItemActive .primaryIcon {
+  color: var(--color-accent-hover);
+}
+
+.primaryDot {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius);
+  background: transparent;
+  transition:
+    background var(--transition-base),
+    box-shadow var(--transition-base);
+}
+
+.primaryDotActive {
+  background: var(--color-accent-hover);
+  box-shadow: 0 0 6px var(--color-accent-soft-strong);
+}
+
+.modulesBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+  min-height: 0;
+}
+
+.sectionHeader {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 4px;
+}
+
+.sectionLabel {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-2xs);
+  font-weight: var(--font-weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--color-text-subtle);
+}
+
+.sectionLine {
+  flex: 1;
+  height: 1px;
+  background: var(--color-border);
+}
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.cartridge {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 10px;
+  border-radius: var(--radius);
+  background: var(--color-surface-recessed);
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  transition:
+    background var(--transition-base),
+    border-color var(--transition-base);
+}
+
+.cartridge:hover:not(.cartridgeActive) {
+  background: var(--color-surface-elevated);
+  border-color: var(--tool-border);
+}
+
+.cartridgeActive {
+  background: linear-gradient(
+    90deg,
+    var(--tool-soft) 0%,
+    var(--color-surface-elevated) 100%
+  );
+  border-color: var(--tool-border);
+  cursor: default;
+}
+
+.activeBar {
+  position: absolute;
+  left: 0;
+  top: 6px;
+  bottom: 6px;
+  width: 2px;
+  border-radius: var(--radius);
+  background: var(--tool-color);
+  opacity: 0;
+  transition: opacity var(--transition-base);
+}
+
+.cartridgeActive .activeBar {
+  opacity: 1;
+}
+
+.iconTile {
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius);
+  background: var(--tool-soft);
+  border: 1px solid var(--tool-border);
+  color: var(--tool-color);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  transition:
+    background var(--transition-base),
+    box-shadow var(--transition-base);
+}
+
+.cartridge:hover:not(.cartridgeActive) .iconTile {
+  background: var(--tool-soft-strong);
+}
+
+.cartridgeActive .iconTile {
+  background: var(--tool-soft-strong);
+  box-shadow: 0 0 6px var(--tool-soft-strong);
+}
+
+.cartridgeCopy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.cartridgeName {
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.2;
+  color: var(--color-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cartridgeTagline {
+  font-size: var(--font-size-xs);
+  line-height: 1.2;
+  color: var(--color-text-subtle);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.railFooter {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+}
+
+.statusChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 7px 10px;
+  border-radius: var(--radius);
+  background: var(--color-surface-recessed);
+  border: 1px solid var(--color-border);
+}
+
+.led {
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius);
+  flex-shrink: 0;
+}
+
+.ledOk {
+  background: var(--color-success);
+  box-shadow: 0 0 8px var(--color-success-border);
+}
+
+.ledMissing {
+  background: var(--color-warning);
+  box-shadow: 0 0 8px var(--color-warning-border);
+}
+
+.ledPending {
+  background: var(--color-text-muted);
+}
+
+.statusText {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text);
+  white-space: nowrap;
+}
+
+.retryBtn {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: none;
+  border: none;
+  border-left: 1px solid var(--color-border);
+  color: var(--color-accent-hover);
+  font: inherit;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+  padding: 0 0 0 8px;
+}
+
+.retryBtn:hover {
+  text-decoration: underline;
+}

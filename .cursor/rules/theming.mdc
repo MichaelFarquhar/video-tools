@@ -1,0 +1,12 @@
+---
+description: Theme tokens and CSS Modules component styling standard
+globs: src/**/*.{tsx,css}
+alwaysApply: false
+---
+
+# Styling & Theming
+
+- **Theme tokens**: Define all colors, fonts, font sizes, radii, and transitions as CSS variables in `src/theme/theme.css` (imported once in `src/main.tsx`). Never hardcode theme values in component CSS.
+- **Component folders**: Wrap every component and its CSS module in a matching directory:
+  `ComponentName/ComponentName.tsx` + `ComponentName/ComponentName.module.css`
+- **CSS Modules**: Import `styles from "./ComponentName.module.css"` and use camelCase class names. No global component classes outside `theme.css`.

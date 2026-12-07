@@ -1,0 +1,15 @@
+---
+description: Core architecture and general project standards
+alwaysApply: true
+---
+
+# Video Tools
+
+React + TypeScript + Tauri v2 + Rust desktop app.
+
+- **Rust first**: Put FFmpeg/FFprobe, filesystem, and heavy work in `src-tauri/src/`. Keep TS focused on UI state and IPC.
+- **Tools**: Place features in `src/tools/<tool-name>/` and register in `src/tools/registry.ts`.
+- **No barrel exports**: Do not create `index.ts`/`index.tsx` barrel files for components unless explicitly requested; import directly from component files.
+- **React**: Functional components and hooks only; keep components small and focused.
+- **TypeScript**: Strict types, explicit IPC interfaces, low dependencies.
+- **Rust**: Edition 2024, `Result<T, String>` from Tauri commands, `tauri::async_runtime::spawn_blocking` for blocking IO/FFmpeg.
