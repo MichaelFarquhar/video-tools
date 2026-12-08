@@ -36,11 +36,11 @@ import {
   VIDEO_EXTENSIONS,
   fileStem,
   formatBytes,
-  parentDir,
   probeVideos,
   readVideoMetadata,
   saveVideoMetadata,
 } from "../../../lib/ffmpeg";
+import { type SaveMode, resolveOutputDir } from "../../../lib/settings";
 import type { ToolProps } from "../../types";
 import { ChaptersPanel } from "../ChaptersPanel/ChaptersPanel";
 import { ContainerTagsPanel } from "../ContainerTagsPanel/ContainerTagsPanel";
@@ -49,7 +49,6 @@ import { StreamsPanel } from "../StreamsPanel/StreamsPanel";
 import styles from "./MetadataTool.module.css";
 
 type MetadataTab = "container" | "streams" | "chapters" | "cover";
-type SaveMode = "new_file" | "overwrite";
 
 function cloneMetadataState(meta: VideoMetadata) {
   return {
@@ -66,7 +65,7 @@ function cloneMetadataState(meta: VideoMetadata) {
   };
 }
 
-export function MetadataTool({ ffmpegStatus }: ToolProps) {
+export function MetadataTool({ ffmpegStatus, settings }: ToolProps) {
   const [video, setVideo] = useState<VideoInfo | null>(null);
   const [sourceMeta, setSourceMeta] = useState<VideoMetadata | null>(null);
 
@@ -80,7 +79,7 @@ export function MetadataTool({ ffmpegStatus }: ToolProps) {
   const [coverPreviewUrl, setCoverPreviewUrl] = useState<string | null>(null);
 
   const [activeTab, setActiveTab] = useState<MetadataTab>("container");
-  const [saveMode, setSaveMode] = useState<SaveMode>("new_file");
+  const [saveMode, setSaveMode] = useState<SaveMode>(settings.defaultSaveMode);
 
   // Status state
   const [isLoading, setIsLoading] = useState(false);
@@ -181,7 +180,7 @@ export function MetadataTool({ ffmpegStatus }: ToolProps) {
     const overwrite = saveMode === "overwrite";
 
     if (!overwrite) {
-      const baseDir = parentDir(video.path);
+      const baseDir = resolveOutputDir(settings, video.path);
       const stem = fileStem(video.path);
       const ext = video.extension || "mp4";
       const defaultPath = baseDir
@@ -235,6 +234,9 @@ export function MetadataTool({ ffmpegStatus }: ToolProps) {
       );
 
       setResult(res);
+      if (settings.autoRevealOutput) {
+        void revealItemInDir(res.outputPath);
+      }
 
       // Refresh metadata from disk after overwriting so the editor stays in sync
       if (res.overwritten) {

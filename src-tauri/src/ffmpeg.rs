@@ -1,3 +1,4 @@
+use crate::settings;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::fs;
@@ -17,6 +18,24 @@ pub fn silent_command(program: &str) -> Command {
     #[cfg(windows)]
     cmd.creation_flags(CREATE_NO_WINDOW);
     cmd
+}
+
+pub fn ffmpeg_command() -> Command {
+    let custom = settings::current_settings().ffmpeg_path;
+    if custom.is_empty() {
+        silent_command("ffmpeg")
+    } else {
+        silent_command(&custom)
+    }
+}
+
+pub fn ffprobe_command() -> Command {
+    let custom = settings::current_settings().ffprobe_path;
+    if custom.is_empty() {
+        silent_command("ffprobe")
+    } else {
+        silent_command(&custom)
+    }
 }
 
 pub fn run_ffmpeg(cmd: &mut Command, fallback_err: &str) -> Result<Output, String> {
@@ -141,7 +160,8 @@ pub fn ensure_ffmpeg_available() -> Result<(), String> {
     let status = check_ffmpeg_status();
     if !status.available {
         return Err(
-            "FFmpeg was not found on PATH. Install FFmpeg and restart Video Tools.".to_owned(),
+            "FFmpeg was not found. Install FFmpeg on PATH or set a custom path in Settings."
+                .to_owned(),
         );
     }
     Ok(())
@@ -209,7 +229,7 @@ pub fn paths_match(a: &str, b: &str) -> bool {
 }
 
 pub fn check_ffmpeg_status() -> FfmpegStatus {
-    let ffmpeg_version = silent_command("ffmpeg")
+    let ffmpeg_version = ffmpeg_command()
         .arg("-version")
         .output()
         .ok()
@@ -220,7 +240,7 @@ pub fn check_ffmpeg_status() -> FfmpegStatus {
                 .and_then(|s| s.lines().next().map(str::to_owned))
         });
 
-    let ffprobe_available = silent_command("ffprobe")
+    let ffprobe_available = ffprobe_command()
         .arg("-version")
         .output()
         .is_ok_and(|o| o.status.success());
@@ -271,7 +291,7 @@ pub fn probe_video(path_str: &str) -> Result<VideoInfo, String> {
         probed: false,
     };
 
-    let output = match silent_command("ffprobe")
+    let output = match ffprobe_command()
         .args([
             "-v",
             "quiet",
@@ -387,7 +407,7 @@ pub fn capture_frame_jpeg(
 ) -> Option<Vec<u8>> {
     let clamped_seek = seek_secs.max(0.0);
     let scale_filter = format!("scale='min({max_width},iw)':-2:flags=fast_bilinear");
-    let out = silent_command("ffmpeg")
+    let out = ffmpeg_command()
         .args([
             "-hide_banner",
             "-loglevel",

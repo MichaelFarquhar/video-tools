@@ -38,6 +38,13 @@ Inspect and edit video metadata without re-encoding:
 - **Cover Art**: Inspect, replace, or remove embedded artwork.
 - **Lossless save**: Write changes via stream copy either to a new file or by safely overwriting the original.
 
+### 5. Rotate
+Rotate videos and eliminate black bars from vertical footage:
+- **Orientation controls**: Rotate 90° left, 90° right, 180°, or crop-only when black bars are detected.
+- **Automatic black-bar removal**: Detects pillarbox/letterbox bars with FFmpeg `cropdetect` and crops them before rotating so vertical videos fill the frame cleanly.
+- **Live preview**: Renders an accurate FFmpeg preview frame with exact output dimensions before saving.
+- **Lossless or re-encode**: Uses instant lossless display-matrix rotation when no cropping is needed, or high-quality re-encoding when cropping/baking rotation into pixels.
+
 ## Prerequisites
 
 - [Node.js](https://nodejs.org/) & [pnpm](https://pnpm.io/)

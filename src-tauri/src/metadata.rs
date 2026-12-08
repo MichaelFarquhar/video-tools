@@ -1,6 +1,6 @@
 use crate::ffmpeg::{
-    ProgressUpdate, TempPathsGuard, encode_base64, ensure_ffmpeg_available, paths_match,
-    run_ffmpeg_with_progress, silent_command, unique_stamp,
+    ProgressUpdate, TempPathsGuard, encode_base64, ensure_ffmpeg_available, ffmpeg_command,
+    ffprobe_command, paths_match, run_ffmpeg_with_progress, unique_stamp,
 };
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -202,7 +202,7 @@ fn format_stream_summary(stream: &Value, codec_type: &str, codec_name: Option<&s
 }
 
 fn extract_attached_pic_data_url(path_str: &str, stream_index: usize) -> Option<String> {
-    let out = silent_command("ffmpeg")
+    let out = ffmpeg_command()
         .args([
             "-hide_banner",
             "-loglevel",
@@ -243,7 +243,7 @@ pub fn read_image_preview(image_path: &str) -> Result<String, String> {
     }
 
     // Use FFmpeg to scale down large cover art for a fast, lightweight UI preview
-    let out = silent_command("ffmpeg")
+    let out = ffmpeg_command()
         .args([
             "-hide_banner",
             "-loglevel",
@@ -295,7 +295,7 @@ pub fn read_video_metadata(path_str: &str) -> Result<VideoMetadata, String> {
 
     ensure_ffmpeg_available()?;
 
-    let output = silent_command("ffprobe")
+    let output = ffprobe_command()
         .args([
             "-v",
             "quiet",
@@ -592,7 +592,7 @@ where
         PathBuf::from(&final_output_path)
     };
 
-    let mut cmd = silent_command("ffmpeg");
+    let mut cmd = ffmpeg_command();
     cmd.args([
         "-hide_banner",
         "-loglevel",

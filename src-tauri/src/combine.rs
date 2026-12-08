@@ -1,7 +1,8 @@
 use crate::ffmpeg::{
     ProgressUpdate, TempPathsGuard, VideoInfo, container_supports_codecs, ensure_ffmpeg_available,
-    paths_match, probe_video, run_ffmpeg_with_progress, silent_command, unique_stamp,
+    ffmpeg_command, paths_match, probe_video, run_ffmpeg_with_progress, unique_stamp,
 };
+use crate::settings;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::fs;
@@ -360,7 +361,7 @@ fn run_lossless_concat(
         detail: None,
     });
 
-    let mut cmd = silent_command("ffmpeg");
+    let mut cmd = ffmpeg_command();
     cmd.args([
         "-hide_banner",
         "-loglevel",
@@ -440,7 +441,7 @@ fn run_lossless_ts_concat(
             detail: None,
         });
 
-        let mut seg_cmd = silent_command("ffmpeg");
+        let mut seg_cmd = ffmpeg_command();
         seg_cmd
             .args([
                 "-hide_banner",
@@ -494,7 +495,7 @@ fn run_lossless_ts_concat(
         detail: None,
     });
 
-    let mut cmd = silent_command("ffmpeg");
+    let mut cmd = ffmpeg_command();
     cmd.args([
         "-hide_banner",
         "-loglevel",
@@ -560,7 +561,7 @@ fn run_reencode_concat(
         detail: None,
     });
 
-    let mut cmd = silent_command("ffmpeg");
+    let mut cmd = ffmpeg_command();
     cmd.args([
         "-hide_banner",
         "-loglevel",
@@ -616,12 +617,18 @@ fn run_reencode_concat(
         cmd.args(["-map", "[outa]"]);
     }
 
+    let app_settings = settings::current_settings();
+    let audio_bitrate = app_settings.audio_bitrate_arg();
+
     if out_ext == "webm" {
-        cmd.args(["-c:v", "libvpx-vp9", "-crf", "24", "-b:v", "0"]);
+        let vp9_crf = app_settings.vp9_crf().to_string();
+        cmd.args(["-c:v", "libvpx-vp9", "-crf", &vp9_crf, "-b:v", "0"]);
         if any_audio {
-            cmd.args(["-c:a", "libopus", "-b:a", "160k"]);
+            cmd.args(["-c:a", "libopus", "-b:a", &audio_bitrate]);
         }
     } else {
+        let crf = app_settings.video_crf.to_string();
+        let preset = app_settings.encoding_preset.as_ffmpeg_str();
         cmd.args([
             "-c:v",
             "libx264",
@@ -630,14 +637,23 @@ fn run_reencode_concat(
             "-level",
             "4.1",
             "-crf",
-            "18",
+            &crf,
             "-preset",
-            "medium",
+            preset,
             "-pix_fmt",
             "yuv420p",
         ]);
         if any_audio {
-            cmd.args(["-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2"]);
+            cmd.args([
+                "-c:a",
+                "aac",
+                "-b:a",
+                &audio_bitrate,
+                "-ar",
+                "48000",
+                "-ac",
+                "2",
+            ]);
         }
         if matches!(out_ext, "mp4" | "m4v" | "mov") {
             cmd.args(["-movflags", "+faststart"]);

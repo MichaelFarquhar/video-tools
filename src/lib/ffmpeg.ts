@@ -190,6 +190,51 @@ export interface SaveMetadataResult {
   elapsedMs: number;
 }
 
+export type RotationAngle = "none" | "cw90" | "ccw90" | "deg180";
+
+export interface CropRect {
+  width: number;
+  height: number;
+  x: number;
+  y: number;
+}
+
+export interface RotateAnalysis {
+  displayWidth: number;
+  displayHeight: number;
+  existingRotation: number;
+  isVertical: boolean;
+  detectedCrop: CropRect | null;
+  hasBlackBars: boolean;
+  losslessSupported: boolean;
+}
+
+export interface RotatePreviewRequest {
+  inputPath: string;
+  rotation: RotationAngle;
+  crop: CropRect | null;
+}
+
+export interface RotateVideoRequest {
+  inputPath: string;
+  outputPath: string | null;
+  overwrite: boolean;
+  rotation: RotationAngle;
+  crop: CropRect | null;
+  lossless: boolean;
+}
+
+export interface RotateVideoResult {
+  outputPath: string;
+  outputSizeBytes: number;
+  outputWidth: number;
+  outputHeight: number;
+  lossless: boolean;
+  blackBarsRemoved: boolean;
+  overwritten: boolean;
+  elapsedMs: number;
+}
+
 function makeProgressChannel(
   onProgress?: (update: ProgressUpdate) => void,
 ): Channel<ProgressUpdate> {
@@ -279,6 +324,26 @@ export function saveVideoMetadata(
 
 export function readImagePreview(path: string): Promise<string> {
   return invoke<string>("read_image_preview", { path });
+}
+
+export function analyzeRotation(inputPath: string): Promise<RotateAnalysis> {
+  return invoke<RotateAnalysis>("analyze_rotation", { inputPath });
+}
+
+export function previewRotatedFrame(
+  request: RotatePreviewRequest,
+): Promise<string> {
+  return invoke<string>("preview_rotated_frame", { request });
+}
+
+export function rotateVideo(
+  request: RotateVideoRequest,
+  onProgress?: (update: ProgressUpdate) => void,
+): Promise<RotateVideoResult> {
+  return invoke<RotateVideoResult>("rotate_video", {
+    request,
+    onProgress: makeProgressChannel(onProgress),
+  });
 }
 
 export function isVideoPath(path: string): boolean {

@@ -30,29 +30,29 @@ import {
   formatBytes,
   formatDuration,
   formatTimestamp,
-  parentDir,
   planPreview,
   probeVideos,
 } from "../../../lib/ffmpeg";
+import { type PreviewFormat, resolveOutputDir } from "../../../lib/settings";
 import type { ToolProps } from "../../types";
 import styles from "./PreviewCreatorTool.module.css";
-
-type OutputFormat = "mp4" | "mkv" | "webm";
 
 const PREVIEW_LENGTH_PRESETS = [10, 15, 30, 60] as const;
 const SEGMENT_LENGTH_PRESETS = [1, 2, 3, 5] as const;
 
-const OUTPUT_FORMATS: { value: OutputFormat; label: string }[] = [
+const OUTPUT_FORMATS: { value: PreviewFormat; label: string }[] = [
   { value: "mp4", label: "MP4 (H.264 / Universal)" },
   { value: "mkv", label: "MKV (H.264)" },
   { value: "webm", label: "WebM (VP9)" },
 ];
 
-export function PreviewCreatorTool({ ffmpegStatus }: ToolProps) {
+export function PreviewCreatorTool({ ffmpegStatus, settings }: ToolProps) {
   const [video, setVideo] = useState<VideoInfo | null>(null);
   const [totalDurationSecs, setTotalDurationSecs] = useState<number>(15);
   const [segmentDurationSecs, setSegmentDurationSecs] = useState<number>(3);
-  const [outputFormat, setOutputFormat] = useState<OutputFormat>("mp4");
+  const [outputFormat, setOutputFormat] = useState<PreviewFormat>(
+    settings.defaultPreviewFormat,
+  );
   const [includeAudio, setIncludeAudio] = useState<boolean>(true);
 
   const [plan, setPlan] = useState<PreviewPlan | null>(null);
@@ -150,7 +150,7 @@ export function PreviewCreatorTool({ ffmpegStatus }: ToolProps) {
     setError(null);
     setResult(null);
 
-    const baseDir = parentDir(video.path);
+    const baseDir = resolveOutputDir(settings, video.path);
     const stem = fileStem(video.path);
     const defaultName = `${stem}_preview.${outputFormat}`;
     const defaultPath = baseDir ? `${baseDir}/${defaultName}` : defaultName;
@@ -185,6 +185,9 @@ export function PreviewCreatorTool({ ffmpegStatus }: ToolProps) {
         (update) => setProgress(update),
       );
       setResult(res);
+      if (settings.autoRevealOutput) {
+        void revealItemInDir(res.outputPath);
+      }
     } catch (err) {
       setError(String(err));
     } finally {
@@ -492,7 +495,7 @@ export function PreviewCreatorTool({ ffmpegStatus }: ToolProps) {
                 className={styles.input}
                 value={outputFormat}
                 onChange={(e) =>
-                  setOutputFormat(e.target.value as OutputFormat)
+                  setOutputFormat(e.target.value as PreviewFormat)
                 }
                 disabled={isCreating}
               >

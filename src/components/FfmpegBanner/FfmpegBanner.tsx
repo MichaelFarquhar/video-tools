@@ -13,8 +13,9 @@ export function FfmpegBanner({ ffmpegStatus }: FfmpegBannerProps) {
     <div className={styles.banner}>
       <AlertTriangle size={16} className={styles.icon} />
       <div>
-        <strong>FFmpeg not detected on PATH.</strong> Install FFmpeg (including{" "}
-        <code>ffprobe</code>) and restart Video Tools to process videos.
+        <strong>FFmpeg not detected.</strong> Install FFmpeg (including{" "}
+        <code>ffprobe</code>) on PATH or configure a custom path in Settings to
+        process videos.
       </div>
     </div>
   );

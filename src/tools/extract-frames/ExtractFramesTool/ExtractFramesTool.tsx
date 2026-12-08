@@ -34,10 +34,10 @@ import {
   formatBytes,
   formatDuration,
   formatTimestamp,
-  parentDir,
   previewFrame,
   probeVideos,
 } from "../../../lib/ffmpeg";
+import { resolveOutputDir } from "../../../lib/settings";
 import type { ToolProps } from "../../types";
 import styles from "./ExtractFramesTool.module.css";
 
@@ -65,10 +65,12 @@ const GRID_PRESETS: { cols: number; rows: number; label: string }[] = [
 
 const INTERVAL_PRESETS = [1, 2, 5, 10, 30] as const;
 
-export function ExtractFramesTool({ ffmpegStatus }: ToolProps) {
+export function ExtractFramesTool({ ffmpegStatus, settings }: ToolProps) {
   const [video, setVideo] = useState<VideoInfo | null>(null);
   const [mode, setMode] = useState<FrameExtractMode>("single");
-  const [format, setFormat] = useState<ImageFormat>("png");
+  const [format, setFormat] = useState<ImageFormat>(
+    settings.defaultImageFormat,
+  );
   const [maxWidth, setMaxWidth] = useState<number>(0);
 
   // Single frame state
@@ -175,7 +177,7 @@ export function ExtractFramesTool({ ffmpegStatus }: ToolProps) {
     setError(null);
     setResult(null);
 
-    const baseDir = parentDir(video.path);
+    const baseDir = resolveOutputDir(settings, video.path);
     const stem = fileStem(video.path);
     let outputPath: string | null = null;
 
@@ -240,6 +242,9 @@ export function ExtractFramesTool({ ffmpegStatus }: ToolProps) {
         (update) => setProgress(update),
       );
       setResult(res);
+      if (settings.autoRevealOutput) {
+        void revealItemInDir(res.revealPath);
+      }
     } catch (err) {
       setError(String(err));
     } finally {

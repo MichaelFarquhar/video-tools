@@ -1,7 +1,8 @@
 use crate::ffmpeg::{
-    ProgressUpdate, capture_frame_jpeg, encode_base64, ensure_ffmpeg_available, probe_video,
-    run_ffmpeg, run_ffmpeg_with_progress, silent_command,
+    ProgressUpdate, capture_frame_jpeg, encode_base64, ensure_ffmpeg_available, ffmpeg_command,
+    probe_video, run_ffmpeg, run_ffmpeg_with_progress,
 };
+use crate::settings;
 use serde::{Deserialize, Serialize};
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -34,13 +35,16 @@ impl ImageFormat {
     }
 
     fn apply_quality_args(self, cmd: &mut Command) {
+        let app_settings = settings::current_settings();
         match self {
             ImageFormat::Png => {}
             ImageFormat::Jpg => {
-                cmd.args(["-q:v", "2"]);
+                let q = app_settings.jpeg_qscale().to_string();
+                cmd.args(["-q:v", &q]);
             }
             ImageFormat::Webp => {
-                cmd.args(["-quality", "90"]);
+                let q = app_settings.image_quality.to_string();
+                cmd.args(["-quality", &q]);
             }
         }
     }
@@ -112,7 +116,7 @@ fn extract_single_frame(
     });
 
     let ts = req.timestamp_secs.unwrap_or(0.0).max(0.0);
-    let mut cmd = silent_command("ffmpeg");
+    let mut cmd = ffmpeg_command();
     cmd.args(["-hide_banner", "-loglevel", "error", "-y"])
         .args(["-ss", &format!("{ts:.3}"), "-i", &req.input_path])
         .args(["-frames:v", "1"]);
@@ -180,7 +184,7 @@ fn extract_interval_frames(
         detail: None,
     });
 
-    let mut cmd = silent_command("ffmpeg");
+    let mut cmd = ffmpeg_command();
     cmd.args([
         "-hide_banner",
         "-loglevel",
@@ -264,7 +268,7 @@ fn extract_contact_sheet(
 
     let filter = build_contact_sheet_filter(duration, cols, rows, tile_width)?;
 
-    let mut cmd = silent_command("ffmpeg");
+    let mut cmd = ffmpeg_command();
     cmd.args([
         "-hide_banner",
         "-loglevel",

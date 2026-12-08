@@ -30,10 +30,10 @@ import {
   combineVideos,
   formatBytes,
   formatDuration,
-  parentDir,
   planCombine,
   probeVideos,
 } from "../../../lib/ffmpeg";
+import { resolveOutputDir } from "../../../lib/settings";
 import type { ToolProps } from "../../types";
 import styles from "./CombineVideosTool.module.css";
 
@@ -44,7 +44,7 @@ interface QueueItem {
 
 let nextItemId = 1;
 
-export function CombineVideosTool({ ffmpegStatus }: ToolProps) {
+export function CombineVideosTool({ ffmpegStatus, settings }: ToolProps) {
   const [items, setItems] = useState<QueueItem[]>([]);
   const [plan, setPlan] = useState<CombinePlan | null>(null);
   const [isProbing, setIsProbing] = useState(false);
@@ -195,7 +195,7 @@ export function CombineVideosTool({ ffmpegStatus }: ToolProps) {
     setResult(null);
 
     const ext = plan.outputExtension || "mp4";
-    const baseDir = parentDir(items[0].info.path);
+    const baseDir = resolveOutputDir(settings, items[0].info.path);
     const defaultPath = baseDir ? `${baseDir}/combined.${ext}` : `combined.${ext}`;
 
     const outputPath = await save({
@@ -218,6 +218,9 @@ export function CombineVideosTool({ ffmpegStatus }: ToolProps) {
         (update) => setProgress(update),
       );
       setResult(res);
+      if (settings.autoRevealOutput) {
+        void revealItemInDir(res.outputPath);
+      }
     } catch (err) {
       setError(String(err));
     } finally {

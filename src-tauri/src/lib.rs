@@ -3,12 +3,16 @@ mod ffmpeg;
 mod frames;
 mod metadata;
 mod preview;
+mod rotate;
+mod settings;
 
 use combine::{CombinePlan, CombineResult};
 use ffmpeg::{FfmpegStatus, ProgressUpdate, VideoInfo};
 use frames::{FrameExtractRequest, FrameExtractResult};
 use metadata::{SaveMetadataRequest, SaveMetadataResult, VideoMetadata};
 use preview::{CreatePreviewRequest, CreatePreviewResult, PreviewPlan};
+use rotate::{RotateAnalysis, RotatePreviewRequest, RotateVideoRequest, RotateVideoResult};
+use settings::AppSettings;
 use tauri::ipc::Channel;
 
 #[tauri::command]
@@ -126,13 +130,70 @@ async fn read_image_preview(path: String) -> Result<String, String> {
         .map_err(|e| format!("Task failed: {e}"))?
 }
 
+#[tauri::command]
+async fn analyze_rotation(input_path: String) -> Result<RotateAnalysis, String> {
+    tauri::async_runtime::spawn_blocking(move || rotate::analyze_rotation(&input_path))
+        .await
+        .map_err(|e| format!("Task failed: {e}"))?
+}
+
+#[tauri::command]
+async fn preview_rotated_frame(request: RotatePreviewRequest) -> Result<String, String> {
+    tauri::async_runtime::spawn_blocking(move || rotate::preview_rotated_frame(&request))
+        .await
+        .map_err(|e| format!("Task failed: {e}"))?
+}
+
+#[tauri::command]
+async fn rotate_video(
+    request: RotateVideoRequest,
+    on_progress: Channel<ProgressUpdate>,
+) -> Result<RotateVideoResult, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        rotate::rotate_video(&request, |update| {
+            let _ = on_progress.send(update);
+        })
+    })
+    .await
+    .map_err(|e| format!("Task failed: {e}"))?
+}
+
+#[tauri::command]
+fn get_settings() -> Result<AppSettings, String> {
+    Ok(settings::current_settings())
+}
+
+#[tauri::command]
+async fn save_settings(
+    app: tauri::AppHandle,
+    next_settings: AppSettings,
+) -> Result<AppSettings, String> {
+    tauri::async_runtime::spawn_blocking(move || settings::save_settings(&app, next_settings))
+        .await
+        .map_err(|e| format!("Task failed: {e}"))?
+}
+
+#[tauri::command]
+async fn reset_settings(app: tauri::AppHandle) -> Result<AppSettings, String> {
+    tauri::async_runtime::spawn_blocking(move || settings::reset_settings(&app))
+        .await
+        .map_err(|e| format!("Task failed: {e}"))?
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
+        .setup(|app| {
+            settings::init(app.handle());
+            Ok(())
+        })
         .invoke_handler(tauri::generate_handler![
             check_ffmpeg,
+            get_settings,
+            save_settings,
+            reset_settings,
             probe_videos,
             plan_combine,
             combine_videos,
@@ -142,7 +203,10 @@ pub fn run() {
             create_preview,
             read_video_metadata,
             save_video_metadata,
-            read_image_preview
+            read_image_preview,
+            analyze_rotation,
+            preview_rotated_frame,
+            rotate_video
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

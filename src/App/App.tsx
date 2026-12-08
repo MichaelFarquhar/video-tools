@@ -5,6 +5,13 @@ import { HomeDashboard } from "../components/HomeDashboard/HomeDashboard";
 import { SettingsView } from "../components/SettingsView/SettingsView";
 import { Sidebar } from "../components/layout/Sidebar/Sidebar";
 import { type FfmpegStatus, checkFfmpeg } from "../lib/ffmpeg";
+import {
+  type AppSettings,
+  DEFAULT_SETTINGS,
+  getSettings,
+  resetSettings,
+  saveSettings,
+} from "../lib/settings";
 import { TOOLS } from "../tools/registry";
 import styles from "./App.module.css";
 
@@ -15,6 +22,7 @@ const SETTINGS_ID = "settings";
 function App() {
   const [activeId, setActiveId] = useState<string>(HOME_ID);
   const [ffmpegStatus, setFfmpegStatus] = useState<FfmpegStatus | null>(null);
+  const [settings, setSettings] = useState<AppSettings>(DEFAULT_SETTINGS);
   const inTauri = isTauri();
 
   const refreshFfmpeg = useCallback(async () => {
@@ -31,8 +39,59 @@ function App() {
   }, [inTauri]);
 
   useEffect(() => {
-    void refreshFfmpeg();
-  }, [refreshFfmpeg]);
+    if (!inTauri) return;
+    let cancelled = false;
+    getSettings()
+      .then((loaded) => {
+        if (!cancelled) setSettings(loaded);
+      })
+      .catch(() => {
+        // Keep defaults if settings fail to load
+      })
+      .finally(() => {
+        if (!cancelled) void refreshFfmpeg();
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [inTauri, refreshFfmpeg]);
+
+  const handleUpdateSettings = useCallback(
+    async (next: AppSettings) => {
+      const binaryChanged =
+        next.ffmpegPath !== settings.ffmpegPath ||
+        next.ffprobePath !== settings.ffprobePath;
+
+      if (!inTauri) {
+        setSettings(next);
+        return;
+      }
+
+      const saved = await saveSettings(next);
+      setSettings(saved);
+      if (binaryChanged) {
+        void refreshFfmpeg();
+      }
+    },
+    [inTauri, settings.ffmpegPath, settings.ffprobePath, refreshFfmpeg],
+  );
+
+  const handleResetSettings = useCallback(async () => {
+    const binaryChanged =
+      settings.ffmpegPath !== DEFAULT_SETTINGS.ffmpegPath ||
+      settings.ffprobePath !== DEFAULT_SETTINGS.ffprobePath;
+
+    if (!inTauri) {
+      setSettings(DEFAULT_SETTINGS);
+      return;
+    }
+
+    const saved = await resetSettings();
+    setSettings(saved);
+    if (binaryChanged) {
+      void refreshFfmpeg();
+    }
+  }, [inTauri, settings.ffmpegPath, settings.ffprobePath, refreshFfmpeg]);
 
   const activeTool = TOOLS.find((t) => t.id === activeId);
   const ActiveComponent = activeTool?.component;
@@ -58,11 +117,18 @@ function App() {
         data-tool-color={activeTool?.color}
       >
         {ActiveComponent ? (
-          <ActiveComponent ffmpegStatus={ffmpegStatus} />
+          <ActiveComponent ffmpegStatus={ffmpegStatus} settings={settings} />
         ) : activeId === ACTIVITY_ID ? (
           <ActivityView />
         ) : activeId === SETTINGS_ID ? (
-          <SettingsView />
+          <SettingsView
+            settings={settings}
+            ffmpegStatus={ffmpegStatus}
+            inTauri={inTauri}
+            onUpdateSettings={handleUpdateSettings}
+            onResetSettings={handleResetSettings}
+            onRetryFfmpeg={() => void refreshFfmpeg()}
+          />
         ) : (
           <HomeDashboard
             ffmpegStatus={ffmpegStatus}

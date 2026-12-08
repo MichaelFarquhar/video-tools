@@ -1,8 +1,9 @@
-import { Film, Images, Layers, Tags } from "lucide-react";
+import { Film, Images, Layers, RotateCw, Tags } from "lucide-react";
 import { CombineVideosTool } from "./combine-videos/CombineVideosTool/CombineVideosTool";
 import { ExtractFramesTool } from "./extract-frames/ExtractFramesTool/ExtractFramesTool";
 import { MetadataTool } from "./metadata/MetadataTool/MetadataTool";
 import { PreviewCreatorTool } from "./preview-creator/PreviewCreatorTool/PreviewCreatorTool";
+import { RotateTool } from "./rotate/RotateTool/RotateTool";
 import type { ToolDefinition } from "./types";
 
 export const TOOLS: ToolDefinition[] = [
@@ -49,5 +50,16 @@ export const TOOLS: ToolDefinition[] = [
     color: "emerald",
     highlights: ["Container Tags", "Streams & Chapters", "Cover Art"],
     component: MetadataTool,
+  },
+  {
+    id: "rotate",
+    name: "Rotate Vertical",
+    tagline: "Fix orientation",
+    description:
+      "Rotate videos 90° or 180° and automatically remove black bars from vertical footage.",
+    icon: RotateCw,
+    color: "rose",
+    highlights: ["Auto-Crop Bars", "Live Preview", "Lossless Option"],
+    component: RotateTool,
   },
 ];
