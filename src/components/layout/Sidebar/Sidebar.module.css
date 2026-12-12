@@ -235,7 +235,7 @@
 .nav {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
   flex: 1;
   min-height: 0;
   overflow-y: auto;
@@ -247,10 +247,10 @@
   align-items: center;
   gap: 10px;
   width: 100%;
-  padding: 9px 10px;
+  padding: 7px 10px;
   border-radius: var(--radius);
   background: var(--color-surface-recessed);
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--tool-border);
   color: var(--color-text);
   font: inherit;
   text-align: left;
@@ -262,66 +262,28 @@
 }
 
 .cartridge:hover:not(.cartridgeActive) {
-  background: var(--color-surface-elevated);
-  border-color: var(--tool-border);
+  background: var(--tool-soft);
 }
 
 .cartridgeActive {
-  background: linear-gradient(
-    90deg,
-    var(--tool-soft) 0%,
-    var(--color-surface-elevated) 100%
-  );
-  border-color: var(--tool-border);
+  background: var(--tool-soft-strong);
   cursor: default;
 }
 
-.activeBar {
-  position: absolute;
-  left: 0;
-  top: 6px;
-  bottom: 6px;
-  width: 2px;
-  border-radius: var(--radius);
-  background: var(--tool-color);
-  opacity: 0;
-  transition: opacity var(--transition-base);
-}
-
-.cartridgeActive .activeBar {
-  opacity: 1;
-}
-
 .iconTile {
-  width: 30px;
-  height: 30px;
+  width: 24px;
+  height: 24px;
   border-radius: var(--radius);
-  background: var(--tool-soft);
-  border: 1px solid var(--tool-border);
+  background: transparent;
   color: var(--tool-color);
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  transition:
-    background var(--transition-base),
-    box-shadow var(--transition-base);
 }
 
-.cartridge:hover:not(.cartridgeActive) .iconTile {
-  background: var(--tool-soft-strong);
-}
-
-.cartridgeActive .iconTile {
-  background: var(--tool-soft-strong);
-  box-shadow: 0 0 6px var(--tool-soft-strong);
-}
-
-.cartridgeCopy {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-  flex: 1;
+.moduleIcon {
+  display: block;
+  shape-rendering: geometricPrecision;
 }
 
 .cartridgeName {
@@ -332,15 +294,8 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-.cartridgeTagline {
-  font-size: var(--font-size-xs);
-  line-height: 1.2;
-  color: var(--color-text-subtle);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  min-width: 0;
+  flex: 1;
 }
 
 .railFooter {

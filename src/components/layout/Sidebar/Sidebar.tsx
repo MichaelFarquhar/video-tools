@@ -143,17 +143,15 @@ export function Sidebar({
                   className={`${styles.cartridge} ${isActive ? styles.cartridgeActive : ""}`}
                   onClick={() => onSelect(tool.id)}
                 >
-                  <span className={styles.activeBar} aria-hidden="true" />
                   <span className={styles.iconTile}>
-                    <Icon size={15} strokeWidth={1.85} />
+                    <Icon
+                      size={16}
+                      strokeWidth={2}
+                      className={styles.moduleIcon}
+                    />
                   </span>
-                  <span className={styles.cartridgeCopy}>
-                    <span className={styles.cartridgeName}>
-                      {t(`tools.${tool.id}.name`)}
-                    </span>
-                    <span className={styles.cartridgeTagline}>
-                      {t(`tools.${tool.id}.tagline`)}
-                    </span>
+                  <span className={styles.cartridgeName}>
+                    {t(`tools.${tool.id}.name`)}
                   </span>
                 </button>
               );
