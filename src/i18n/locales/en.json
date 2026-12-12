@@ -52,7 +52,8 @@
     "title": "Video Tools",
     "eyebrow": "Local FFmpeg Studio",
     "description": "Fast, lossless-first desktop utilities for organizing, inspecting, and processing your video files—everything runs locally on your machine.",
-    "availableTools": "Available Tools ({{count}})"
+    "availableTools": "Available Tools ({{count}})",
+    "noModules": "No modules are visible. Show modules again in Settings."
   },
   "activity": {
     "title": "Activity",
@@ -79,7 +80,7 @@
   },
   "settings": {
     "title": "Settings",
-    "description": "Configure FFmpeg binaries, export behavior, encoding quality, language, and tool defaults.",
+    "description": "Configure modules, FFmpeg binaries, export behavior, encoding quality, language, and tool defaults.",
     "resetDefaults": "Reset Defaults",
     "resetDefaultsTitle": "Restore all settings to default values",
     "language": {
@@ -89,6 +90,14 @@
       "hint": "Applies immediately across the entire app.",
       "systemDefault": "System default",
       "ariaLabel": "Display language"
+    },
+    "modules": {
+      "sectionTitle": "Modules",
+      "sectionDesc": "Choose which tools appear in the sidebar and dashboard, and set their order.",
+      "moveUp": "Move module up",
+      "moveDown": "Move module down",
+      "drag": "Drag to reorder {{name}}",
+      "toggleVisibility": "Show or hide {{name}}"
     },
     "engine": {
       "title": "FFmpeg Engine",

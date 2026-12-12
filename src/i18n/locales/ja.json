@@ -52,7 +52,8 @@
     "title": "ビデオツール",
     "eyebrow": "ローカル FFmpeg スタジオ",
     "description": "ビデオ ファイルを整理、検査、処理するための高速でロスレス ファーストのデスクトップ ユーティリティ。すべてがマシン上でローカルに実行されます。",
-    "availableTools": "利用可能なツール ({{count}})"
+    "availableTools": "利用可能なツール ({{count}})",
+    "noModules": "表示されているモジュールはありません。設定でモジュールを再表示してください。"
   },
   "activity": {
     "title": "アクティビティ",
@@ -79,7 +80,7 @@
   },
   "settings": {
     "title": "設定",
-    "description": "FFmpeg バイナリ、エクスポート動作、エンコード品質、言語、およびツールのデフォルトを構成します。",
+    "description": "モジュール、FFmpeg バイナリ、エクスポート動作、エンコード品質、言語、およびツールのデフォルトを構成します。",
     "resetDefaults": "デフォルトにリセット",
     "resetDefaultsTitle": "すべての設定をデフォルト値に戻す",
     "language": {
@@ -89,6 +90,14 @@
       "hint": "アプリ全体に即座に適用されます。",
       "systemDefault": "システムのデフォルト",
       "ariaLabel": "表示言語"
+    },
+    "modules": {
+      "sectionTitle": "モジュール",
+      "sectionDesc": "サイドバーとダッシュボードに表示するツールと、その順序を選択します。",
+      "moveUp": "モジュールを上へ移動",
+      "moveDown": "モジュールを下へ移動",
+      "drag": "{{name}} をドラッグして並べ替え",
+      "toggleVisibility": "{{name}} の表示/非表示"
     },
     "engine": {
       "title": "FFmpeg エンジン",

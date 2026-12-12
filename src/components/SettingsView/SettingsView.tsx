@@ -1,13 +1,17 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { open } from "@tauri-apps/plugin-dialog";
 import {
   AlertTriangle,
+  ArrowDown,
+  ArrowUp,
   Check,
   CheckCircle2,
   Cpu,
   FolderOpen,
+  GripVertical,
   HardDrive,
   Languages,
+  LayoutList,
   RefreshCw,
   RotateCcw,
   Settings,
@@ -33,7 +37,16 @@ import {
   type PreviewFormat,
   type SaveMode,
 } from "../../lib/settings";
+import {
+  getOrderedTools,
+  normalizeModulePrefs,
+} from "../../tools/modulePrefs";
 import styles from "./SettingsView.module.css";
+
+function sameStringList(a: string[], b: string[]): boolean {
+  if (a.length !== b.length) return false;
+  return a.every((value, index) => value === b[index]);
+}
 
 interface SettingsViewProps {
   settings: AppSettings;
@@ -81,7 +94,9 @@ function isDefaultSettings(current: AppSettings): boolean {
     current.imageQuality === DEFAULT_SETTINGS.imageQuality &&
     current.defaultPreviewFormat === DEFAULT_SETTINGS.defaultPreviewFormat &&
     current.preferLosslessRotate === DEFAULT_SETTINGS.preferLosslessRotate &&
-    current.autoCropBlackBars === DEFAULT_SETTINGS.autoCropBlackBars
+    current.autoCropBlackBars === DEFAULT_SETTINGS.autoCropBlackBars &&
+    sameStringList(current.moduleOrder, DEFAULT_SETTINGS.moduleOrder) &&
+    sameStringList(current.hiddenModules, DEFAULT_SETTINGS.hiddenModules)
   );
 }
 
@@ -112,6 +127,17 @@ export function SettingsView({
 
   const savedTimerRef = useRef<number | null>(null);
   const sliderTimerRef = useRef<number | null>(null);
+  const moduleRowRefs = useRef<Map<string, HTMLLIElement>>(new Map());
+  const modulePrevRectsRef = useRef<Map<string, DOMRect>>(new Map());
+  const moduleDragIndexRef = useRef<number | null>(null);
+  const moduleInsertIndexRef = useRef<number | null>(null);
+  const moduleOrderRef = useRef<string[]>([]);
+  const hiddenModulesRef = useRef<string[]>([]);
+  const [moduleDragIndex, setModuleDragIndex] = useState<number | null>(null);
+  /** Insertion slot 0..n (before item i, or after last when n). */
+  const [moduleInsertIndex, setModuleInsertIndex] = useState<number | null>(
+    null,
+  );
 
   useEffect(() => {
     setFfmpegDraft(settings.ffmpegPath);
@@ -220,6 +246,149 @@ export function SettingsView({
   };
 
   const atDefaults = isDefaultSettings(settings);
+  const modulePrefs = normalizeModulePrefs(settings);
+  const orderedModules = getOrderedTools(settings);
+  const hiddenModuleSet = new Set(modulePrefs.hiddenModules);
+  const moduleOrderKey = modulePrefs.moduleOrder.join("\0");
+  moduleOrderRef.current = modulePrefs.moduleOrder;
+  hiddenModulesRef.current = modulePrefs.hiddenModules;
+
+  const commitModulePrefs = async (next: {
+    moduleOrder: string[];
+    hiddenModules: string[];
+  }) => {
+    const normalized = normalizeModulePrefs(next);
+    await commitPatch({
+      moduleOrder: normalized.moduleOrder,
+      hiddenModules: normalized.hiddenModules,
+    });
+  };
+
+  const moveModule = (from: number, to: number) => {
+    const order = moduleOrderRef.current;
+    if (to < 0 || to >= order.length || from === to) return;
+    const nextOrder = [...order];
+    const [moved] = nextOrder.splice(from, 1);
+    nextOrder.splice(to, 0, moved);
+    void commitModulePrefs({
+      moduleOrder: nextOrder,
+      hiddenModules: hiddenModulesRef.current,
+    });
+  };
+
+  /** `insertAt` is a slot index 0..n in the pre-remove list. */
+  const moveModuleToInsert = (from: number, insertAt: number) => {
+    const order = moduleOrderRef.current;
+    if (from < 0 || from >= order.length) return;
+    if (insertAt === from || insertAt === from + 1) return;
+    let dest = insertAt;
+    if (dest > from) dest -= 1;
+    const nextOrder = [...order];
+    const [moved] = nextOrder.splice(from, 1);
+    nextOrder.splice(dest, 0, moved);
+    void commitModulePrefs({
+      moduleOrder: nextOrder,
+      hiddenModules: hiddenModulesRef.current,
+    });
+  };
+
+  const resolveModuleInsertIndex = (clientY: number): number => {
+    const order = moduleOrderRef.current;
+    for (let i = 0; i < order.length; i++) {
+      const el = moduleRowRefs.current.get(order[i]);
+      if (!el) continue;
+      const rect = el.getBoundingClientRect();
+      if (clientY < rect.top + rect.height / 2) return i;
+    }
+    return order.length;
+  };
+
+  const toggleModuleVisibility = (toolId: string, visible: boolean) => {
+    const hidden = new Set(hiddenModulesRef.current);
+    if (visible) {
+      hidden.delete(toolId);
+    } else {
+      hidden.add(toolId);
+    }
+    void commitModulePrefs({
+      moduleOrder: moduleOrderRef.current,
+      hiddenModules: [...hidden],
+    });
+  };
+
+  // Animate each whole module card when order changes (FLIP).
+  useLayoutEffect(() => {
+    const nextRects = new Map<string, DOMRect>();
+    for (const [id, el] of moduleRowRefs.current) {
+      nextRects.set(id, el.getBoundingClientRect());
+    }
+
+    for (const [id, el] of moduleRowRefs.current) {
+      const prev = modulePrevRectsRef.current.get(id);
+      const next = nextRects.get(id);
+      if (!prev || !next) continue;
+      const dy = prev.top - next.top;
+      if (Math.abs(dy) < 1) continue;
+
+      el.style.transition = "none";
+      el.style.transform = `translateY(${dy}px)`;
+      // Force reflow before enabling the transition.
+      void el.offsetHeight;
+      el.style.transition = "transform 220ms ease";
+      el.style.transform = "";
+
+      const clearInlineTransition = (event: TransitionEvent) => {
+        if (event.propertyName !== "transform") return;
+        el.style.transition = "";
+        el.removeEventListener("transitionend", clearInlineTransition);
+      };
+      el.addEventListener("transitionend", clearInlineTransition);
+    }
+
+    modulePrevRectsRef.current = nextRects;
+  }, [moduleOrderKey]);
+
+  useEffect(() => {
+    if (moduleDragIndex === null) return;
+
+    const handlePointerMove = (e: PointerEvent) => {
+      const nextInsert = resolveModuleInsertIndex(e.clientY);
+      if (nextInsert !== moduleInsertIndexRef.current) {
+        moduleInsertIndexRef.current = nextInsert;
+        setModuleInsertIndex(nextInsert);
+      }
+    };
+
+    const handlePointerUp = () => {
+      const from = moduleDragIndexRef.current;
+      const insertAt = moduleInsertIndexRef.current;
+      moduleDragIndexRef.current = null;
+      moduleInsertIndexRef.current = null;
+      setModuleDragIndex(null);
+      setModuleInsertIndex(null);
+      if (from !== null && insertAt !== null) {
+        moveModuleToInsert(from, insertAt);
+      }
+    };
+
+    window.addEventListener("pointermove", handlePointerMove);
+    window.addEventListener("pointerup", handlePointerUp);
+    window.addEventListener("pointercancel", handlePointerUp);
+    return () => {
+      window.removeEventListener("pointermove", handlePointerMove);
+      window.removeEventListener("pointerup", handlePointerUp);
+      window.removeEventListener("pointercancel", handlePointerUp);
+    };
+  }, [moduleDragIndex]);
+
+  const startModuleReorder = (index: number, e: React.PointerEvent) => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    moduleDragIndexRef.current = index;
+    moduleInsertIndexRef.current = index;
+    setModuleDragIndex(index);
+    setModuleInsertIndex(index);
+  };
 
   return (
     <section className={styles.view}>
@@ -309,7 +478,123 @@ export function SettingsView({
         </div>
       </div>
 
-      {/* Section 2: FFmpeg Engine */}
+      {/* Section 2: Modules */}
+      <div className={styles.sectionCard}>
+        <div className={styles.sectionHeader}>
+          <div className={styles.sectionTitleGroup}>
+            <span className={styles.sectionIcon}>
+              <LayoutList size={14} />
+            </span>
+            <div>
+              <h2 className={styles.sectionTitle}>
+                {t("settings.modules.sectionTitle")}
+              </h2>
+              <p className={styles.sectionDesc}>
+                {t("settings.modules.sectionDesc")}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <ul
+          className={`${styles.moduleList} ${
+            moduleDragIndex !== null ? styles.moduleListReordering : ""
+          }`}
+        >
+          {orderedModules.map((tool, index) => {
+            const Icon = tool.icon;
+            const visible = !hiddenModuleSet.has(tool.id);
+            const isDragging = moduleDragIndex === index;
+            const showDropLine =
+              moduleDragIndex !== null &&
+              moduleInsertIndex !== null &&
+              moduleInsertIndex !== moduleDragIndex &&
+              moduleInsertIndex !== moduleDragIndex + 1;
+            const dropBefore =
+              showDropLine && moduleInsertIndex === index;
+            const dropAfter =
+              showDropLine &&
+              index === orderedModules.length - 1 &&
+              moduleInsertIndex === orderedModules.length;
+            return (
+              <li
+                key={tool.id}
+                ref={(el) => {
+                  if (el) moduleRowRefs.current.set(tool.id, el);
+                  else moduleRowRefs.current.delete(tool.id);
+                }}
+                className={[
+                  styles.moduleRow,
+                  visible ? "" : styles.moduleRowHidden,
+                  isDragging ? styles.moduleRowDragging : "",
+                  dropBefore ? styles.moduleDropBefore : "",
+                  dropAfter ? styles.moduleDropAfter : "",
+                ]
+                  .filter(Boolean)
+                  .join(" ")}
+                data-tool-color={tool.color}
+              >
+                <button
+                  type="button"
+                  className={styles.moduleDragHandle}
+                  aria-label={t("settings.modules.drag", {
+                    name: t(`tools.${tool.id}.name`),
+                  })}
+                  onPointerDown={(e) => startModuleReorder(index, e)}
+                >
+                  <GripVertical size={15} />
+                </button>
+                <span className={styles.moduleIcon} aria-hidden="true">
+                  <Icon size={16} strokeWidth={2} />
+                </span>
+                <span className={styles.moduleName}>
+                  {t(`tools.${tool.id}.name`)}
+                </span>
+                <div className={styles.moduleActions}>
+                  <button
+                    type="button"
+                    className={styles.iconBtn}
+                    aria-label={t("settings.modules.moveUp")}
+                    disabled={index === 0 || moduleDragIndex !== null}
+                    onClick={() => moveModule(index, index - 1)}
+                  >
+                    <ArrowUp size={14} />
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.iconBtn}
+                    aria-label={t("settings.modules.moveDown")}
+                    disabled={
+                      index === orderedModules.length - 1 ||
+                      moduleDragIndex !== null
+                    }
+                    onClick={() => moveModule(index, index + 1)}
+                  >
+                    <ArrowDown size={14} />
+                  </button>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={visible}
+                    aria-label={t("settings.modules.toggleVisibility", {
+                      name: t(`tools.${tool.id}.name`),
+                    })}
+                    className={`${styles.switch} ${
+                      visible ? styles.switchOn : ""
+                    }`}
+                    disabled={moduleDragIndex !== null}
+                    onClick={() => toggleModuleVisibility(tool.id, !visible)}
+                  >
+                    <span className={styles.switchThumb} />
+                  </button>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+
+      {/* Section 3: FFmpeg Engine */}
       <div className={styles.sectionCard}>
         <div className={styles.sectionHeader}>
           <div className={styles.sectionTitleGroup}>

@@ -52,7 +52,8 @@
     "title": "Outils vidéo",
     "eyebrow": "Studio local FFmpeg",
     "description": "Des utilitaires de bureau rapides et sans perte pour organiser, inspecter et traiter vos fichiers vidéo : tout s'exécute localement sur votre ordinateur.",
-    "availableTools": "Outils disponibles ({{count}})"
+    "availableTools": "Outils disponibles ({{count}})",
+    "noModules": "Aucun module n'est visible. Réaffichez les modules dans Paramètres."
   },
   "activity": {
     "title": "Activité",
@@ -79,7 +80,7 @@
   },
   "settings": {
     "title": "Paramètres",
-    "description": "Configurez les binaires FFmpeg, le comportement d'exportation, la qualité d'encodage, la langue et les paramètres par défaut des outils.",
+    "description": "Configurez les modules, les binaires FFmpeg, le comportement d'exportation, la qualité d'encodage, la langue et les paramètres par défaut des outils.",
     "resetDefaults": "Réinitialiser les paramètres par défaut",
     "resetDefaultsTitle": "Restaurer tous les paramètres aux valeurs par défaut",
     "language": {
@@ -89,6 +90,14 @@
       "hint": "S'applique immédiatement à l'ensemble de l'application.",
       "systemDefault": "Valeur par défaut du système",
       "ariaLabel": "Langue d'affichage"
+    },
+    "modules": {
+      "sectionTitle": "Modules",
+      "sectionDesc": "Choisissez les outils affichés dans la barre latérale et le tableau de bord, ainsi que leur ordre.",
+      "moveUp": "Déplacer le module vers le haut",
+      "moveDown": "Déplacer le module vers le bas",
+      "drag": "Glisser pour réordonner {{name}}",
+      "toggleVisibility": "Afficher ou masquer {{name}}"
     },
     "engine": {
       "title": "Moteur FFmpeg",

@@ -52,7 +52,8 @@
     "title": "Herramientas de vídeo",
     "eyebrow": "Estudio FFmpeg local",
     "description": "Utilidades de escritorio rápidas y sin pérdidas para organizar, inspeccionar y procesar sus archivos de vídeo; todo se ejecuta localmente en su máquina.",
-    "availableTools": "Herramientas disponibles ({{count}})"
+    "availableTools": "Herramientas disponibles ({{count}})",
+    "noModules": "No hay módulos visibles. Vuelve a mostrar módulos en Ajustes."
   },
   "activity": {
     "title": "Actividad",
@@ -79,7 +80,7 @@
   },
   "settings": {
     "title": "Ajustes",
-    "description": "Configure los archivos binarios FFmpeg, el comportamiento de exportación, la calidad de codificación, el idioma y los valores predeterminados de las herramientas.",
+    "description": "Configure módulos, binarios FFmpeg, comportamiento de exportación, calidad de codificación, idioma y valores predeterminados de las herramientas.",
     "resetDefaults": "Restablecer valores predeterminados",
     "resetDefaultsTitle": "Restaurar todas las configuraciones a los valores predeterminados",
     "language": {
@@ -89,6 +90,14 @@
       "hint": "Se aplica inmediatamente en toda la aplicación.",
       "systemDefault": "Valor predeterminado del sistema",
       "ariaLabel": "Idioma de visualización"
+    },
+    "modules": {
+      "sectionTitle": "Módulos",
+      "sectionDesc": "Elija qué herramientas aparecen en la barra lateral y el panel, y defina su orden.",
+      "moveUp": "Mover módulo hacia arriba",
+      "moveDown": "Mover módulo hacia abajo",
+      "drag": "Arrastrar para reordenar {{name}}",
+      "toggleVisibility": "Mostrar u ocultar {{name}}"
     },
     "engine": {
       "title": "Motor de FFmpeg",

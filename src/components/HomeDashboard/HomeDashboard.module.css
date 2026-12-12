@@ -83,6 +83,16 @@
   color: var(--color-text-muted);
 }
 
+.emptyModules {
+  margin: 0;
+  padding: 18px 16px;
+  border-radius: var(--radius);
+  border: 1px dashed var(--color-border-strong);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-md);
+}
+
 .toolGrid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));

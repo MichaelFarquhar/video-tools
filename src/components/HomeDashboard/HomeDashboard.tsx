@@ -1,16 +1,18 @@
 import { LayoutGrid, Sparkles } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { FfmpegStatus } from "../../lib/ffmpeg";
-import { TOOLS } from "../../tools/registry";
+import type { ToolDefinition } from "../../tools/types";
 import { FfmpegBanner } from "../FfmpegBanner/FfmpegBanner";
 import styles from "./HomeDashboard.module.css";
 
 interface HomeDashboardProps {
+  tools: ToolDefinition[];
   ffmpegStatus: FfmpegStatus | null;
   onSelectTool: (toolId: string) => void;
 }
 
 export function HomeDashboard({
+  tools,
   ffmpegStatus,
   onSelectTool,
 }: HomeDashboardProps) {
@@ -39,40 +41,44 @@ export function HomeDashboard({
       <div className={styles.section}>
         <div className={styles.sectionHeader}>
           <span className={styles.sectionLabel}>
-            {t("home.availableTools", { count: TOOLS.length })}
+            {t("home.availableTools", { count: tools.length })}
           </span>
         </div>
 
-        <div className={styles.toolGrid}>
-          {TOOLS.map((tool) => {
-            const Icon = tool.icon;
-            return (
-              <button
-                key={tool.id}
-                type="button"
-                data-tool-color={tool.color}
-                className={styles.toolCard}
-                onClick={() => onSelectTool(tool.id)}
-              >
-                <span className={styles.cardAccentBar} aria-hidden="true" />
-                <span className={styles.cardAmbient} aria-hidden="true" />
+        {tools.length === 0 ? (
+          <p className={styles.emptyModules}>{t("home.noModules")}</p>
+        ) : (
+          <div className={styles.toolGrid}>
+            {tools.map((tool) => {
+              const Icon = tool.icon;
+              return (
+                <button
+                  key={tool.id}
+                  type="button"
+                  data-tool-color={tool.color}
+                  className={styles.toolCard}
+                  onClick={() => onSelectTool(tool.id)}
+                >
+                  <span className={styles.cardAccentBar} aria-hidden="true" />
+                  <span className={styles.cardAmbient} aria-hidden="true" />
 
-                <div className={styles.toolCardIcon}>
-                  <Icon size={30} strokeWidth={1.75} />
-                </div>
-
-                <div className={styles.toolCardBody}>
-                  <div className={styles.toolCardTitle}>
-                    {t(`tools.${tool.id}.name`)}
+                  <div className={styles.toolCardIcon}>
+                    <Icon size={30} strokeWidth={1.75} />
                   </div>
-                  <p className={styles.toolCardDesc}>
-                    {t(`tools.${tool.id}.description`)}
-                  </p>
-                </div>
-              </button>
-            );
-          })}
-        </div>
+
+                  <div className={styles.toolCardBody}>
+                    <div className={styles.toolCardTitle}>
+                      {t(`tools.${tool.id}.name`)}
+                    </div>
+                    <p className={styles.toolCardDesc}>
+                      {t(`tools.${tool.id}.description`)}
+                    </p>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        )}
       </div>
     </section>
   );

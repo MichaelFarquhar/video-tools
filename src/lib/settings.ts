@@ -25,6 +25,10 @@ export interface AppSettings {
   defaultPreviewFormat: PreviewFormat;
   preferLosslessRotate: boolean;
   autoCropBlackBars: boolean;
+  /** Empty = registry order. */
+  moduleOrder: string[];
+  /** Empty = none hidden. */
+  hiddenModules: string[];
 }
 
 export const DEFAULT_SETTINGS: AppSettings = {
@@ -41,6 +45,8 @@ export const DEFAULT_SETTINGS: AppSettings = {
   defaultPreviewFormat: "mp4",
   preferLosslessRotate: true,
   autoCropBlackBars: true,
+  moduleOrder: [],
+  hiddenModules: [],
 };
 
 export function getSettings(): Promise<AppSettings> {

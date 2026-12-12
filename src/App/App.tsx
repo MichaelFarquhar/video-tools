@@ -12,6 +12,7 @@ import {
   resetSettings,
   saveSettings,
 } from "../lib/settings";
+import { getVisibleTools } from "../tools/modulePrefs";
 import { TOOLS } from "../tools/registry";
 import styles from "./App.module.css";
 
@@ -93,14 +94,23 @@ function App() {
     }
   }, [inTauri, settings.ffmpegPath, settings.ffprobePath, refreshFfmpeg]);
 
+  const visibleTools = getVisibleTools(settings);
   const activeTool = TOOLS.find((t) => t.id === activeId);
   const ActiveComponent = activeTool?.component;
+  const activeToolVisible =
+    activeTool != null && visibleTools.some((tool) => tool.id === activeId);
+
+  useEffect(() => {
+    if (activeTool != null && !activeToolVisible) {
+      setActiveId(HOME_ID);
+    }
+  }, [activeTool, activeToolVisible]);
 
   return (
     <div className={styles.appShell}>
       <div className={styles.sidebarSlot}>
         <Sidebar
-          tools={TOOLS}
+          tools={visibleTools}
           activeId={activeId}
           homeId={HOME_ID}
           activityId={ACTIVITY_ID}
@@ -114,9 +124,9 @@ function App() {
 
       <main
         className={styles.workspace}
-        data-tool-color={activeTool?.color}
+        data-tool-color={activeToolVisible ? activeTool?.color : undefined}
       >
-        {ActiveComponent ? (
+        {ActiveComponent && activeToolVisible ? (
           <ActiveComponent ffmpegStatus={ffmpegStatus} settings={settings} />
         ) : activeId === ACTIVITY_ID ? (
           <ActivityView />
@@ -131,6 +141,7 @@ function App() {
           />
         ) : (
           <HomeDashboard
+            tools={visibleTools}
             ffmpegStatus={ffmpegStatus}
             onSelectTool={setActiveId}
           />

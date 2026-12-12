@@ -52,7 +52,8 @@
     "title": "Video-Tools",
     "eyebrow": "Lokales FFmpeg Studio",
     "description": "Schnelle, verlustfreie Desktop-Dienstprogramme zum Organisieren, Überprüfen und Verarbeiten Ihrer Videodateien – alles läuft lokal auf Ihrem Computer.",
-    "availableTools": "Verfügbare Tools ({{count}})"
+    "availableTools": "Verfügbare Tools ({{count}})",
+    "noModules": "Keine Module sichtbar. Blenden Sie Module in den Einstellungen wieder ein."
   },
   "activity": {
     "title": "Aktivität",
@@ -79,7 +80,7 @@
   },
   "settings": {
     "title": "Einstellungen",
-    "description": "Konfigurieren Sie FFmpeg-Binärdateien, Exportverhalten, Kodierungsqualität, Sprache und Tool-Standardeinstellungen.",
+    "description": "Konfigurieren Sie Module, FFmpeg-Binärdateien, Exportverhalten, Kodierungsqualität, Sprache und Tool-Standardeinstellungen.",
     "resetDefaults": "Standardeinstellungen zurücksetzen",
     "resetDefaultsTitle": "Setzen Sie alle Einstellungen auf die Standardwerte zurück",
     "language": {
@@ -89,6 +90,14 @@
       "hint": "Gilt sofort für die gesamte App.",
       "systemDefault": "Systemstandard",
       "ariaLabel": "Anzeigesprache"
+    },
+    "modules": {
+      "sectionTitle": "Module",
+      "sectionDesc": "Wählen Sie, welche Tools in der Seitenleiste und im Dashboard erscheinen, und legen Sie ihre Reihenfolge fest.",
+      "moveUp": "Modul nach oben verschieben",
+      "moveDown": "Modul nach unten verschieben",
+      "drag": "{{name}} zum Neuordnen ziehen",
+      "toggleVisibility": "{{name}} ein- oder ausblenden"
     },
     "engine": {
       "title": "FFmpeg-Engine",

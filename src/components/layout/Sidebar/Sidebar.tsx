@@ -1,6 +1,5 @@
 import {
   Activity,
-  Clapperboard,
   LayoutGrid,
   RefreshCw,
   Settings,
@@ -62,28 +61,6 @@ export function Sidebar({
     >
       <div className={styles.ambientGlow} aria-hidden="true" />
 
-      <div className={styles.sidebarHeader}>
-        <div className={styles.brand}>
-          <div className={styles.brandMark}>
-            <Clapperboard size={16} strokeWidth={2} />
-          </div>
-          <div className={styles.brandCopy}>
-            <span className={styles.brandTitle}>{t("app.name")}</span>
-            <span className={styles.brandSub}>{t("app.brandSub")}</span>
-          </div>
-        </div>
-
-        <button
-          type="button"
-          className={`${styles.settingsBtn} ${isSettings ? styles.settingsBtnActive : ""}`}
-          onClick={() => onSelect(settingsId)}
-          aria-label={t("nav.settings")}
-          title={t("nav.settings")}
-        >
-          <Settings size={15} strokeWidth={1.85} />
-        </button>
-      </div>
-
       <div className={styles.railInner}>
         <nav className={styles.primaryNav} aria-label={t("nav.mainViews")}>
           <button
@@ -120,6 +97,25 @@ export function Sidebar({
             </span>
             <span
               className={`${styles.primaryDot} ${isActivity ? styles.primaryDotActive : ""}`}
+              aria-hidden="true"
+            />
+          </button>
+
+          <button
+            type="button"
+            className={`${styles.primaryItem} ${isSettings ? styles.primaryItemActive : ""}`}
+            onClick={() => onSelect(settingsId)}
+          >
+            <span className={styles.primaryItemLeft}>
+              <Settings
+                size={15}
+                strokeWidth={2}
+                className={styles.primaryIcon}
+              />
+              <span>{t("nav.settings")}</span>
+            </span>
+            <span
+              className={`${styles.primaryDot} ${isSettings ? styles.primaryDotActive : ""}`}
               aria-hidden="true"
             />
           </button>

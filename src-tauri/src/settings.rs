@@ -61,6 +61,10 @@ pub struct AppSettings {
     pub default_preview_format: PreviewFormat,
     pub prefer_lossless_rotate: bool,
     pub auto_crop_black_bars: bool,
+    /// Empty = frontend registry order.
+    pub module_order: Vec<String>,
+    /// Empty = none hidden.
+    pub hidden_modules: Vec<String>,
 }
 
 impl Default for AppSettings {
@@ -79,8 +83,23 @@ impl Default for AppSettings {
             default_preview_format: PreviewFormat::Mp4,
             prefer_lossless_rotate: true,
             auto_crop_black_bars: true,
+            module_order: Vec::new(),
+            hidden_modules: Vec::new(),
         }
     }
+}
+
+fn dedupe_trimmed(ids: Vec<String>) -> Vec<String> {
+    let mut seen = std::collections::HashSet::new();
+    let mut out = Vec::with_capacity(ids.len());
+    for id in ids {
+        let trimmed = id.trim().to_owned();
+        if trimmed.is_empty() || !seen.insert(trimmed.clone()) {
+            continue;
+        }
+        out.push(trimmed);
+    }
+    out
 }
 
 impl AppSettings {
@@ -96,6 +115,8 @@ impl AppSettings {
             _ => 320,
         };
         self.image_quality = self.image_quality.clamp(60, 100);
+        self.module_order = dedupe_trimmed(self.module_order);
+        self.hidden_modules = dedupe_trimmed(self.hidden_modules);
         self
     }
 
@@ -224,5 +245,35 @@ mod tests {
         assert!(parsed.auto_reveal_output);
         assert_eq!(parsed.encoding_preset, EncodingPreset::Fast);
         assert_eq!(parsed.audio_bitrate_kbps, 192);
+        assert!(parsed.module_order.is_empty());
+        assert!(parsed.hidden_modules.is_empty());
+    }
+
+    #[test]
+    fn sanitize_dedupes_module_lists() {
+        let dirty = AppSettings {
+            module_order: vec![
+                "  rotate  ".to_owned(),
+                "metadata".to_owned(),
+                "rotate".to_owned(),
+                "".to_owned(),
+            ],
+            hidden_modules: vec![
+                "rotate".to_owned(),
+                "  rotate ".to_owned(),
+                "unknown".to_owned(),
+            ],
+            ..AppSettings::default()
+        };
+
+        let clean = dirty.sanitize();
+        assert_eq!(
+            clean.module_order,
+            vec!["rotate".to_owned(), "metadata".to_owned()]
+        );
+        assert_eq!(
+            clean.hidden_modules,
+            vec!["rotate".to_owned(), "unknown".to_owned()]
+        );
     }
 }
