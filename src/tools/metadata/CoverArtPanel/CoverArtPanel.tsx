@@ -1,6 +1,8 @@
 import { isTauri } from "@tauri-apps/api/core";
 import { open } from "@tauri-apps/plugin-dialog";
 import { Image as ImageIcon, RotateCcw, Trash2, Upload } from "lucide-react";
+import { useTranslation } from "react-i18next";
+import { translateBackendError } from "../../../i18n/messages";
 import {
   type CoverArtAction,
   type CoverArtInfo,
@@ -28,16 +30,21 @@ export function CoverArtPanel({
   onChange,
   onError,
 }: CoverArtPanelProps) {
+  const { t } = useTranslation();
+
   const handlePickImage = async () => {
     if (!isTauri()) {
-      onError("Run via `pnpm tauri dev` to pick a cover art image.");
+      onError(t("tools.metadataUi.cover.tauriRequired"));
       return;
     }
     const selected = await open({
-      title: "Select cover art image",
+      title: t("tools.metadataUi.cover.dialogSelect"),
       multiple: false,
       filters: [
-        { name: "Images", extensions: ["jpg", "jpeg", "png", "webp"] },
+        {
+          name: t("common.dialogFilter.images"),
+          extensions: ["jpg", "jpeg", "png", "webp"],
+        },
       ],
     });
     if (!selected || Array.isArray(selected)) return;
@@ -46,7 +53,7 @@ export function CoverArtPanel({
       const preview = await readImagePreview(selected);
       onChange({ type: "replace", imagePath: selected }, preview);
     } catch (err) {
-      onError(String(err));
+      onError(translateBackendError(t, err));
     }
   };
 
@@ -57,14 +64,29 @@ export function CoverArtPanel({
         ? (existingCover?.dataUrl ?? null)
         : null;
 
+  const describeExistingCover = (cover: CoverArtInfo): string => {
+    const base =
+      cover.width && cover.height
+        ? t("tools.metadataUi.cover.statusKeepDims", {
+            w: cover.width,
+            h: cover.height,
+          })
+        : t("tools.metadataUi.cover.statusKeep");
+    return cover.codecName
+      ? `${base} ${t("tools.metadataUi.cover.statusCodec", {
+          codec: cover.codecName.toUpperCase(),
+        })}`
+      : base;
+  };
+
   const statusText =
     action.type === "replace"
-      ? `Will embed: ${action.imagePath}`
+      ? t("tools.metadataUi.cover.statusReplace", { path: action.imagePath })
       : action.type === "remove"
-        ? "Existing cover art will be removed on save."
+        ? t("tools.metadataUi.cover.statusRemove")
         : existingCover
-          ? `Embedded cover art${existingCover.width && existingCover.height ? ` (${existingCover.width}×${existingCover.height})` : ""}${existingCover.codecName ? ` · ${existingCover.codecName.toUpperCase()}` : ""}`
-          : "No embedded cover art in this file.";
+          ? describeExistingCover(existingCover)
+          : t("tools.metadataUi.cover.statusNone");
 
   const canRemove =
     action.type === "replace" ||
@@ -73,10 +95,11 @@ export function CoverArtPanel({
   return (
     <div className={styles.container}>
       <div className={styles.header}>
-        <h2 className={styles.sectionTitle}>Cover Art &amp; Embedded Poster</h2>
+        <h2 className={styles.sectionTitle}>
+          {t("tools.metadataUi.cover.title")}
+        </h2>
         <p className={styles.sectionSub}>
-          Attach, replace, or remove the embedded thumbnail image (supported by
-          MP4, M4V, MOV, and MKV containers).
+          {t("tools.metadataUi.cover.subtitle")}
         </p>
       </div>
 
@@ -85,14 +108,16 @@ export function CoverArtPanel({
           {activePreviewUrl ? (
             <img
               src={activePreviewUrl}
-              alt="Cover art preview"
+              alt={t("tools.metadataUi.cover.previewAlt")}
               className={styles.previewImg}
             />
           ) : (
             <div className={styles.previewEmpty}>
               <ImageIcon size={24} />
               <span>
-                {action.type === "remove" ? "Cover removed" : "No cover art"}
+                {action.type === "remove"
+                  ? t("tools.metadataUi.cover.emptyRemoved")
+                  : t("tools.metadataUi.cover.emptyNone")}
               </span>
             </div>
           )}
@@ -100,7 +125,9 @@ export function CoverArtPanel({
 
         <div className={styles.details}>
           <div className={styles.statusCard}>
-            <span className={styles.statusLabel}>Status</span>
+            <span className={styles.statusLabel}>
+              {t("tools.metadataUi.cover.statusLabel")}
+            </span>
             <p className={styles.statusText}>{statusText}</p>
           </div>
 
@@ -114,8 +141,8 @@ export function CoverArtPanel({
               <Upload size={14} />
               <span>
                 {existingCover || action.type === "replace"
-                  ? "Replace Image"
-                  : "Attach Image"}
+                  ? t("tools.metadataUi.cover.replace")
+                  : t("tools.metadataUi.cover.attach")}
               </span>
             </button>
 
@@ -127,7 +154,7 @@ export function CoverArtPanel({
                 disabled={disabled}
               >
                 <Trash2 size={14} />
-                <span>Remove Cover</span>
+                <span>{t("tools.metadataUi.cover.remove")}</span>
               </button>
             )}
 
@@ -139,7 +166,7 @@ export function CoverArtPanel({
                 disabled={disabled}
               >
                 <RotateCcw size={14} />
-                <span>Revert</span>
+                <span>{t("tools.metadataUi.cover.revert")}</span>
               </button>
             )}
           </div>

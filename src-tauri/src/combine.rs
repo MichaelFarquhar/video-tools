@@ -17,13 +17,25 @@ pub enum CombineMode {
 }
 
 #[derive(Debug, Clone, Serialize)]
+#[serde(tag = "type", rename_all = "snake_case")]
+pub enum CombineReason {
+    NeedTwo,
+    SameContainer { ext: String },
+    MixedContainers { ext: String },
+    AllMatch { ext: String, codecs: String },
+    MixedMatch { ext: String, codecs: String },
+    NormalizedTimebase { ext: String, codecs: String },
+    Reencode { diffs: Vec<String> },
+}
+
+#[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct CombinePlan {
     pub output_extension: String,
     pub mode: CombineMode,
     pub video_codec: Option<String>,
     pub audio_codec: Option<String>,
-    pub reason: String,
+    pub reason: CombineReason,
     pub total_input_bytes: u64,
     pub total_duration_secs: Option<f64>,
 }
@@ -79,13 +91,13 @@ fn collect_mismatches(videos: &[VideoInfo]) -> Vec<&'static str> {
     let mut diffs = Vec::new();
 
     if !videos.iter().all(|v| v.video_codec == first.video_codec) {
-        diffs.push("video codec");
+        diffs.push("video_codec");
     }
     if !videos.iter().all(|v| v.video_profile == first.video_profile) {
-        diffs.push("codec profile");
+        diffs.push("codec_profile");
     }
     if !videos.iter().all(|v| v.pix_fmt == first.pix_fmt) {
-        diffs.push("pixel format");
+        diffs.push("pixel_format");
     }
     if !videos
         .iter()
@@ -94,25 +106,33 @@ fn collect_mismatches(videos: &[VideoInfo]) -> Vec<&'static str> {
         diffs.push("resolution");
     }
     if !videos.iter().all(|v| fps_matches(v.fps, first.fps)) {
-        diffs.push("frame rate");
+        diffs.push("frame_rate");
     }
     if !videos.iter().all(|v| v.audio_codec == first.audio_codec) {
-        diffs.push("audio codec");
+        diffs.push("audio_codec");
     }
     if !videos
         .iter()
         .all(|v| v.audio_sample_rate == first.audio_sample_rate)
     {
-        diffs.push("audio sample rate");
+        diffs.push("audio_sample_rate");
     }
     if !videos
         .iter()
         .all(|v| v.audio_channels == first.audio_channels)
     {
-        diffs.push("audio channels");
+        diffs.push("audio_channels");
     }
 
     diffs
+}
+
+fn codec_summary(first: &VideoInfo) -> String {
+    match (&first.video_codec, &first.audio_codec) {
+        (Some(v), Some(a)) => format!("{}/{}", v.to_uppercase(), a.to_uppercase()),
+        (Some(v), None) => v.to_uppercase(),
+        _ => String::new(),
+    }
 }
 
 pub fn build_combine_plan(videos: &[VideoInfo]) -> CombinePlan {
@@ -130,7 +150,7 @@ pub fn build_combine_plan(videos: &[VideoInfo]) -> CombinePlan {
             mode: CombineMode::LosslessCopy,
             video_codec: None,
             audio_codec: None,
-            reason: "Add at least two videos to combine.".to_owned(),
+            reason: CombineReason::NeedTwo,
             total_input_bytes: 0,
             total_duration_secs: None,
         };
@@ -147,9 +167,13 @@ pub fn build_combine_plan(videos: &[VideoInfo]) -> CombinePlan {
             most_common_extension(videos)
         };
         let reason = if same_ext {
-            format!("Same container (.{output_extension}) — lossless stream copy")
+            CombineReason::SameContainer {
+                ext: output_extension.clone(),
+            }
         } else {
-            format!("Mixed containers — auto-selected .{output_extension} (lossless stream copy)")
+            CombineReason::MixedContainers {
+                ext: output_extension.clone(),
+            }
         };
         return CombinePlan {
             output_extension,
@@ -183,22 +207,22 @@ pub fn build_combine_plan(videos: &[VideoInfo]) -> CombinePlan {
             }
         };
 
-        let codec_summary = match (&first.video_codec, &first.audio_codec) {
-            (Some(v), Some(a)) => format!("{}/{}", v.to_uppercase(), a.to_uppercase()),
-            (Some(v), None) => v.to_uppercase(),
-            _ => "matching streams".to_owned(),
-        };
-
+        let codecs = codec_summary(first);
         let reason = if !same_time_base {
-            format!(
-                "Matching {codec_summary} with different timebases — lossless stream copy (.{preferred_ext}, normalized timestamps)"
-            )
+            CombineReason::NormalizedTimebase {
+                ext: preferred_ext.clone(),
+                codecs,
+            }
         } else if same_ext {
-            format!("All clips match (.{preferred_ext}, {codec_summary}) — lossless stream copy")
+            CombineReason::AllMatch {
+                ext: preferred_ext.clone(),
+                codecs,
+            }
         } else {
-            format!(
-                "Mixed containers with matching {codec_summary} — auto-selected .{preferred_ext} (lossless stream copy)"
-            )
+            CombineReason::MixedMatch {
+                ext: preferred_ext.clone(),
+                codecs,
+            }
         };
 
         return CombinePlan {
@@ -216,11 +240,6 @@ pub fn build_combine_plan(videos: &[VideoInfo]) -> CombinePlan {
         mismatches.push("timebase");
     }
 
-    let diff_list = mismatches.join(", ");
-    let reason = format!(
-        "Clips differ in {diff_list} — normalizing to universal .mp4 (H.264/AAC) for full player compatibility"
-    );
-
     CombinePlan {
         output_extension: "mp4".to_owned(),
         mode: CombineMode::Reencode,
@@ -230,7 +249,9 @@ pub fn build_combine_plan(videos: &[VideoInfo]) -> CombinePlan {
         } else {
             None
         },
-        reason,
+        reason: CombineReason::Reencode {
+            diffs: mismatches.into_iter().map(str::to_owned).collect(),
+        },
         total_input_bytes,
         total_duration_secs,
     }
@@ -255,25 +276,18 @@ where
     F: FnMut(ProgressUpdate),
 {
     if input_paths.len() < 2 {
-        return Err("Select at least two videos to combine.".to_owned());
+        return Err(crate::i18n::err("errors.combine.needTwo"));
     }
 
     for input in input_paths {
         if paths_match(input, output_path) {
-            return Err(
-                "Output path cannot overwrite one of the input files. Choose a different filename."
-                    .to_owned(),
-            );
+            return Err(crate::i18n::err("errors.combine.outputOverwritesInput"));
         }
     }
 
     ensure_ffmpeg_available()?;
 
-    on_progress(ProgressUpdate {
-        percent: Some(0.0),
-        message: "Inspecting input clips...".to_owned(),
-        detail: None,
-    });
+    on_progress(ProgressUpdate::new(Some(0.0), "progress.combine.inspecting"));
 
     let videos: Vec<VideoInfo> = input_paths
         .iter()
@@ -322,7 +336,12 @@ where
 
     let output_size_bytes = fs::metadata(output_path)
         .map(|m| m.len())
-        .map_err(|e| format!("Combined file was not created: {e}"))?;
+        .map_err(|e| {
+            crate::i18n::err_with(
+                "errors.combine.outputMissing",
+                crate::i18n::params([crate::i18n::param_str("error", e.to_string())]),
+            )
+        })?;
 
     Ok(CombineResult {
         output_path: output_path.to_owned(),
@@ -330,6 +349,13 @@ where
         mode: plan.mode,
         elapsed_ms: start.elapsed().as_millis() as u64,
     })
+}
+
+fn manifest_err(e: std::io::Error) -> String {
+    crate::i18n::err_with(
+        "errors.combine.manifest",
+        crate::i18n::params([crate::i18n::param_str("error", e.to_string())]),
+    )
 }
 
 fn run_lossless_concat(
@@ -351,15 +377,14 @@ fn run_lossless_concat(
         .map(|v| format_concat_entry(&v.path))
         .collect::<Vec<_>>()
         .join("\n");
-    fs::write(&list_path, list_content)
-        .map_err(|e| format!("Failed to write concat manifest: {e}"))?;
+    fs::write(&list_path, list_content).map_err(manifest_err)?;
 
-    let status_msg = format!("Combining {} clips (lossless copy)...", videos.len());
-    on_progress(ProgressUpdate {
-        percent: Some(0.0),
-        message: status_msg.clone(),
-        detail: None,
-    });
+    let status_params = crate::i18n::params([crate::i18n::param_u64("count", videos.len() as u64)]);
+    on_progress(ProgressUpdate::with_params(
+        Some(0.0),
+        "progress.combine.losslessCopy",
+        status_params.clone(),
+    ));
 
     let mut cmd = ffmpeg_command();
     cmd.args([
@@ -391,13 +416,16 @@ fn run_lossless_concat(
     run_ffmpeg_with_progress(
         &mut cmd,
         total_duration_secs,
-        "FFmpeg failed during lossless combine.",
+        &crate::i18n::err("errors.ffmpeg.combineLossless"),
         |percent, speed| {
-            on_progress(ProgressUpdate {
-                percent,
-                message: status_msg.clone(),
-                detail: speed.map(|s| format!("Speed {s}")),
-            });
+            on_progress(
+                ProgressUpdate::with_params(
+                    percent,
+                    "progress.combine.losslessCopy",
+                    status_params.clone(),
+                )
+                .with_speed(speed),
+            );
         },
     )?;
     Ok(())
@@ -431,15 +459,18 @@ fn run_lossless_ts_concat(
         let ts_path = temp_dir.join(format!("video-tools-seg-{pid}-{stamp}-{i}.ts"));
         temp_files.push(ts_path.clone());
 
-        let prep_msg = format!("Normalizing clip {} of {count}...", i + 1);
+        let prep_params = crate::i18n::params([
+            crate::i18n::param_u64("index", (i + 1) as u64),
+            crate::i18n::param_u64("count", count as u64),
+        ]);
         let base_pct = (i as f64 / count as f64) * 70.0;
         let span_pct = 70.0 / count as f64;
 
-        on_progress(ProgressUpdate {
-            percent: Some(base_pct),
-            message: prep_msg.clone(),
-            detail: None,
-        });
+        on_progress(ProgressUpdate::with_params(
+            Some(base_pct),
+            "progress.combine.normalizingClip",
+            prep_params.clone(),
+        ));
 
         let mut seg_cmd = ffmpeg_command();
         seg_cmd
@@ -463,14 +494,17 @@ fn run_lossless_ts_concat(
         run_ffmpeg_with_progress(
             &mut seg_cmd,
             video.duration_secs,
-            "FFmpeg error preparing segment.",
+            &crate::i18n::err("errors.ffmpeg.prepareSegment"),
             |seg_pct, speed| {
                 let mapped = seg_pct.map(|p| base_pct + (p / 100.0) * span_pct);
-                on_progress(ProgressUpdate {
-                    percent: mapped.or(Some(base_pct)),
-                    message: prep_msg.clone(),
-                    detail: speed.map(|s| format!("Speed {s}")),
-                });
+                on_progress(
+                    ProgressUpdate::with_params(
+                        mapped.or(Some(base_pct)),
+                        "progress.combine.normalizingClip",
+                        prep_params.clone(),
+                    )
+                    .with_speed(speed),
+                );
             },
         )?;
         ts_paths.push(ts_path);
@@ -485,15 +519,14 @@ fn run_lossless_ts_concat(
         .map(|p| format_concat_entry(&p.to_string_lossy()))
         .collect::<Vec<_>>()
         .join("\n");
-    fs::write(&list_path, list_content)
-        .map_err(|e| format!("Failed to write concat manifest: {e}"))?;
+    fs::write(&list_path, list_content).map_err(manifest_err)?;
 
-    let mux_msg = format!("Stitching {count} clips...");
-    on_progress(ProgressUpdate {
-        percent: Some(70.0),
-        message: mux_msg.clone(),
-        detail: None,
-    });
+    let mux_params = crate::i18n::params([crate::i18n::param_u64("count", count as u64)]);
+    on_progress(ProgressUpdate::with_params(
+        Some(70.0),
+        "progress.combine.stitching",
+        mux_params.clone(),
+    ));
 
     let mut cmd = ffmpeg_command();
     cmd.args([
@@ -525,14 +558,13 @@ fn run_lossless_ts_concat(
     run_ffmpeg_with_progress(
         &mut cmd,
         total_duration_secs,
-        "FFmpeg failed during lossless combine.",
+        &crate::i18n::err("errors.ffmpeg.combineLossless"),
         |mux_pct, speed| {
             let mapped = mux_pct.map(|p| 70.0 + (p / 100.0) * 30.0);
-            on_progress(ProgressUpdate {
-                percent: mapped,
-                message: mux_msg.clone(),
-                detail: speed.map(|s| format!("Speed {s}")),
-            });
+            on_progress(
+                ProgressUpdate::with_params(mapped, "progress.combine.stitching", mux_params.clone())
+                    .with_speed(speed),
+            );
         },
     )?;
     Ok(())
@@ -554,12 +586,12 @@ fn run_reencode_concat(
         .unwrap_or(30.0);
     let any_audio = videos.iter().any(|v| v.audio_codec.is_some());
 
-    let status_msg = format!("Encoding & combining {} clips...", videos.len());
-    on_progress(ProgressUpdate {
-        percent: Some(0.0),
-        message: status_msg.clone(),
-        detail: None,
-    });
+    let status_params = crate::i18n::params([crate::i18n::param_u64("count", videos.len() as u64)]);
+    on_progress(ProgressUpdate::with_params(
+        Some(0.0),
+        "progress.combine.encoding",
+        status_params.clone(),
+    ));
 
     let mut cmd = ffmpeg_command();
     cmd.args([
@@ -665,13 +697,12 @@ fn run_reencode_concat(
     run_ffmpeg_with_progress(
         &mut cmd,
         total_duration_secs,
-        "FFmpeg failed while combining videos.",
+        &crate::i18n::err("errors.ffmpeg.combine"),
         |percent, speed| {
-            on_progress(ProgressUpdate {
-                percent,
-                message: status_msg.clone(),
-                detail: speed.map(|s| format!("Speed {s}")),
-            });
+            on_progress(
+                ProgressUpdate::with_params(percent, "progress.combine.encoding", status_params.clone())
+                    .with_speed(speed),
+            );
         },
     )?;
     Ok(())
@@ -731,7 +762,7 @@ mod tests {
         second.video_time_base = Some("1/15360".to_owned());
         let plan = build_combine_plan(&[clip("mp4", Some("h264"), Some("aac"), 1000), second]);
         assert_eq!(plan.mode, CombineMode::LosslessCopy);
-        assert!(plan.reason.contains("timebases"));
+        assert!(matches!(plan.reason, CombineReason::NormalizedTimebase { .. }));
     }
 
     #[test]
@@ -742,7 +773,10 @@ mod tests {
         let plan = build_combine_plan(&[clip("mp4", Some("h264"), Some("aac"), 1000), second]);
         assert_eq!(plan.mode, CombineMode::Reencode);
         assert_eq!(plan.output_extension, "mp4");
-        assert!(plan.reason.contains("resolution"));
+        assert!(matches!(
+            &plan.reason,
+            CombineReason::Reencode { diffs } if diffs.iter().any(|d| d == "resolution")
+        ));
     }
 
     #[test]

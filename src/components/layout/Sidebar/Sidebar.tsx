@@ -5,6 +5,7 @@ import {
   RefreshCw,
   Settings,
 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import type { FfmpegStatus } from "../../../lib/ffmpeg";
 import type { ToolDefinition } from "../../../tools/types";
 import styles from "./Sidebar.module.css";
@@ -32,7 +33,8 @@ export function Sidebar({
   onSelect,
   onRetryFfmpeg,
 }: SidebarProps) {
-  const activeTool = tools.find((t) => t.id === activeId);
+  const { t } = useTranslation();
+  const activeTool = tools.find((tool) => tool.id === activeId);
   const isHome = activeId === homeId;
   const isActivity = activeId === activityId;
   const isSettings = activeId === settingsId;
@@ -45,18 +47,18 @@ export function Sidebar({
         : styles.ledMissing;
 
   const statusLabel = !inTauri
-    ? "Browser Preview"
+    ? t("nav.browserPreview")
     : ffmpegStatus === null
-      ? "Checking FFmpeg..."
+      ? t("nav.ffmpegChecking")
       : ffmpegStatus.available
-        ? "FFmpeg Ready"
-        : "FFmpeg Missing";
+        ? t("nav.ffmpegReady")
+        : t("nav.ffmpegMissing");
 
   return (
     <aside
       className={styles.rail}
       data-tool-color={activeTool?.color}
-      aria-label="Primary navigation"
+      aria-label={t("nav.primary")}
     >
       <div className={styles.ambientGlow} aria-hidden="true" />
 
@@ -66,8 +68,8 @@ export function Sidebar({
             <Clapperboard size={16} strokeWidth={2} />
           </div>
           <div className={styles.brandCopy}>
-            <span className={styles.brandTitle}>Video Tools</span>
-            <span className={styles.brandSub}>STUDIO DECK</span>
+            <span className={styles.brandTitle}>{t("app.name")}</span>
+            <span className={styles.brandSub}>{t("app.brandSub")}</span>
           </div>
         </div>
 
@@ -75,15 +77,15 @@ export function Sidebar({
           type="button"
           className={`${styles.settingsBtn} ${isSettings ? styles.settingsBtnActive : ""}`}
           onClick={() => onSelect(settingsId)}
-          aria-label="Settings"
-          title="Settings"
+          aria-label={t("nav.settings")}
+          title={t("nav.settings")}
         >
           <Settings size={15} strokeWidth={1.85} />
         </button>
       </div>
 
       <div className={styles.railInner}>
-        <nav className={styles.primaryNav} aria-label="Main views">
+        <nav className={styles.primaryNav} aria-label={t("nav.mainViews")}>
           <button
             type="button"
             className={`${styles.primaryItem} ${isHome ? styles.primaryItemActive : ""}`}
@@ -95,7 +97,7 @@ export function Sidebar({
                 strokeWidth={2}
                 className={styles.primaryIcon}
               />
-              <span>Dashboard</span>
+              <span>{t("nav.dashboard")}</span>
             </span>
             <span
               className={`${styles.primaryDot} ${isHome ? styles.primaryDotActive : ""}`}
@@ -114,7 +116,7 @@ export function Sidebar({
                 strokeWidth={2}
                 className={styles.primaryIcon}
               />
-              <span>Activity</span>
+              <span>{t("nav.activity")}</span>
             </span>
             <span
               className={`${styles.primaryDot} ${isActivity ? styles.primaryDotActive : ""}`}
@@ -125,11 +127,11 @@ export function Sidebar({
 
         <div className={styles.modulesBlock}>
           <div className={styles.sectionHeader}>
-            <span className={styles.sectionLabel}>Modules</span>
+            <span className={styles.sectionLabel}>{t("nav.modules")}</span>
             <span className={styles.sectionLine} aria-hidden="true" />
           </div>
 
-          <nav className={styles.nav} aria-label="Video tools">
+          <nav className={styles.nav} aria-label={t("nav.videoTools")}>
             {tools.map((tool) => {
               const Icon = tool.icon;
               const isActive = tool.id === activeId;
@@ -146,9 +148,11 @@ export function Sidebar({
                     <Icon size={15} strokeWidth={1.85} />
                   </span>
                   <span className={styles.cartridgeCopy}>
-                    <span className={styles.cartridgeName}>{tool.name}</span>
+                    <span className={styles.cartridgeName}>
+                      {t(`tools.${tool.id}.name`)}
+                    </span>
                     <span className={styles.cartridgeTagline}>
-                      {tool.tagline}
+                      {t(`tools.${tool.id}.tagline`)}
                     </span>
                   </span>
                 </button>
@@ -168,7 +172,7 @@ export function Sidebar({
                 onClick={onRetryFfmpeg}
               >
                 <RefreshCw size={11} />
-                <span>Retry</span>
+                <span>{t("common.retry")}</span>
               </button>
             )}
           </div>

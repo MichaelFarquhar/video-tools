@@ -1,0 +1,738 @@
+{
+  "app": {
+    "name": "Video-Tools",
+    "windowTitle": "Video-Tools",
+    "brandSub": "STUDIO-DECK",
+    "tagline": "Lokales FFmpeg Studio"
+  },
+  "common": {
+    "cancel": "Abbrechen",
+    "save": "Speichern",
+    "browse": "Durchsuchen",
+    "chooseFolder": "Ordner auswählen",
+    "openFolder": "Ordner öffnen",
+    "showInFolder": "Im Ordner anzeigen",
+    "remove": "Entfernen",
+    "retry": "Erneut versuchen",
+    "reset": "Zurücksetzen",
+    "clear": "Löschen",
+    "changeVideo": "Video ändern",
+    "saved": "Gespeichert",
+    "saving": "Speichern...",
+    "exporting": "Exportieren...",
+    "overwriteOriginal": "Original überschreiben",
+    "saveAsNewFile": "Als neue Datei speichern",
+    "outputDestination": "Ausgabeziel",
+    "format": "Format",
+    "original": "Original",
+    "pageActions": "Seitenaktionen",
+    "inSecondsSize": "in {{seconds}}s — {{size}}",
+    "dialogFilter": {
+      "videoFiles": "Videodateien",
+      "images": "Bilder",
+      "allSupportedVideos": "Alle unterstützten Videos",
+      "extVideo": "{{ext}} Video",
+      "extImage": "{{ext}} Bild"
+    }
+  },
+  "nav": {
+    "primary": "Primäre Navigation",
+    "mainViews": "Hauptansichten",
+    "videoTools": "Video-Tools",
+    "dashboard": "Übersicht",
+    "activity": "Aktivität",
+    "settings": "Einstellungen",
+    "modules": "Module",
+    "ffmpegReady": "FFmpeg bereit",
+    "ffmpegMissing": "FFmpeg fehlt",
+    "ffmpegChecking": "FFmpeg wird überprüft...",
+    "browserPreview": "Browservorschau"
+  },
+  "home": {
+    "title": "Video-Tools",
+    "eyebrow": "Lokales FFmpeg Studio",
+    "description": "Schnelle, verlustfreie Desktop-Dienstprogramme zum Organisieren, Überprüfen und Verarbeiten Ihrer Videodateien – alles läuft lokal auf Ihrem Computer.",
+    "availableTools": "Verfügbare Tools ({{count}})"
+  },
+  "activity": {
+    "title": "Aktivität",
+    "description": "Verfolgen Sie aktuelle Jobs, Exporte und FFmpeg-Aufgaben.",
+    "emptyTitle": "Noch keine Aktivität",
+    "emptyDesc": "Abgeschlossene Renderings und der Verarbeitungsverlauf werden hier angezeigt."
+  },
+  "ffmpegBanner": {
+    "title": "FFmpeg nicht erkannt.",
+    "body": "Installieren Sie FFmpeg (einschließlich ffprobe) auf PATH oder konfigurieren Sie in den Einstellungen einen benutzerdefinierten Pfad zur Verarbeitung von Videos."
+  },
+  "dropzone": {
+    "subtitle": "MP4, MKV, MOV, WebM, AVI, TS und mehr",
+    "probing": "Videostreams prüfen...",
+    "titleMulti": "Ziehen Sie Videodateien per Drag & Drop hierher oder klicken Sie zum Durchsuchen",
+    "titleSingle": "Ziehen Sie eine Videodatei per Drag & Drop hierher oder klicken Sie zum Durchsuchen",
+    "activeMulti": "Legen Sie Videos ab, um sie hinzuzufügen",
+    "activeSingle": "Video zum Laden ablegen",
+    "dialogMulti": "Wählen Sie Videodateien aus",
+    "dialogSingle": "Wählen Sie eine Videodatei aus"
+  },
+  "videoCard": {
+    "fps": "{{value}} fps"
+  },
+  "settings": {
+    "title": "Einstellungen",
+    "description": "Konfigurieren Sie FFmpeg-Binärdateien, Exportverhalten, Kodierungsqualität, Sprache und Tool-Standardeinstellungen.",
+    "resetDefaults": "Standardeinstellungen zurücksetzen",
+    "resetDefaultsTitle": "Setzen Sie alle Einstellungen auf die Standardwerte zurück",
+    "language": {
+      "sectionTitle": "Sprache",
+      "sectionDesc": "Wählen Sie die Sprache der Benutzeroberfläche. Der Systemstandard richtet sich nach Ihrem Betriebssystem.",
+      "label": "Anzeigesprache",
+      "hint": "Gilt sofort für die gesamte App.",
+      "systemDefault": "Systemstandard",
+      "ariaLabel": "Anzeigesprache"
+    },
+    "engine": {
+      "title": "FFmpeg-Engine",
+      "desc": "Überschreiben Sie die PATH-Erkennung des Systems, wenn FFmpeg oder FFprobe in einem benutzerdefinierten Ordner gespeichert sind.",
+      "browserPreview": "Browser-Vorschaumodus",
+      "checking": "FFmpeg wird überprüft...",
+      "ready": "FFmpeg bereit",
+      "notDetected": "FFmpeg nicht erkannt",
+      "ffprobeAvailable": "· ffprobe verfügbar",
+      "ffprobeMissing": "· ffprobe fehlt",
+      "recheck": "Überprüfen Sie es noch einmal",
+      "ffmpegPath": "Pfad zur ausführbaren FFmpeg-Datei",
+      "ffmpegPathHint": "Leer lassen, um ffmpeg aus dem System-PATH zu verwenden.",
+      "ffprobePath": "Pfad zur ausführbaren FFprobe-Datei",
+      "ffprobePathHint": "Leer lassen, um ffprobe aus dem System-PATH zu verwenden.",
+      "pathPlaceholder": "Automatische Erkennung von PATH",
+      "clearFfmpeg": "Löschen Sie den Pfad FFmpeg",
+      "clearFfprobe": "Löschen Sie den Pfad FFprobe",
+      "resetPathTitle": "Zurücksetzen auf die automatische Erkennung von PATH",
+      "selectFfmpeg": "Wählen Sie die ausführbare Datei FFmpeg aus",
+      "selectFfprobe": "Wählen Sie die ausführbare Datei FFprobe aus"
+    },
+    "output": {
+      "title": "Ausgabe und Dateien",
+      "desc": "Steuern Sie, wohin exportierte Dateien standardmäßig verschoben werden und was passiert, wenn ein Auftrag abgeschlossen ist.",
+      "defaultFolder": "Standardausgabeordner",
+      "defaultFolderHint": "Startordner für Speicherdialoge aller Tools. Lassen Sie das Feld leer, um den Ordner jedes Quellvideos zu verwenden.",
+      "folderPlaceholder": "Gleicher Ordner wie Quellvideo",
+      "clearFolder": "Löschen Sie den Standardausgabeordner",
+      "useSourceFolder": "Verwenden Sie den Quellvideoordner",
+      "selectFolder": "Wählen Sie den Standardausgabeordner",
+      "saveMode": "Standardspeichermodus",
+      "saveModeHint": "Vorab ausgewähltes Ziel in den Werkzeugen „Metadaten“ und „Vertikale Drehung“.",
+      "saveModeAria": "Standardspeichermodus",
+      "newFile": "Neue Datei",
+      "overwrite": "Original überschreiben",
+      "autoReveal": "Ausgabe im Ordner automatisch anzeigen",
+      "autoRevealHint": "Öffnen Sie Ihren Dateimanager, um exportierte Dateien hervorzuheben, sobald ein Vorgang abgeschlossen ist.",
+      "autoRevealAria": "Ausgabe im Ordner automatisch anzeigen"
+    },
+    "encoding": {
+      "title": "Kodierung und Qualität",
+      "desc": "Wird immer dann angewendet, wenn „Kombinieren“, „Vorschau erstellen“ oder „Vertikal drehen“ Video- oder Audiostreams neu kodiert.",
+      "preset": "H.264-Kodierungsvoreinstellung",
+      "presetHint": "Langsamere Voreinstellungen erzeugen kleinere Dateien bei gleicher Qualität, die Kodierung dauert jedoch länger.",
+      "presets": {
+        "ultrafast": "Ultraschnell",
+        "ultrafastHint": "Schnellste und größte Dateien",
+        "veryfast": "Sehr schnell",
+        "veryfastHint": "Schnelle Exporte",
+        "fast": "Schnell (Standard)",
+        "fastHint": "Ausgewogene Geschwindigkeit und Größe",
+        "medium": "Mittel",
+        "mediumHint": "Bessere Komprimierung",
+        "slow": "Langsam",
+        "slowHint": "Kleinste Dateien, langsamer"
+      },
+      "crf": "Videoqualität (CRF)",
+      "crfHint": "Ein niedrigerer CRF bedeutet eine höhere visuelle Wiedergabetreue und größere Ausgabedateien (14–28).",
+      "crfNearLossless": "Nahezu verlustfrei",
+      "crfHighQuality": "Hohe Qualität",
+      "crfBalanced": "Ausgewogen",
+      "crfCompact": "Kompakt",
+      "audioBitrate": "Audio-Bitrate",
+      "audioBitrateHint": "Zielbitrate beim Neukodieren von Audio in AAC oder Opus.",
+      "audioBitrateAria": "Audio-Bitrate",
+      "audioBitrateOption": "{{kbps}}k"
+    },
+    "tools": {
+      "title": "Werkzeugstandards",
+      "desc": "Vorausgewählte Optionen beim Öffnen von Framegrabber, Vorschau-Ersteller und Vertikal drehen.",
+      "imageFormat": "Framegrabber-Standardformat",
+      "imageFormatHint": "Beim Aufnehmen von Standbildern oder Sequenzen ausgewähltes Bildformat.",
+      "imageQuality": "JPG / WebP Exportqualität",
+      "imageQualityHint": "Komprimierungsqualität für verlustbehaftete Standbilder und Kontaktbögen (60–100 %).",
+      "previewFormat": "Standardcontainer des Vorschau-Erstellers",
+      "previewFormatHint": "Beim Erstellen von Hervorhebungsvorschauen ausgewählter Ausgabecontainer.",
+      "preferLossless": "Bevorzugen Sie verlustfreie Rotation",
+      "preferLosslessHint": "Verwenden Sie die sofortige Drehung der Anzeigematrix, wenn dies unterstützt wird und keine schwarzen Balken abgeschnitten werden.",
+      "preferLosslessAria": "Bevorzugen Sie verlustfreie Rotation",
+      "autoCrop": "Beim automatischen Zuschneiden wurden schwarze Balken erkannt",
+      "autoCropHint": "Aktivieren Sie die automatische Entfernung schwarzer Balken in „Vertikal drehen“, wenn Pillarbox-/Letterbox-Balken erkannt werden.",
+      "autoCropAria": "Beim automatischen Zuschneiden wurden schwarze Balken erkannt"
+    },
+    "formats": {
+      "png": "PNG (verlustfrei)",
+      "jpg": "JPG (Kompakt)",
+      "webp": "WebP (Modern)",
+      "mp4": "MP4 (H.264 / Universal)",
+      "mkv": "MKV (H.264)",
+      "webm": "WebM (VP9)"
+    },
+    "errors": {
+      "browseExec": "Führen Sie es über `pnpm tauri dev` aus, um lokale ausführbare Dateien zu durchsuchen.",
+      "browseFolders": "Führen Sie es über `pnpm tauri dev` aus, um lokale Ordner zu durchsuchen."
+    }
+  },
+  "tools": {
+    "combine-videos": {
+      "name": "Kombinieren",
+      "tagline": "Zusammenführen und zusammennähen",
+      "description": "Mehrere Clips der Reihe nach per verlustfreier Streamkopie zusammenführen, wenn die Formate übereinstimmen.",
+      "highlights": {
+        "0": "Verlustfreie Kopie",
+        "1": "Automatisch standardisieren",
+        "2": "Neu anordnen per Drag-and-Drop"
+      }
+    },
+    "extract-frames": {
+      "name": "Framegrabber",
+      "tagline": "Standbilder und Blätter",
+      "description": "Erfassen Sie Standbilder in voller Auflösung, Intervallsequenzen oder gekachelte Kontaktbögen.",
+      "highlights": {
+        "0": "Einzelbild",
+        "1": "Intervall-Dump",
+        "2": "Kontaktbogen"
+      }
+    },
+    "preview-creator": {
+      "name": "Vorschau-Ersteller",
+      "tagline": "Automatische Highlights",
+      "description": "Fügen Sie gleichmäßig verteilte Videosegmente automatisch zu einem kurzen Vorschauclip zusammen.",
+      "highlights": {
+        "0": "Benutzerdefinierte Länge",
+        "1": "Gleichmäßige Segmente",
+        "2": "Zeitleistenvorschau"
+      }
+    },
+    "metadata": {
+      "name": "Metadaten",
+      "tagline": "Tags, Streams und Cover",
+      "description": "Überprüfen und bearbeiten Sie Container-Tags, Stream-Metadaten, Kapitel und eingebettete Coverbilder.",
+      "highlights": {
+        "0": "Container-Tags",
+        "1": "Streams und Kapitel",
+        "2": "Coverbild"
+      }
+    },
+    "rotate": {
+      "name": "Vertikal drehen",
+      "tagline": "Ausrichtung festlegen",
+      "description": "Drehen Sie Videos um 90° oder 180° und entfernen Sie automatisch schwarze Balken aus vertikalen Aufnahmen.",
+      "highlights": {
+        "0": "Auto-Crop-Balken",
+        "1": "Live-Vorschau",
+        "2": "Verlustfreie Option"
+      }
+    },
+    "combine": {
+      "title": "Kombinieren Sie Videos",
+      "subtitle": "Führen Sie mehrere Clips der Reihe nach ohne Qualitätsverlust zusammen, wenn die Formate übereinstimmen.",
+      "addVideos": "Videos hinzufügen",
+      "dialogSelect": "Wählen Sie Videos zum Kombinieren aus",
+      "dropzoneTitleEmpty": "Ziehen Sie Videodateien per Drag & Drop hierher oder klicken Sie zum Durchsuchen",
+      "dropzoneTitleHasItems": "Legen Sie an einer beliebigen Stelle weitere Videos ab, um sie an die Warteschlange anzuhängen",
+      "dropzoneActive": "Legen Sie Videos ab, um sie zur Warteschlange hinzuzufügen",
+      "queueLabel_one": "Warteschlange ({{count}} Clip)",
+      "queueLabel_other": "Warteschlange ({{count}} Clips)",
+      "reorderHint": "Ziehen Sie Zeilen, um sie neu anzuordnen",
+      "ariaDrag": "Ziehen, um {{fileName}} neu anzuordnen",
+      "ariaMoveUp": "Bewegen Sie sich nach oben",
+      "ariaMoveDown": "Bewegen Sie sich nach unten",
+      "ariaRemove": "Entfernen",
+      "success": "Erfolgreich kombiniert",
+      "bottomBarAria": "Kombinieren Sie Videos",
+      "combining": "Kombinieren...",
+      "needMore": "1+ weiteres Video hinzufügen",
+      "combineCount": "Kombinieren Sie {{count}} Videos",
+      "modeLossless": "Verlustfreie Streamkopie",
+      "modeAuto": "Automatisch standardisiert",
+      "outputExt": "Ausgabe: .{{ext}}",
+      "estSize": "Geschätzte Größe ~{{size}}",
+      "durationSuffix": "· {{duration}}",
+      "dialogSave": "Kombiniertes Video speichern",
+      "progressStarting": "Video-Kombination wird gestartet..."
+    },
+    "frames": {
+      "title": "Framegrabber",
+      "subtitle": "Scharfe Standbilder aufnehmen, Frames in Intervallen extrahieren oder einen Kontaktbogen erstellen.",
+      "dialogSelect": "Wählen Sie eine Videodatei aus",
+      "dropzoneTitle": "Ziehen Sie eine Videodatei per Drag & Drop hierher oder klicken Sie zum Durchsuchen",
+      "dropzoneActive": "Video zum Laden ablegen",
+      "modesAria": "Extraktionsmodus",
+      "modeSingle": "Einzelbild",
+      "modeInterval": "Intervallsequenz",
+      "modeContactSheet": "Kontaktbogen",
+      "previewAlt": "Rahmen bei {{timestamp}}",
+      "previewUnavailable": "Vorschau nicht verfügbar",
+      "timestamp": "Zeitstempel",
+      "timestampRange": "{{current}} / {{duration}}",
+      "jumpStart": "Starten",
+      "jump25": "25 %",
+      "jump50": "50 %",
+      "jump75": "75 %",
+      "jumpEnd": "Ende",
+      "secLabel": "Sek.:",
+      "intervalEvery": "Erfassen Sie alle (Sekunden) 1 Bild.",
+      "intervalPreset": "{{n}}s",
+      "estimatedPrefix": "Geschätzte Ausgabe:",
+      "estimatedCount_one": "~{{count}} Bild gespeichert als",
+      "estimatedCount_other": "~{{count}} Bilder gespeichert als",
+      "largeExportHint": "(großer Export – erwägen Sie ein größeres Intervall)",
+      "gridLayout": "Rasterlayout",
+      "preset3x3": "3×3",
+      "preset4x4": "4×4",
+      "preset5x4": "5×4",
+      "preset6x5": "6×5",
+      "cols": "Spalten:",
+      "rows": "Zeilen:",
+      "sheetSummary": "{{tiles}} Kacheln werden gleichmäßig über eine Breite von {{duration}} · ~{{width}}px verteilt",
+      "resultSheet": "Kontaktbogen erstellt ({{count}} Kacheln)",
+      "resultInterval_one": "Extrahierter {{count}}-Frame",
+      "resultInterval_other": "Extrahierte {{count}} Frames",
+      "resultSingle": "Frame exportiert",
+      "bottomBarAria": "Frames exportieren",
+      "exportFrame": "Frame exportieren",
+      "exportToFolder": "In Ordner exportieren",
+      "generateSheet": "Kontaktbogen erstellen",
+      "formatPng": "PNG (verlustfrei)",
+      "formatJpg": "JPG (Kompakt)",
+      "formatWebp": "WebP (Modern)",
+      "tileWidth": "Fliesenbreite",
+      "tileWidthOption": "{{n}}px pro Kachel",
+      "maxWidth": "Maximale Breite",
+      "width1920": "1920px (1080p)",
+      "width1280": "1280px (720p)",
+      "width720": "720px",
+      "dialogFolder": "Wählen Sie einen Ordner für extrahierte Frames",
+      "dialogSheet": "Kontaktbogen speichern",
+      "dialogFrame": "Extrahierten Frame speichern",
+      "progressSheet": "Die Erstellung des Kontaktbogens wird gestartet...",
+      "progressInterval": "Frame-Extraktion wird gestartet...",
+      "progressSingle": "Rahmen extrahieren..."
+    },
+    "preview": {
+      "title": "Vorschau-Ersteller",
+      "subtitle": "Fügen Sie gleichmäßig über ein Video verteilte Segmente zu einer kompakten Highlight-Vorschau zusammen.",
+      "dialogSelect": "Wählen Sie eine Videodatei aus",
+      "dropzoneTitle": "Ziehen Sie eine Videodatei per Drag & Drop hierher oder klicken Sie zum Durchsuchen",
+      "dropzoneActive": "Video zum Laden ablegen",
+      "previewLength": "Vorschaulänge (Sekunden)",
+      "segmentLength": "Segmentlänge (Sekunden)",
+      "secondsPreset": "{{n}}s",
+      "timelineLabel": "Segmentverteilung",
+      "timelineSummary_one": "{{count}} Segment · {{secs}}s insgesamt",
+      "timelineSummary_other": "{{count}} Segmente · {{secs}}s insgesamt",
+      "timelineAria": "Vorschau der Zeitleiste der Segmente",
+      "segmentTitle": "Segment #{{n}}: {{start}} – {{end}} ({{secs}}s)",
+      "timelineStart": "00:00",
+      "noDuration": "Die Videodauer für diese Datei konnte nicht ermittelt werden.",
+      "success_one": "Vorschau erstellt ({{count}}-Segment, {{secs}}s)",
+      "success_other": "Vorschau erstellt ({{count}} Segmente, {{secs}}s)",
+      "bottomBarAria": "Vorschau erstellen",
+      "creating": "Vorschau erstellen...",
+      "create": "Vorschau erstellen",
+      "formatMp4": "MP4 (H.264 / Universal)",
+      "formatMkv": "MKV (H.264)",
+      "formatWebm": "WebM (VP9)",
+      "audio": "Audio",
+      "audioNone": "Keine Audiospur",
+      "audioInclude": "Fügen Sie Audio hinzu",
+      "audioMuted": "Stummgeschaltet",
+      "dialogSave": "Vorschauvideo speichern",
+      "progressStarting": "Vorschauerstellung wird gestartet..."
+    },
+    "metadataUi": {
+      "title": "Metadaten",
+      "subtitle": "Überprüfen und bearbeiten Sie Container-Tags, Stream-Eigenschaften, Kapitel und eingebettete Coverbilder ohne Neukodierung.",
+      "resetTitle": "Nicht gespeicherte Metadatenänderungen verwerfen",
+      "dialogSelect": "Wählen Sie eine Videodatei aus",
+      "dropzoneDialog": "Wählen Sie eine Videodatei aus, um Metadaten zu bearbeiten",
+      "dropzoneTitle": "Ziehen Sie eine Videodatei per Drag & Drop hierher oder klicken Sie zum Durchsuchen",
+      "dropzoneActive": "Legen Sie das Video ab, um Metadaten zu überprüfen",
+      "tabsAria": "Metadatenabschnitte",
+      "tabContainer": "Container",
+      "tabStreams": "Streams",
+      "tabChapters": "Kapitel",
+      "tabCover": "Coverbild",
+      "resultOverwritten": "Originaldatei aktualisiert",
+      "resultNewFile": "Metadaten in neuer Datei gespeichert",
+      "bottomBarAria": "Metadaten speichern",
+      "dialogSave": "Speichern Sie das Video mit aktualisierten Metadaten",
+      "progressOverwrite": "Metadaten werden geschrieben (Original überschrieben)...",
+      "progressNewFile": "Metadaten in neue Datei schreiben...",
+      "cover": {
+        "title": "Coverbild und eingebettetes Poster",
+        "subtitle": "Hängen Sie das eingebettete Miniaturbild an, ersetzen oder entfernen Sie es (unterstützt von den Containern MP4, M4V, MOV und MKV).",
+        "previewAlt": "Vorschau des Coverbilder",
+        "emptyRemoved": "Abdeckung entfernt",
+        "emptyNone": "Kein Coverbild",
+        "statusLabel": "Status",
+        "statusReplace": "Wird einbetten: {{path}}",
+        "statusRemove": "Vorhandene Coverbilder werden beim Speichern entfernt.",
+        "statusKeep": "Eingebettetes Coverbild",
+        "statusKeepDims": "Eingebettetes Coverbild ({{w}}×{{h}})",
+        "statusCodec": "· {{codec}}",
+        "statusNone": "In dieser Datei ist kein Coverbild eingebettet.",
+        "replace": "Bild ersetzen",
+        "attach": "Bild anhängen",
+        "remove": "Abdeckung entfernen",
+        "revert": "Zurücksetzen",
+        "dialogSelect": "Wählen Sie das Coverbild aus",
+        "tauriRequired": "Führen Sie über `pnpm tauri dev` aus, um ein Coverbild auszuwählen."
+      },
+      "chapters": {
+        "title": "Kapitel",
+        "subtitle": "Definieren Sie benannte Kapitelmarkierungen, die in den Videocontainer eingebettet sind.",
+        "sourceDuration": "Quelldauer: {{ts}}.",
+        "sortTitle": "Sortieren Sie die Kapitel nach Startzeit",
+        "sort": "Sortieren",
+        "clearAllTitle": "Entfernen Sie alle Kapitel",
+        "clearAll": "Alles löschen",
+        "add": "Kapitel hinzufügen",
+        "defaultTitle": "Kapitel {{n}}",
+        "empty": "Dieses Video enthält keine Kapitel. Klicken Sie auf „Kapitel hinzufügen“, um Kapitelmarkierungen zu erstellen.",
+        "colIndex": "#",
+        "colTitle": "Titel",
+        "colStart": "Start (Sek.)",
+        "colEnd": "Ende (Sek.)",
+        "placeholderTitle": "Kapiteltitel",
+        "ariaTitle": "Kapitel {{n}} Titel",
+        "ariaStart": "Kapitel {{n}} Startsekunden",
+        "ariaEnd": "Kapitel {{n}} Endsekunden",
+        "deleteTitle": "Kapitel löschen",
+        "ariaDelete": "Kapitel löschen {{n}}"
+      },
+      "streams": {
+        "empty": "In dieser Datei wurden keine bearbeitbaren Video-, Audio- oder Untertitelstreams erkannt.",
+        "title": "Stream-Metadaten und Dispositionen",
+        "subtitle": "Tracktitel, ISO 639-2-Sprachcodes (z. B. eng, jpn), Wiedergabedispositionen und benutzerdefinierte Stream-Tags bearbeiten.",
+        "badge": "#{{index}} {{codecType}}",
+        "trackTitle": "Tracktitel",
+        "trackTitlePlaceholder": "z. B. Englisch 5.1, Kommentar des Regisseurs",
+        "language": "Sprache",
+        "languagePlaceholder": "eng / und",
+        "handler": "Name des Handlers",
+        "handlerPlaceholder": "VideoHandler / SoundHandler",
+        "dispositions": "Dispositionen",
+        "disposition": {
+          "default": "Standard",
+          "forced": "Gezwungen",
+          "comment": "Kommentar",
+          "hearing_impaired": "Hörgeschädigt",
+          "visual_impaired": "Sehbehindert",
+          "dub": "Dub",
+          "original": "Original",
+          "lyrics": "Songtexte",
+          "karaoke": "Karaoke",
+          "clean_effects": "Saubere Effekte"
+        },
+        "extraTags": "Zusätzliche Stream-Tags ({{count}})",
+        "addTag": "Tag hinzufügen",
+        "keyPlaceholder": "tag_key",
+        "valuePlaceholder": "Wert",
+        "ariaKey": "Stream-Tag-Schlüssel",
+        "ariaValue": "Stream-Tag-Wert",
+        "removeTag": "Stream-Tag entfernen"
+      },
+      "container": {
+        "title": "Container-Tags",
+        "subtitle": "Globale Metadaten, die im Videocontainer gespeichert sind. Leere Felder werden beim Speichern weggelassen.",
+        "stripTitle": "Entfernen Sie alle Container-Metadaten-Tags",
+        "stripAll": "Alle Tags entfernen",
+        "extendedToggle": "Erweiterte Medienfelder",
+        "extendedBadge": "{{count}} gesetzt",
+        "customTitle": "Benutzerdefinierte und Container-spezifische Tags",
+        "customSubtitle": "Fügen Sie beliebige Schlüssel-Wert-Paare hinzu oder bearbeiten Sie vorhandene, nicht standardmäßige Tags aus dieser Datei.",
+        "addTag": "Tag hinzufügen",
+        "customEmpty": "Für diesen Container sind keine benutzerdefinierten Tags vorhanden. Klicken Sie auf „Tag hinzufügen“, um eines zu erstellen.",
+        "ariaKey": "Benutzerdefinierter Tag-Schlüssel",
+        "ariaValue": "Benutzerdefinierter Tag-Wert",
+        "removeTag": "Tag entfernen"
+      },
+      "fields": {
+        "title": {
+          "label": "Titel",
+          "placeholder": "Videotitel"
+        },
+        "artist": {
+          "label": "Künstler / Schöpfer",
+          "placeholder": "Autor oder Schöpfer"
+        },
+        "album": {
+          "label": "Album / Serie",
+          "placeholder": "Album oder Sammlung"
+        },
+        "genre": {
+          "label": "Genre",
+          "placeholder": "Dokumentation, Musik usw."
+        },
+        "date": {
+          "label": "Datum/Jahr",
+          "placeholder": "2026 oder 2026-05-14"
+        },
+        "language": {
+          "label": "Sprache",
+          "placeholder": "eng, jpn, spa..."
+        },
+        "copyright": {
+          "label": "Urheberrecht",
+          "placeholder": "© 2026 ..."
+        },
+        "creation_time": {
+          "label": "Erstellungszeit",
+          "placeholder": "2026-05-14T18:30:00Z"
+        },
+        "comment": {
+          "label": "Kommentar",
+          "placeholder": "Kurze Notiz oder Kommentar"
+        },
+        "description": {
+          "label": "Beschreibung",
+          "placeholder": "Ausführliche Beschreibung oder Zusammenfassung"
+        },
+        "album_artist": {
+          "label": "Albumkünstler",
+          "placeholder": "Albumkünstler"
+        },
+        "composer": {
+          "label": "Komponist",
+          "placeholder": "Komponist"
+        },
+        "track": {
+          "label": "Track",
+          "placeholder": "1/10"
+        },
+        "show": {
+          "label": "Serienname",
+          "placeholder": "Serienname"
+        },
+        "season_number": {
+          "label": "Saison",
+          "placeholder": "1"
+        },
+        "episode_id": {
+          "label": "Episoden-ID",
+          "placeholder": "S01E01"
+        },
+        "network": {
+          "label": "Netzwerk",
+          "placeholder": "Netzwerk"
+        },
+        "grouping": {
+          "label": "Gruppierung",
+          "placeholder": "Gruppierung"
+        },
+        "location": {
+          "label": "Standort",
+          "placeholder": "+37.7749-122.4194/"
+        },
+        "keywords": {
+          "label": "Schlüsselwörter",
+          "placeholder": "tag1, tag2"
+        },
+        "rating": {
+          "label": "Bewertung",
+          "placeholder": "PG, 5 usw."
+        },
+        "encoder": {
+          "label": "Encoder",
+          "placeholder": "Encoder"
+        }
+      }
+    },
+    "rotateUi": {
+      "title": "Vertikal drehen",
+      "subtitle": "Drehen Sie Videos sauber und entfernen Sie automatisch schwarze Balken aus vertikalem Filmmaterial.",
+      "dialogSelect": "Wählen Sie eine Videodatei zum Drehen aus",
+      "dropzoneTitle": "Ziehen Sie eine Videodatei per Drag & Drop hierher oder klicken Sie zum Durchsuchen",
+      "dropzoneActive": "Video zum Laden ablegen",
+      "previewAlt": "Gedrehte Videovorschau",
+      "previewRendering": "Rendering-Vorschau...",
+      "previewUnavailable": "Vorschau nicht verfügbar",
+      "previewDims": "{{w}} × {{h}}",
+      "barsRemoved": "· Schwarze Balken entfernt",
+      "rotation": "Rotation",
+      "rotationAria": "Drehwinkel",
+      "ccw90": "90° nach links",
+      "ccw90Hint": "Gegen den Uhrzeigersinn",
+      "cw90": "90° Rechts",
+      "cw90Hint": "Im Uhrzeigersinn",
+      "deg180": "180°",
+      "deg180Hint": "Auf den Kopf gestellt",
+      "cropOnly": "Nur Zuschneiden",
+      "cropOnlyHint": "Behalten Sie die Orientierung",
+      "cropDetected": "Schwarze Balken erkannt",
+      "cropDescription": "Der aktive Videobereich ist {{w}}×{{h}}. Durch das Zuschneiden vor der Drehung werden Pillarbox-/Letterbox-Balken entfernt.",
+      "cropRemoving": "Schwarze Balken entfernen",
+      "cropKeep": "Behalten Sie den Originalrahmen",
+      "frameVertical": "Vertikales Video",
+      "frameStandard": "Standardrahmen",
+      "frameNoBars": "Keine schwarzen Balken erkannt. Durch die Drehung werden die Bildabmessungen sauber vertauscht, ohne Balken hinzuzufügen.",
+      "methodAria": "Rotationsmethode",
+      "methodLossless": "Verlustfrei",
+      "methodReencode": "Neu kodieren",
+      "resultOverwritten": "Originaldatei gedreht",
+      "resultSaved": "Gedrehtes Video gespeichert",
+      "resultBarsRemoved": ", schwarze Balken entfernt",
+      "resultLossless": ", verlustfrei",
+      "bottomBarAria": "Video drehen und speichern",
+      "rotating": "Wird gedreht...",
+      "metaCropped": "· Automatisch zugeschnitten",
+      "metaLossless": "· Verlustfrei",
+      "metaReencode": "· Neu kodieren",
+      "dialogSave": "Gedrehtes Video speichern",
+      "progressLossless": "Video wird gedreht (verlustfrei)...",
+      "progressCropRotate": "Schwarze Balken zuschneiden und Video drehen...",
+      "progressRotate": "Video wird gedreht..."
+    }
+  },
+  "progress": {
+    "detail": {
+      "speed": "Geschwindigkeit {{speed}}"
+    },
+    "combine": {
+      "inspecting": "Eingabeclips werden überprüft...",
+      "losslessCopy": "Kombinieren von {{count}} Clips (verlustfreie Kopie)...",
+      "normalizingClip": "Normalisieren Sie den Clip {{index}} von {{count}}...",
+      "stitching": "Zusammennähen von {{count}}-Clips...",
+      "encoding": "Codieren und Kombinieren von {{count}}-Clips..."
+    },
+    "frames": {
+      "extracting": "Rahmen extrahieren...",
+      "extracted": "Frame extrahiert",
+      "extractingInterval": "Intervallbilder werden extrahiert...",
+      "generatingSheet": "{{cols}}x{{rows}} Kontaktbogen wird erstellt..."
+    },
+    "preview": {
+      "inspecting": "Quellvideo wird überprüft...",
+      "creating_one": "Vorschau wird erstellt ({{count}}-Segment)...",
+      "creating_other": "Vorschau wird erstellt ({{count}} Segmente)..."
+    },
+    "metadata": {
+      "inspecting": "Quellströme prüfen...",
+      "writingOverwrite": "Aktualisierte Metadaten werden geschrieben (Original überschrieben)...",
+      "writingNewFile": "Aktualisierte Metadaten werden in eine neue Datei geschrieben..."
+    },
+    "rotate": {
+      "inspecting": "Quellvideo wird überprüft...",
+      "lossless": "Video wird gedreht (verlustfrei)...",
+      "cropAndRotate": "Schwarze Balken zuschneiden und Video drehen...",
+      "rotate": "Video wird gedreht..."
+    },
+    "common": {
+      "replacingOriginal": "Originaldatei wird ersetzt..."
+    }
+  },
+  "combinePlan": {
+    "reason": {
+      "needTwo": "Fügen Sie mindestens zwei Videos zum Kombinieren hinzu.",
+      "sameContainer": "Gleicher Container (.{{ext}}) — verlustfreie Streamkopie",
+      "mixedContainers": "Gemischte Container — .{{ext}} automatisch ausgewählt (verlustfreie Streamkopie)",
+      "allMatch": "Alle Clips stimmen überein (.{{ext}}, {{codecs}}) — verlustfreie Streamkopie",
+      "mixedMatch": "Gemischte Container mit passenden {{codecs}} — .{{ext}} automatisch ausgewählt (verlustfreie Streamkopie)",
+      "normalizedTimebase": "Passende {{codecs}} mit unterschiedlichen Zeitbasen — verlustfreie Streamkopie (.{{ext}}, normalisierte Zeitstempel)",
+      "reencode": "Clips unterscheiden sich in {{diffList}} – Normalisierung auf universelles .mp4 (H.264/AAC) für volle Player-Kompatibilität"
+    },
+    "codecs": {
+      "matchingStreams": "passende Streams"
+    },
+    "mismatch": {
+      "video_codec": "Video-Codec",
+      "codec_profile": "Codec-Profil",
+      "pixel_format": "Pixelformat",
+      "resolution": "Auflösung",
+      "frame_rate": "Bildrate",
+      "audio_codec": "Audio-Codec",
+      "audio_sample_rate": "Audio-Abtastrate",
+      "audio_channels": "Audiokanäle",
+      "timebase": "Zeitbasis"
+    }
+  },
+  "errors": {
+    "tauriRequired": "Führen Sie es über `pnpm tauri dev` aus, um auf lokale Dateien und FFmpeg zuzugreifen.",
+    "unsupportedVideoDrop": "Es können nur unterstützte Videodateien hinzugefügt werden.",
+    "ffmpegNotFound": "FFmpeg wurde nicht gefunden. Installieren Sie FFmpeg auf PATH oder legen Sie in den Einstellungen einen benutzerdefinierten Pfad fest.",
+    "taskFailed": "Aufgabe fehlgeschlagen: {{error}}",
+    "inputMissing": "Die Eingabedatei „{{path}}“ existiert nicht.",
+    "inputNotFound": "Eingabedatei nicht gefunden: „{{path}}“",
+    "fileNotFound": "Datei nicht gefunden: „{{path}}“",
+    "outputPathRequired": "Beim Speichern als neue Datei ist der Ausgabepfad erforderlich.",
+    "outputMissing": "Ausgabedatei wurde nicht erstellt: {{error}}",
+    "notAFile": "„{{path}}“ ist keine Datei",
+    "combine": {
+      "needTwo": "Wählen Sie mindestens zwei Videos zum Kombinieren aus.",
+      "outputOverwritesInput": "Der Ausgabepfad kann eine der Eingabedateien nicht überschreiben. Wählen Sie einen anderen Dateinamen.",
+      "outputMissing": "Kombinierte Datei wurde nicht erstellt: {{error}}",
+      "manifest": "Concat-Manifest konnte nicht geschrieben werden: {{error}}"
+    },
+    "frames": {
+      "intervalInvalid": "Das Intervall muss größer als 0 Sekunden sein.",
+      "noneExtracted": "Es wurden keine Frames extrahiert. Versuchen Sie es mit einem kleineren Intervall.",
+      "previewFailed": "Zu diesem Zeitstempel konnte kein Vorschaubild erfasst werden.",
+      "noDurationSheet": "Die Videodauer für die Kontaktbogenerstellung konnte nicht ermittelt werden.",
+      "gridBounds": "Rasterspalten und -zeilen müssen jeweils zwischen 1 und 10 liegen.",
+      "tileWidthBounds": "Die Kachelbreite muss zwischen 80 und 1920 Pixel liegen.",
+      "createFolder": "Fehler beim Erstellen des Ausgabeordners „{{path}}“: {{error}}",
+      "outputMissing": "Ausgabebild wurde nicht erstellt: {{error}}",
+      "sheetMissing": "Das Kontaktbogenbild wurde nicht erstellt: {{error}}"
+    },
+    "preview": {
+      "noDuration": "Die Videodauer konnte nicht ermittelt werden.",
+      "noDurationCreate": "Die Videodauer für die Vorschauerstellung konnte nicht ermittelt werden.",
+      "lengthInvalid": "Die Vorschaulänge muss größer als 0 Sekunden sein.",
+      "segmentInvalid": "Die Segmentlänge muss größer als 0 Sekunden sein.",
+      "exceedsSource": "Die Vorschaulänge ({{preview}}s) darf die Videodauer ({{source}}s) nicht überschreiten.",
+      "tooManySegments": "Zu viele Segmente ({{count}}). Erhöhen Sie die Segmentlänge oder verkürzen Sie die Vorschau (maximal {{max}} Segmente).",
+      "outputOverwritesSource": "Der Ausgabepfad kann das Quellvideo nicht überschreiben. Wählen Sie einen anderen Dateinamen.",
+      "outputMissing": "Vorschaudatei wurde nicht erstellt: {{error}}"
+    },
+    "metadata": {
+      "coverMissing": "Coverbild nicht gefunden: „{{path}}“",
+      "imageMissing": "Bilddatei nicht gefunden: „{{path}}“",
+      "imagePreview": "Bildvorschau konnte nicht gelesen werden: {{error}}",
+      "imageRead": "Bild konnte nicht gelesen werden: {{error}}",
+      "ffprobeFailed": "ffprobe konnte die Videometadaten nicht lesen.",
+      "chapterFile": "Kapitelmetadatendatei konnte nicht geschrieben werden: {{error}}"
+    },
+    "overwrite": {
+      "prepare": "Originaldatei konnte nicht zum Überschreiben vorbereitet werden: {{error}}",
+      "replace": "Originaldatei konnte nicht ersetzt werden: {{error}}"
+    },
+    "rotate": {
+      "needAction": "Wählen Sie einen Drehwinkel oder aktivieren Sie die Entfernung schwarzer Balken.",
+      "ffprobeGeometry": "ffprobe konnte die Videostream-Geometrie nicht überprüfen.",
+      "noStreams": "In der Videodatei wurden keine Streams gefunden.",
+      "noVideoStream": "In der Datei wurde kein Videostream gefunden.",
+      "noWidth": "Die Videobreite konnte nicht ermittelt werden.",
+      "noHeight": "Die Videohöhe konnte nicht ermittelt werden.",
+      "previewFailed": "Der gedrehte Vorschaurahmen konnte nicht generiert werden."
+    },
+    "ffmpeg": {
+      "extractFrame": "FFmpeg ist beim Extrahieren des Frames fehlgeschlagen.",
+      "extractInterval": "FFmpeg ist beim Extrahieren von Intervallrahmen fehlgeschlagen.",
+      "contactSheet": "FFmpeg ist beim Erstellen des Kontaktbogens fehlgeschlagen.",
+      "createPreview": "FFmpeg ist beim Erstellen der Vorschau fehlgeschlagen.",
+      "writeMetadata": "FFmpeg ist beim Schreiben von Metadaten fehlgeschlagen.",
+      "rotate": "FFmpeg ist beim Drehen des Videos fehlgeschlagen.",
+      "combineLossless": "FFmpeg ist während der verlustfreien Kombination fehlgeschlagen.",
+      "combine": "FFmpeg ist beim Kombinieren von Videos fehlgeschlagen.",
+      "prepareSegment": "FFmpeg Fehler beim Vorbereiten des Segments.",
+      "generic": "FFmpeg Fehler: {{detail}}",
+      "execute": "Ausführung von ffmpeg fehlgeschlagen: {{error}}",
+      "wait": "Warten auf ffmpeg fehlgeschlagen: {{error}}"
+    }
+  }
+}

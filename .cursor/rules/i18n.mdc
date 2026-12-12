@@ -1,0 +1,36 @@
+---
+description: Enforce i18n for all user-facing copy
+alwaysApply: true
+---
+
+# Internationalization
+
+- **User-facing React/TS strings** (labels, buttons, headings, empty states, dialog titles, tooltips, aria-labels, toasts/errors shown in the UI) must go through `t("...")` / `useTranslation()` and live in `src/i18n/locales/en.json`.
+- **Do not hardcode English UI copy** in components, `src/tools/registry.ts`, or helpers that surface text to the user.
+- **Adding or changing copy**: update `en.json` first, regenerate/update other locale files using `src/i18n/glossary.json`, then run `pnpm i18n:check`.
+- **Rust**: do not format user-facing English sentences for progress, plan reasons, or validation errors. Emit structured codes + params via `ProgressUpdate`, tagged reason enums, or `crate::i18n::err` / `err_with`; localize on the frontend with `translateProgress` / `translateCombineReason` / `translateBackendError`.
+
+## Allowed exceptions
+
+- Non-user-facing log/debug strings
+- Raw FFmpeg/FFprobe stderr and OS I/O error detail passthrough
+- Stable technical identifiers / brand names from `src/i18n/glossary.json` (`FFmpeg`, `MP4`, `H.264`, etc.)
+- Locale files themselves (`src/i18n/locales/*.json`)
+
+## Examples
+
+```tsx
+// BAD
+<button>Save metadata</button>
+
+// GOOD
+<button>{t("common.save")}</button>
+```
+
+```rust
+// BAD
+return Err("Select at least two videos to combine.".into());
+
+// GOOD
+return Err(crate::i18n::err("errors.combine.needTwo"));
+```

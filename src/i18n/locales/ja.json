@@ -1,0 +1,738 @@
+{
+  "app": {
+    "name": "ビデオツール",
+    "windowTitle": "ビデオツール",
+    "brandSub": "スタジオデッキ",
+    "tagline": "ローカル FFmpeg スタジオ"
+  },
+  "common": {
+    "cancel": "キャンセル",
+    "save": "保存",
+    "browse": "参照",
+    "chooseFolder": "フォルダーの選択",
+    "openFolder": "フォルダーを開く",
+    "showInFolder": "フォルダー内に表示",
+    "remove": "削除",
+    "retry": "再試行",
+    "reset": "リセット",
+    "clear": "クリア",
+    "changeVideo": "ビデオを変更",
+    "saved": "保存されました",
+    "saving": "保存中...",
+    "exporting": "エクスポート中...",
+    "overwriteOriginal": "元の上書き",
+    "saveAsNewFile": "新しいファイルとして保存",
+    "outputDestination": "出力先",
+    "format": "フォーマット",
+    "original": "オリジナル",
+    "pageActions": "ページアクション",
+    "inSecondsSize": "{{seconds}}秒 — {{size}}",
+    "dialogFilter": {
+      "videoFiles": "ビデオファイル",
+      "images": "画像",
+      "allSupportedVideos": "サポートされているすべてのビデオ",
+      "extVideo": "{{ext}} ビデオ",
+      "extImage": "{{ext}} イメージ"
+    }
+  },
+  "nav": {
+    "primary": "プライマリナビゲーション",
+    "mainViews": "メインビュー",
+    "videoTools": "ビデオツール",
+    "dashboard": "ダッシュボード",
+    "activity": "アクティビティ",
+    "settings": "設定",
+    "modules": "モジュール",
+    "ffmpegReady": "FFmpeg 準備完了",
+    "ffmpegMissing": "FFmpeg がありません",
+    "ffmpegChecking": "FFmpegをチェック中...",
+    "browserPreview": "ブラウザプレビュー"
+  },
+  "home": {
+    "title": "ビデオツール",
+    "eyebrow": "ローカル FFmpeg スタジオ",
+    "description": "ビデオ ファイルを整理、検査、処理するための高速でロスレス ファーストのデスクトップ ユーティリティ。すべてがマシン上でローカルに実行されます。",
+    "availableTools": "利用可能なツール ({{count}})"
+  },
+  "activity": {
+    "title": "アクティビティ",
+    "description": "最近のジョブ、エクスポート、FFmpeg タスクを追跡します。",
+    "emptyTitle": "まだ活動はありません",
+    "emptyDesc": "完了したレンダリングと処理履歴がここに表示されます。"
+  },
+  "ffmpegBanner": {
+    "title": "FFmpeg が検出されませんでした。",
+    "body": "PATH に FFmpeg (ffprobe を含む) をインストールするか、ビデオを処理するために [設定] でカスタム パスを構成します。"
+  },
+  "dropzone": {
+    "subtitle": "MP4、MKV、MOV、WebM、AVI、TS など",
+    "probing": "ビデオ ストリームを検査しています...",
+    "titleMulti": "ここにビデオ ファイルをドラッグ アンド ドロップするか、クリックして参照します",
+    "titleSingle": "ここにビデオ ファイルをドラッグ アンド ドロップするか、クリックして参照します",
+    "activeMulti": "動画をドロップして追加する",
+    "activeSingle": "ビデオをドロップしてロードする",
+    "dialogMulti": "ビデオファイルを選択する",
+    "dialogSingle": "ビデオファイルを選択してください"
+  },
+  "videoCard": {
+    "fps": "{{value}} fps"
+  },
+  "settings": {
+    "title": "設定",
+    "description": "FFmpeg バイナリ、エクスポート動作、エンコード品質、言語、およびツールのデフォルトを構成します。",
+    "resetDefaults": "デフォルトにリセット",
+    "resetDefaultsTitle": "すべての設定をデフォルト値に戻す",
+    "language": {
+      "sectionTitle": "言語",
+      "sectionDesc": "インターフェース言語を選択します。システムのデフォルトはオペレーティング システムに従います。",
+      "label": "表示言語",
+      "hint": "アプリ全体に即座に適用されます。",
+      "systemDefault": "システムのデフォルト",
+      "ariaLabel": "表示言語"
+    },
+    "engine": {
+      "title": "FFmpeg エンジン",
+      "desc": "FFmpeg または FFprobe がカスタム フォルダーに存在する場合、システムの PATH 検出をオーバーライドします。",
+      "browserPreview": "ブラウザプレビューモード",
+      "checking": "FFmpegをチェック中...",
+      "ready": "FFmpeg 準備完了",
+      "notDetected": "FFmpeg が検出されませんでした",
+      "ffprobeAvailable": "· ffprobe が利用可能",
+      "ffprobeMissing": "· ffprobe がありません",
+      "recheck": "再確認",
+      "ffmpegPath": "FFmpeg 実行可能パス",
+      "ffmpegPathHint": "システム PATH から ffmpeg を使用するには、空のままにしておきます。",
+      "ffprobePath": "FFprobe 実行可能パス",
+      "ffprobePathHint": "システム PATH から ffprobe を使用するには、空のままにしておきます。",
+      "pathPlaceholder": "PATH からの自動検出",
+      "clearFfmpeg": "FFmpeg パスをクリアします",
+      "clearFfprobe": "FFprobe パスをクリアします",
+      "resetPathTitle": "PATH 自動検出にリセット",
+      "selectFfmpeg": "FFmpeg 実行可能ファイルを選択します",
+      "selectFfprobe": "FFprobe 実行可能ファイルを選択します"
+    },
+    "output": {
+      "title": "出力とファイル",
+      "desc": "エクスポートされたファイルのデフォルトの場所と、ジョブの終了時の動作を制御します。",
+      "defaultFolder": "デフォルトの出力フォルダー",
+      "defaultFolderHint": "すべてのツールにわたる保存ダイアログの開始フォルダー。各ソースビデオのフォルダーを使用するには、空のままにしておきます。",
+      "folderPlaceholder": "ソースビデオと同じフォルダー",
+      "clearFolder": "デフォルトの出力フォルダーをクリアします",
+      "useSourceFolder": "ソースビデオフォルダーを使用する",
+      "selectFolder": "デフォルトの出力フォルダーを選択します",
+      "saveMode": "デフォルトの保存モード",
+      "saveModeHint": "メタデータおよび回転垂直ツールで事前に選択された宛先。",
+      "saveModeAria": "デフォルトの保存モード",
+      "newFile": "新しいファイル",
+      "overwrite": "元の上書き",
+      "autoReveal": "フォルダー内の出力を自動的に表示する",
+      "autoRevealHint": "操作が完了したらすぐにファイル マネージャーを開いて、エクスポートされたファイルを強調表示します。",
+      "autoRevealAria": "フォルダー内の出力を自動的に表示する"
+    },
+    "encoding": {
+      "title": "エンコーディングと品質",
+      "desc": "[結合]、[プレビュー クリエーター]、または [垂直回転] がビデオまたはオーディオ ストリームを再エンコードするたびに適用されます。",
+      "preset": "H.264 エンコーディング プリセット",
+      "presetHint": "プリセットが遅いほど、同じ品質で小さなファイルが生成されますが、エンコードに時間がかかります。",
+      "presets": {
+        "ultrafast": "超高速",
+        "ultrafastHint": "最速かつ最大のファイル",
+        "veryfast": "非常に速い",
+        "veryfastHint": "クイックエクスポート",
+        "fast": "高速 (デフォルト)",
+        "fastHint": "バランスの取れた速度とサイズ",
+        "medium": "中",
+        "mediumHint": "圧縮の向上",
+        "slow": "遅い",
+        "slowHint": "最小のファイル、遅い"
+      },
+      "crf": "ビデオ品質 (CRF)",
+      "crfHint": "CRF が低いほど、視覚的な忠実度が高く、出力ファイルが大きくなります (14 ～ 28)。",
+      "crfNearLossless": "ほぼロスレス",
+      "crfHighQuality": "高品質",
+      "crfBalanced": "バランスの取れた",
+      "crfCompact": "コンパクト",
+      "audioBitrate": "オーディオビットレート",
+      "audioBitrateHint": "オーディオを AAC または Opus に再エンコードするときのターゲット ビットレート。",
+      "audioBitrateAria": "オーディオビットレート",
+      "audioBitrateOption": "{{kbps}}k"
+    },
+    "tools": {
+      "title": "ツールのデフォルト",
+      "desc": "フレーム グラバー、プレビュー クリエーター、および垂直回転を開くときに事前に選択されている初期オプション。",
+      "imageFormat": "フレームグラバーのデフォルトフォーマット",
+      "imageFormatHint": "静止フレームまたはシーケンスをキャプチャするときに選択される画像形式。",
+      "imageQuality": "JPG / WebP エクスポート品質",
+      "imageQualityHint": "損失のある静止画フレームおよびコンタクトシートの圧縮品質 (60 ～ 100%)。",
+      "previewFormat": "プレビュー作成者のデフォルトコンテナ",
+      "previewFormatHint": "ハイライト プレビューの作成時に選択された出力コンテナー。",
+      "preferLossless": "ロスレス回転を優先する",
+      "preferLosslessHint": "サポートされている場合は、ディスプレイ マトリックスのインスタント回転を使用し、黒いバーはトリミングされません。",
+      "preferLosslessAria": "ロスレス回転を好む",
+      "autoCrop": "検出した黒いバーを自動クロップ",
+      "autoCropHint": "ピラーボックス/レターボックス バーが検出された場合、垂直回転でブラック バーの削除を自動的に有効にします。",
+      "autoCropAria": "検出された黒いバーを自動トリミング"
+    },
+    "formats": {
+      "png": "PNG (ロスレス)",
+      "jpg": "JPG (コンパクト)",
+      "webp": "WebP (モダン)",
+      "mp4": "MP4 (H.264 / ユニバーサル)",
+      "mkv": "MKV (H.264)",
+      "webm": "WebM (VP9)"
+    },
+    "errors": {
+      "browseExec": "`pnpm tauri dev` 経由で実行して、ローカルの実行可能ファイルを参照します。",
+      "browseFolders": "`pnpm tauri dev` 経由で実行して、ローカル フォルダーを参照します。"
+    }
+  },
+  "tools": {
+    "combine-videos": {
+      "name": "結合する",
+      "tagline": "マージ＆ステッチ",
+      "description": "フォーマットが一致する場合、ロスレス ストリームコピーを使用して複数のクリップを順番に結合します。",
+      "highlights": {
+        "0": "ロスレスコピー",
+        "1": "自動標準化",
+        "2": "ドラッグで並べ替え"
+      }
+    },
+    "extract-frames": {
+      "name": "フレームグラバー",
+      "tagline": "静止画とシート",
+      "description": "フル解像度の静止フレーム、インターバル シーケンス、またはタイル状のコンタクトシートをキャプチャします。",
+      "highlights": {
+        "0": "シングルフレーム",
+        "1": "インターバルダンプ",
+        "2": "コンタクトシート"
+      }
+    },
+    "preview-creator": {
+      "name": "プレビュークリエーター",
+      "tagline": "オートハイライトリール",
+      "description": "均等に分散されたビデオ セグメントを自動的に短いプレビュー クリップにつなぎ合わせます。",
+      "highlights": {
+        "0": "カスタム長さ",
+        "1": "均等なセグメント",
+        "2": "タイムラインのプレビュー"
+      }
+    },
+    "metadata": {
+      "name": "メタデータ",
+      "tagline": "タグ、ストリーム、アート",
+      "description": "コンテナタグ、ストリームメタデータ、チャプター、埋め込まれたカバーアートを検査および編集します。",
+      "highlights": {
+        "0": "コンテナタグ",
+        "1": "ストリームとチャプター",
+        "2": "カバーアート"
+      }
+    },
+    "rotate": {
+      "name": "垂直に回転",
+      "tagline": "向きを修正する",
+      "description": "ビデオを 90° または 180° 回転し、垂直方向の映像から黒いバーを自動的に削除します。",
+      "highlights": {
+        "0": "自動クロップバー",
+        "1": "ライブプレビュー",
+        "2": "ロスレスオプション"
+      }
+    },
+    "combine": {
+      "title": "ビデオを結合する",
+      "subtitle": "フォーマットが一致する場合は、品質を損なうことなく複数のクリップを順番に結合します。",
+      "addVideos": "動画を追加する",
+      "dialogSelect": "結合するビデオを選択してください",
+      "dropzoneTitleEmpty": "ここにビデオ ファイルをドラッグ アンド ドロップするか、クリックして参照します",
+      "dropzoneTitleHasItems": "さらにビデオを任意の場所にドロップしてキューに追加します",
+      "dropzoneActive": "動画をドロップしてキューに追加する",
+      "queueLabel_one": "キュー ({{count}} クリップ)",
+      "queueLabel_other": "キュー ({{count}} クリップ)",
+      "reorderHint": "行をドラッグして並べ替えます",
+      "ariaDrag": "ドラッグして {{fileName}} を並べ替えます",
+      "ariaMoveUp": "上に移動",
+      "ariaMoveDown": "下に移動",
+      "ariaRemove": "削除",
+      "success": "正常に結合されました",
+      "bottomBarAria": "ビデオを結合する",
+      "combining": "結合中...",
+      "needMore": "1 つ以上のビデオを追加",
+      "combineCount": "{{count}} ビデオを結合する",
+      "modeLossless": "ロスレスストリームコピー",
+      "modeAuto": "自動標準化",
+      "outputExt": "出力: .{{ext}}",
+      "estSize": "推定サイズ ~{{size}}",
+      "durationSuffix": "· {{duration}}",
+      "dialogSave": "結合したビデオを保存する",
+      "progressStarting": "ビデオ結合を開始しています..."
+    },
+    "frames": {
+      "title": "フレームグラバー",
+      "subtitle": "鮮明な静止フレームをキャプチャしたり、一定間隔でフレームをダンプしたり、コンタクトシート グリッドを生成したりできます。",
+      "dialogSelect": "ビデオファイルを選択してください",
+      "dropzoneTitle": "ここにビデオ ファイルをドラッグ アンド ドロップするか、クリックして参照します",
+      "dropzoneActive": "ビデオをドロップしてロードする",
+      "modesAria": "抽出モード",
+      "modeSingle": "シングルフレーム",
+      "modeInterval": "インターバルシーケンス",
+      "modeContactSheet": "コンタクトシート",
+      "previewAlt": "{{timestamp}} のフレーム",
+      "previewUnavailable": "プレビューは利用できません",
+      "timestamp": "タイムスタンプ",
+      "timestampRange": "{{current}} / {{duration}}",
+      "jumpStart": "スタート",
+      "jump25": "25%",
+      "jump50": "50%",
+      "jump75": "75%",
+      "jumpEnd": "終了",
+      "secLabel": "秒:",
+      "intervalEvery": "指定秒数ごとに1フレームをキャプチャ",
+      "intervalPreset": "{{n}}s",
+      "estimatedPrefix": "推定出力:",
+      "estimatedCount_one": "約{{count}}枚の画像を次の形式で保存",
+      "estimatedCount_other": "約{{count}}枚の画像を次の形式で保存",
+      "largeExportHint": "(大規模なエクスポート - より長い間隔を検討してください)",
+      "gridLayout": "グリッドレイアウト",
+      "preset3x3": "3×3",
+      "preset4x4": "4×4",
+      "preset5x4": "5×4",
+      "preset6x5": "6×5",
+      "cols": "列:",
+      "rows": "行:",
+      "sheetSummary": "{{duration}} 全体から均等に抽出した {{tiles}} タイル · 幅約 {{width}}px",
+      "resultSheet": "コンタクトシートが作成されました ({{count}} タイル)",
+      "resultInterval_one": "{{count}} フレームを抽出しました",
+      "resultInterval_other": "{{count}} フレームを抽出しました",
+      "resultSingle": "フレームをエクスポートしました",
+      "bottomBarAria": "フレームのエクスポート",
+      "exportFrame": "エクスポートフレーム",
+      "exportToFolder": "フォルダーにエクスポート",
+      "generateSheet": "コンタクトシートの生成",
+      "formatPng": "PNG (ロスレス)",
+      "formatJpg": "JPG (コンパクト)",
+      "formatWebp": "WebP (モダン)",
+      "tileWidth": "タイルの幅",
+      "tileWidthOption": "タイルあたり {{n}}px",
+      "maxWidth": "最大幅",
+      "width1920": "1920ピクセル(1080p)",
+      "width1280": "1280ピクセル（720p）",
+      "width720": "720ピクセル",
+      "dialogFolder": "抽出したフレームのフォルダーを選択してください",
+      "dialogSheet": "コンタクトシートを保存する",
+      "dialogFrame": "抽出したフレームを保存する",
+      "progressSheet": "コンタクトシートの生成を開始しています...",
+      "progressInterval": "フレーム抽出を開始しています...",
+      "progressSingle": "フレームを抽出中..."
+    },
+    "preview": {
+      "title": "プレビュークリエーター",
+      "subtitle": "ビデオ全体に均等に分散されたセグメントを結合して、コンパクトなハイライト プレビューを作成します。",
+      "dialogSelect": "ビデオファイルを選択してください",
+      "dropzoneTitle": "ここにビデオ ファイルをドラッグ アンド ドロップするか、クリックして参照します",
+      "dropzoneActive": "ビデオをドロップしてロードする",
+      "previewLength": "プレビューの長さ (秒)",
+      "segmentLength": "セグメント長 (秒)",
+      "secondsPreset": "{{n}}s",
+      "timelineLabel": "セグメント分布",
+      "timelineSummary_one": "{{count}} セグメント · 合計 {{secs}}s",
+      "timelineSummary_other": "{{count}} セグメント · 合計 {{secs}}s",
+      "timelineAria": "セグメントのタイムラインをプレビューする",
+      "segmentTitle": "セグメント #{{n}}: {{start}} – {{end}} ({{secs}}s)",
+      "timelineStart": "00:00",
+      "noDuration": "このファイルのビデオ時間を特定できませんでした。",
+      "success_one": "プレビューが作成されました ({{count}} セグメント、{{secs}}s)",
+      "success_other": "プレビューが作成されました ({{count}} セグメント、{{secs}}s)",
+      "bottomBarAria": "プレビューの作成",
+      "creating": "プレビューを作成中...",
+      "create": "プレビューの作成",
+      "formatMp4": "MP4 (H.264 / ユニバーサル)",
+      "formatMkv": "MKV (H.264)",
+      "formatWebm": "WebM (VP9)",
+      "audio": "オーディオ",
+      "audioNone": "オーディオトラックがありません",
+      "audioInclude": "音声を含める",
+      "audioMuted": "ミュート",
+      "dialogSave": "プレビュービデオを保存する",
+      "progressStarting": "プレビューの作成を開始しています..."
+    },
+    "metadataUi": {
+      "title": "メタデータ",
+      "subtitle": "コンテナタグ、ストリームプロパティ、チャプター、埋め込まれたカバーアートを再エンコードせずに検査および編集します。",
+      "resetTitle": "保存されていないメタデータの変更を破棄する",
+      "dialogSelect": "ビデオファイルを選択してください",
+      "dropzoneDialog": "メタデータを編集するビデオ ファイルを選択してください",
+      "dropzoneTitle": "ここにビデオ ファイルをドラッグ アンド ドロップするか、クリックして参照します",
+      "dropzoneActive": "ビデオをドロップしてメタデータを検査する",
+      "tabsAria": "メタデータセクション",
+      "tabContainer": "コンテナ",
+      "tabStreams": "ストリーム",
+      "tabChapters": "チャプター",
+      "tabCover": "カバーアート",
+      "resultOverwritten": "元のファイルが更新されました",
+      "resultNewFile": "新しいファイルに保存されたメタデータ",
+      "bottomBarAria": "メタデータの保存",
+      "dialogSave": "更新されたメタデータを含むビデオを保存する",
+      "progressOverwrite": "メタデータを書き込んでいます（元のものを上書きします）...",
+      "progressNewFile": "新しいファイルにメタデータを書き込んでいます...",
+      "cover": {
+        "title": "カバーアートと埋め込みポスター",
+        "subtitle": "埋め込みサムネイル画像を添付、置換、または削除します (MP4、M4V、MOV、および MKV コンテナーでサポートされています)。",
+        "previewAlt": "カバーアートのプレビュー",
+        "emptyRemoved": "カバーを外した状態",
+        "emptyNone": "カバーアートなし",
+        "statusLabel": "ステータス",
+        "statusReplace": "埋め込みます: {{path}}",
+        "statusRemove": "既存のカバーアートは保存時に削除されます。",
+        "statusKeep": "埋め込まれたカバーアート",
+        "statusKeepDims": "埋め込みカバーアート ({{w}}×{{h}})",
+        "statusCodec": "· {{codec}}",
+        "statusNone": "このファイルにはカバーアートが埋め込まれていません。",
+        "replace": "画像を置き換える",
+        "attach": "画像を添付",
+        "remove": "カバーを外す",
+        "revert": "元に戻す",
+        "dialogSelect": "カバーアート画像を選択してください",
+        "tauriRequired": "`pnpm tauri dev` 経由で実行して、カバーアート画像を選択します。"
+      },
+      "chapters": {
+        "title": "チャプター",
+        "subtitle": "ビデオコンテナに埋め込まれた名前付きチャプターマーカーを定義します。",
+        "sourceDuration": "ソース期間: {{ts}}。",
+        "sortTitle": "チャプターを開始時間で並べ替える",
+        "sort": "並べ替え",
+        "clearAllTitle": "すべてのチャプターを削除",
+        "clearAll": "すべてクリア",
+        "add": "チャプターを追加",
+        "defaultTitle": "第 {{n}} 章",
+        "empty": "このビデオにはチャプターがありません。「チャプターを追加」をクリックしてチャプターマーカーを作成します。",
+        "colIndex": "#",
+        "colTitle": "タイトル",
+        "colStart": "開始(秒)",
+        "colEnd": "終了(秒)",
+        "placeholderTitle": "チャプタータイトル",
+        "ariaTitle": "章 {{n}} タイトル",
+        "ariaStart": "章 {{n}} 開始秒数",
+        "ariaEnd": "{{n}} 章終了秒数",
+        "deleteTitle": "チャプターを削除",
+        "ariaDelete": "{{n}} 章を削除"
+      },
+      "streams": {
+        "empty": "このファイルには編集可能なビデオ、オーディオ、または字幕ストリームが検出されませんでした。",
+        "title": "ストリームのメタデータと特性",
+        "subtitle": "トラック タイトル、ISO 639-2 言語コード (eng、jpn など)、再生処理、およびカスタム ストリーム タグを編集します。",
+        "badge": "#{{index}} {{codecType}}",
+        "trackTitle": "トラックタイトル",
+        "trackTitlePlaceholder": "例:英語 5.1、ディレクターの解説",
+        "language": "言語",
+        "languagePlaceholder": "eng / und",
+        "handler": "ハンドラ名",
+        "handlerPlaceholder": "VideoHandler / SoundHandler",
+        "dispositions": "特性",
+        "disposition": {
+          "default": "デフォルト",
+          "forced": "強制",
+          "comment": "解説",
+          "hearing_impaired": "聴覚障害者",
+          "visual_impaired": "視覚障害者",
+          "dub": "ダブ",
+          "original": "オリジナル",
+          "lyrics": "歌詞",
+          "karaoke": "カラオケ",
+          "clean_effects": "クリーンエフェクト"
+        },
+        "extraTags": "追加のストリームタグ ({{count}})",
+        "addTag": "タグの追加",
+        "keyPlaceholder": "tag_key",
+        "valuePlaceholder": "値",
+        "ariaKey": "ストリームタグキー",
+        "ariaValue": "ストリームタグ値",
+        "removeTag": "ストリームタグを削除する"
+      },
+      "container": {
+        "title": "コンテナタグ",
+        "subtitle": "ビデオコンテナに保存されるグローバルメタデータ。空のフィールドは保存時に省略されます。",
+        "stripTitle": "すべてのコンテナメタデータタグを削除します",
+        "stripAll": "すべてのタグを削除",
+        "extendedToggle": "拡張メディアフィールド",
+        "extendedBadge": "{{count}} セット",
+        "customTitle": "カスタムおよびコンテナ固有のタグ",
+        "customSubtitle": "任意のキーと値のペアを追加するか、このファイルから既存の非標準タグを編集します。",
+        "addTag": "タグの追加",
+        "customEmpty": "このコンテナにはカスタム タグがありません。「タグを追加」をクリックしてタグを作成します。",
+        "ariaKey": "カスタムタグキー",
+        "ariaValue": "カスタムタグ値",
+        "removeTag": "タグを削除する"
+      },
+      "fields": {
+        "title": {
+          "label": "タイトル",
+          "placeholder": "動画のタイトル"
+        },
+        "artist": {
+          "label": "アーティスト/クリエイター",
+          "placeholder": "著者またはクリエイター"
+        },
+        "album": {
+          "label": "アルバム/シリーズ",
+          "placeholder": "アルバムまたはコレクション"
+        },
+        "genre": {
+          "label": "ジャンル",
+          "placeholder": "ドキュメンタリー、音楽など"
+        },
+        "date": {
+          "label": "日付/年",
+          "placeholder": "2026 または 2026-05-14"
+        },
+        "language": {
+          "label": "言語",
+          "placeholder": "eng, jpn, spa..."
+        },
+        "copyright": {
+          "label": "著作権",
+          "placeholder": "© 2026 ..."
+        },
+        "creation_time": {
+          "label": "作成時間",
+          "placeholder": "2026-05-14T18:30:00Z"
+        },
+        "comment": {
+          "label": "コメント",
+          "placeholder": "短いメモまたはコメント"
+        },
+        "description": {
+          "label": "説明",
+          "placeholder": "詳細な説明または概要"
+        },
+        "album_artist": {
+          "label": "アルバムアーティスト",
+          "placeholder": "アルバムアーティスト"
+        },
+        "composer": {
+          "label": "作曲家",
+          "placeholder": "作曲家"
+        },
+        "track": {
+          "label": "トラック",
+          "placeholder": "1/10"
+        },
+        "show": {
+          "label": "番組名",
+          "placeholder": "番組名"
+        },
+        "season_number": {
+          "label": "シーズン",
+          "placeholder": "1"
+        },
+        "episode_id": {
+          "label": "エピソードID",
+          "placeholder": "S01E01"
+        },
+        "network": {
+          "label": "ネットワーク",
+          "placeholder": "ネットワーク"
+        },
+        "grouping": {
+          "label": "グループ化",
+          "placeholder": "グループ化"
+        },
+        "location": {
+          "label": "場所",
+          "placeholder": "+37.7749-122.4194/"
+        },
+        "keywords": {
+          "label": "キーワード",
+          "placeholder": "タグ1、タグ2"
+        },
+        "rating": {
+          "label": "評価",
+          "placeholder": "PG、5など"
+        },
+        "encoder": {
+          "label": "エンコーダ",
+          "placeholder": "エンコーダ"
+        }
+      }
+    },
+    "rotateUi": {
+      "title": "垂直に回転",
+      "subtitle": "ビデオをきれいに回転し、垂直方向の映像から黒いバーを自動的に削除します。",
+      "dialogSelect": "回転するビデオファイルを選択してください",
+      "dropzoneTitle": "ここにビデオ ファイルをドラッグ アンド ドロップするか、クリックして参照します",
+      "dropzoneActive": "ビデオをドロップしてロードする",
+      "previewAlt": "回転したビデオのプレビュー",
+      "previewRendering": "レンダリングプレビュー中...",
+      "previewUnavailable": "プレビューは利用できません",
+      "previewDims": "{{w}} × {{h}}",
+      "barsRemoved": "· 黒いバーが削除されました",
+      "rotation": "回転",
+      "rotationAria": "回転角度",
+      "ccw90": "90°左",
+      "ccw90Hint": "反時計回り",
+      "cw90": "右90°",
+      "cw90Hint": "時計回り",
+      "deg180": "180°",
+      "deg180Hint": "上下逆さま",
+      "cropOnly": "クロップのみ",
+      "cropOnlyHint": "方向を維持する",
+      "cropDetected": "黒いバーが検出されました",
+      "cropDescription": "アクティブなビデオ領域は {{w}}×{{h}} です。回転前にトリミングすると、ピラーボックス/レターボックスのバーが削除されます。",
+      "cropRemoving": "黒いバーの削除",
+      "cropKeep": "元のフレームを保持",
+      "frameVertical": "縦型ビデオ",
+      "frameStandard": "標準フレーム",
+      "frameNoBars": "黒いバーは検出されませんでした。回転すると、バーを追加せずにフレームの寸法がきれいに切り替わります。",
+      "methodAria": "回転方法",
+      "methodLossless": "ロスレス",
+      "methodReencode": "再エンコード",
+      "resultOverwritten": "元のファイルが回転されました",
+      "resultSaved": "回転したビデオを保存しました",
+      "resultBarsRemoved": "、黒いバーが削除されました",
+      "resultLossless": "、ロスレス",
+      "bottomBarAria": "ビデオを回転して保存する",
+      "rotating": "回転中...",
+      "metaCropped": "· 自動トリミング",
+      "metaLossless": "・ロスレス",
+      "metaReencode": "・再エンコード",
+      "dialogSave": "回転したビデオを保存する",
+      "progressLossless": "ビデオを回転しています (ロスレス)...",
+      "progressCropRotate": "黒帯のトリミングとビデオの回転...",
+      "progressRotate": "ビデオを回転中..."
+    }
+  },
+  "progress": {
+    "detail": {
+      "speed": "速度 {{speed}}"
+    },
+    "combine": {
+      "inspecting": "入力クリップを検査しています...",
+      "losslessCopy": "{{count}} クリップを結合しています (ロスレス コピー)...",
+      "normalizingClip": "{{count}} のクリップ {{index}} を正規化しています...",
+      "stitching": "{{count}} クリップをステッチしています...",
+      "encoding": "{{count}} クリップをエンコードして結合しています..."
+    },
+    "frames": {
+      "extracting": "フレームを抽出中...",
+      "extracted": "抽出されたフレーム",
+      "extractingInterval": "インターバルフレームを抽出中...",
+      "generatingSheet": "{{cols}}x{{rows}} コンタクトシートを生成しています..."
+    },
+    "preview": {
+      "inspecting": "ソースビデオを検査しています...",
+      "creating_one": "プレビュー ({{count}} セグメント) を作成しています...",
+      "creating_other": "プレビュー ({{count}} セグメント) を作成しています..."
+    },
+    "metadata": {
+      "inspecting": "ソース ストリームを検査しています...",
+      "writingOverwrite": "更新されたメタデータを書き込みます (元のメタデータを上書きします)...",
+      "writingNewFile": "更新されたメタデータを新しいファイルに書き込んでいます..."
+    },
+    "rotate": {
+      "inspecting": "ソースビデオを検査しています...",
+      "lossless": "ビデオを回転しています (ロスレス)...",
+      "cropAndRotate": "黒帯のトリミングとビデオの回転...",
+      "rotate": "ビデオを回転中..."
+    },
+    "common": {
+      "replacingOriginal": "元のファイルを置き換えています..."
+    }
+  },
+  "combinePlan": {
+    "reason": {
+      "needTwo": "少なくとも 2 つのビデオを追加して結合します。",
+      "sameContainer": "同じコンテナ (.{{ext}}) — ロスレスストリームコピー",
+      "mixedContainers": "異なるコンテナ — .{{ext}} を自動選択 (ロスレスストリームコピー)",
+      "allMatch": "すべてのクリップが一致 (.{{ext}}、{{codecs}}) — ロスレスストリームコピー",
+      "mixedMatch": "{{codecs}} が一致する異なるコンテナ — .{{ext}} を自動選択 (ロスレスストリームコピー)",
+      "normalizedTimebase": "タイムベースが異なる一致した {{codecs}} — ロスレスストリームコピー (.{{ext}}、正規化済みタイムスタンプ)",
+      "reencode": "クリップは {{diffList}} で異なります — プレーヤーの完全な互換性のためにユニバーサル .mp4 (H.264/AAC) に正規化されています"
+    },
+    "codecs": {
+      "matchingStreams": "ストリームの一致"
+    },
+    "mismatch": {
+      "video_codec": "ビデオコーデック",
+      "codec_profile": "コーデックプロファイル",
+      "pixel_format": "ピクセルフォーマット",
+      "resolution": "解像度",
+      "frame_rate": "フレームレート",
+      "audio_codec": "オーディオコーデック",
+      "audio_sample_rate": "オーディオサンプルレート",
+      "audio_channels": "オーディオチャンネル",
+      "timebase": "タイムベース"
+    }
+  },
+  "errors": {
+    "tauriRequired": "`pnpm tauri dev` 経由で実行して、ローカル ファイルと FFmpeg にアクセスします。",
+    "unsupportedVideoDrop": "サポートされているビデオ ファイルのみを追加できます。",
+    "ffmpegNotFound": "FFmpeg が見つかりませんでした。FFmpeg を PATH にインストールするか、設定でカスタム パスを設定します。",
+    "taskFailed": "タスクが失敗しました: {{error}}",
+    "inputMissing": "入力ファイル '{{path}}' が存在しません。",
+    "inputNotFound": "入力ファイルが見つかりません: '{{path}}'",
+    "fileNotFound": "ファイルが見つかりません: '{{path}}'",
+    "outputPathRequired": "新しいファイルとして保存する場合は、出力パスが必要です。",
+    "outputMissing": "出力ファイルは作成されませんでした: {{error}}",
+    "notAFile": "'{{path}}' はファイルではありません",
+    "combine": {
+      "needTwo": "結合するビデオを少なくとも 2 つ選択します。",
+      "outputOverwritesInput": "出力パスは入力ファイルの 1 つを上書きできません。別のファイル名を選択してください。",
+      "outputMissing": "結合されたファイルは作成されませんでした: {{error}}",
+      "manifest": "concat マニフェストの書き込みに失敗しました: {{error}}"
+    },
+    "frames": {
+      "intervalInvalid": "間隔は 0 秒より大きくなければなりません。",
+      "noneExtracted": "フレームは抽出されませんでした。間隔を短くしてみてください。",
+      "previewFailed": "そのタイムスタンプでプレビュー フレームをキャプチャできませんでした。",
+      "noDurationSheet": "コンタクトシート生成のビデオ時間を決定できませんでした。",
+      "gridBounds": "グリッドの列と行はそれぞれ 1 ～ 10 の範囲にする必要があります。",
+      "tileWidthBounds": "タイルの幅は 80 ～ 1920 ピクセルである必要があります。",
+      "createFolder": "出力フォルダー '{{path}}' の作成に失敗しました: {{error}}",
+      "outputMissing": "出力イメージが作成されませんでした: {{error}}",
+      "sheetMissing": "コンタクトシートの画像が作成されませんでした: {{error}}"
+    },
+    "preview": {
+      "noDuration": "動画の長さを特定できませんでした。",
+      "noDurationCreate": "プレビュー作成のためのビデオの長さを決定できませんでした。",
+      "lengthInvalid": "プレビューの長さは 0 秒より大きくなければなりません。",
+      "segmentInvalid": "セグメントの長さは 0 秒より大きくなければなりません。",
+      "exceedsSource": "プレビューの長さ ({{preview}}s) はビデオの長さ ({{source}}s) を超えることはできません。",
+      "tooManySegments": "セグメントが多すぎます ({{count}})。セグメントの長さを増やすか、プレビューを短くしてください (最大 {{max}} セグメント)。",
+      "outputOverwritesSource": "出力パスはソースビデオを上書きできません。別のファイル名を選択してください。",
+      "outputMissing": "プレビュー ファイルが作成されませんでした: {{error}}"
+    },
+    "metadata": {
+      "coverMissing": "カバーアート画像が見つかりません: '{{path}}'",
+      "imageMissing": "画像ファイルが見つかりません: '{{path}}'",
+      "imagePreview": "画像プレビューの読み取りに失敗しました: {{error}}",
+      "imageRead": "イメージの読み取りに失敗しました: {{error}}",
+      "ffprobeFailed": "ffprobe はビデオのメタデータを読み取ることができませんでした。",
+      "chapterFile": "チャプターメタデータファイルの書き込みに失敗しました: {{error}}"
+    },
+    "overwrite": {
+      "prepare": "上書き用の元のファイルの準備に失敗しました: {{error}}",
+      "replace": "元のファイルを置換できませんでした: {{error}}"
+    },
+    "rotate": {
+      "needAction": "回転角度を選択するか、黒いバーの除去を有効にします。",
+      "ffprobeGeometry": "ffprobe はビデオ ストリーム ジオメトリの検査に失敗しました。",
+      "noStreams": "ビデオ ファイルにストリームが見つかりません。",
+      "noVideoStream": "ファイル内にビデオ ストリームが見つかりません。",
+      "noWidth": "ビデオの幅を決定できませんでした。",
+      "noHeight": "ビデオの高さを決定できませんでした。",
+      "previewFailed": "回転したプレビュー フレームを生成できませんでした。"
+    },
+    "ffmpeg": {
+      "extractFrame": "FFmpeg はフレームの抽出中に失敗しました。",
+      "extractInterval": "FFmpeg はインターバル フレームの抽出中に失敗しました。",
+      "contactSheet": "FFmpeg はコンタクトシートの生成中に失敗しました。",
+      "createPreview": "プレビューの作成中に FFmpeg が失敗しました。",
+      "writeMetadata": "メタデータの書き込み中に FFmpeg が失敗しました。",
+      "rotate": "ビデオの回転中に FFmpeg が失敗しました。",
+      "combineLossless": "ロスレス結合中に FFmpeg が失敗しました。",
+      "combine": "ビデオの結合中に FFmpeg が失敗しました。",
+      "prepareSegment": "FFmpeg セグメントの準備中にエラーが発生しました。",
+      "generic": "FFmpeg エラー: {{detail}}",
+      "execute": "ffmpeg の実行に失敗しました: {{error}}",
+      "wait": "ffmpeg の待機に失敗しました: {{error}}"
+    }
+  }
+}

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Film } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { type VideoInfo, formatBytes, formatDuration } from "../../lib/ffmpeg";
 import styles from "./VideoCard.module.css";
 
@@ -16,6 +17,7 @@ export function VideoCard({
   actions,
   className = "",
 }: VideoCardProps) {
+  const { t, i18n } = useTranslation();
   const resolution =
     info.width && info.height ? `${info.width}×${info.height}` : null;
   const codecs = [info.videoCodec, info.audioCodec]
@@ -24,7 +26,9 @@ export function VideoCard({
     .join(" / ");
   const fpsLabel =
     info.fps !== null && Number.isFinite(info.fps)
-      ? `${Number.isInteger(info.fps) ? info.fps : info.fps.toFixed(2)} fps`
+      ? t("videoCard.fps", {
+          value: Number.isInteger(info.fps) ? info.fps : info.fps.toFixed(2),
+        })
       : null;
 
   return (
@@ -57,7 +61,7 @@ export function VideoCard({
           {info.durationSecs !== null && (
             <span>{formatDuration(info.durationSecs)}</span>
           )}
-          <span>{formatBytes(info.sizeBytes)}</span>
+          <span>{formatBytes(info.sizeBytes, i18n.language)}</span>
         </div>
       </div>
 

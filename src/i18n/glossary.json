@@ -1,0 +1,80 @@
+{
+  "doNotTranslate": [
+    "FFmpeg",
+    "FFprobe",
+    "ffprobe",
+    "ffmpeg",
+    "MP4",
+    "MKV",
+    "MOV",
+    "M4V",
+    "WebM",
+    "AVI",
+    "TS",
+    "H.264",
+    "H.265",
+    "HEVC",
+    "AAC",
+    "Opus",
+    "VP9",
+    "PNG",
+    "JPG",
+    "WebP",
+    "CRF",
+    "kHz",
+    "ISO 639-2",
+    "PATH"
+  ],
+  "preferredTerms": {
+    "stream copy": {
+      "note": "Technical FFmpeg concept; prefer established local equivalents used by FFmpeg docs when available.",
+      "es": "copia de flujo",
+      "fr": "copie de flux",
+      "de": "Streamkopie",
+      "ja": "ストリームコピー"
+    },
+    "lossless": {
+      "es": "sin pérdida",
+      "fr": "sans perte",
+      "de": "verlustfrei",
+      "ja": "ロスレス"
+    },
+    "contact sheet": {
+      "es": "hoja de contactos",
+      "fr": "planche contact",
+      "de": "Kontaktbogen",
+      "ja": "コンタクトシート"
+    },
+    "container tags": {
+      "es": "etiquetas del contenedor",
+      "fr": "balises du conteneur",
+      "de": "Container-Tags",
+      "ja": "コンテナタグ"
+    },
+    "chapters": {
+      "es": "capítulos",
+      "fr": "chapitres",
+      "de": "Kapitel",
+      "ja": "チャプター"
+    },
+    "cover art": {
+      "es": "carátula",
+      "fr": "pochette",
+      "de": "Coverbild",
+      "ja": "カバーアート"
+    },
+    "muxing": {
+      "note": "Keep technical when no natural equivalent exists.",
+      "es": "muxing",
+      "fr": "muxing",
+      "de": "Muxing",
+      "ja": "多重化"
+    }
+  },
+  "uiConstraints": [
+    "Keep sidebar labels and highlight pills short to avoid wrapping.",
+    "Prefer concise button labels; move detail into hints/descriptions.",
+    "Preserve interpolation placeholders exactly: {{name}}.",
+    "Preserve i18next plural suffixes (_one, _other) on matching keys."
+  ]
+}

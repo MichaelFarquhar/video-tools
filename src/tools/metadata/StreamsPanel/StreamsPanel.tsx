@@ -6,21 +6,22 @@ import {
   Trash2,
   Volume2,
 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import type { MetadataEntry, StreamMetadata } from "../../../lib/ffmpeg";
 import styles from "./StreamsPanel.module.css";
 
-const DISPOSITION_OPTIONS: { flag: string; label: string }[] = [
-  { flag: "default", label: "Default" },
-  { flag: "forced", label: "Forced" },
-  { flag: "comment", label: "Commentary" },
-  { flag: "hearing_impaired", label: "Hearing Impaired" },
-  { flag: "visual_impaired", label: "Visual Impaired" },
-  { flag: "dub", label: "Dub" },
-  { flag: "original", label: "Original" },
-  { flag: "lyrics", label: "Lyrics" },
-  { flag: "karaoke", label: "Karaoke" },
-  { flag: "clean_effects", label: "Clean Effects" },
-];
+const DISPOSITION_FLAGS = [
+  "default",
+  "forced",
+  "comment",
+  "hearing_impaired",
+  "visual_impaired",
+  "dub",
+  "original",
+  "lyrics",
+  "karaoke",
+  "clean_effects",
+] as const;
 
 const QUICK_STREAM_KEYS = new Set(["title", "language", "handler_name"]);
 
@@ -48,6 +49,7 @@ export function StreamsPanel({
   disabled = false,
   onChange,
 }: StreamsPanelProps) {
+  const { t } = useTranslation();
   const editableStreams = streams.filter((s) => !s.isAttachedPic);
 
   const updateStream = (
@@ -61,14 +63,15 @@ export function StreamsPanel({
 
   const getTag = (tags: MetadataEntry[], key: string): string => {
     return (
-      tags.find((t) => t.key.toLowerCase() === key.toLowerCase())?.value ?? ""
+      tags.find((tag) => tag.key.toLowerCase() === key.toLowerCase())
+        ?.value ?? ""
     );
   };
 
   const setQuickTag = (streamIndex: number, key: string, value: string) => {
     updateStream(streamIndex, (stream) => {
       const idx = stream.tags.findIndex(
-        (t) => t.key.toLowerCase() === key.toLowerCase(),
+        (tag) => tag.key.toLowerCase() === key.toLowerCase(),
       );
       if (value === "") {
         return {
@@ -124,8 +127,7 @@ export function StreamsPanel({
   if (editableStreams.length === 0) {
     return (
       <div className={styles.emptyState}>
-        No editable video, audio, or subtitle streams were detected in this
-        file.
+        {t("tools.metadataUi.streams.empty")}
       </div>
     );
   }
@@ -133,10 +135,11 @@ export function StreamsPanel({
   return (
     <div className={styles.container}>
       <div className={styles.header}>
-        <h2 className={styles.sectionTitle}>Stream Metadata &amp; Dispositions</h2>
+        <h2 className={styles.sectionTitle}>
+          {t("tools.metadataUi.streams.title")}
+        </h2>
         <p className={styles.sectionSub}>
-          Edit track titles, ISO 639-2 language codes (e.g. <code>eng</code>,{" "}
-          <code>jpn</code>), playback dispositions, and custom stream tags.
+          {t("tools.metadataUi.streams.subtitle")}
         </p>
       </div>
 
@@ -155,7 +158,10 @@ export function StreamsPanel({
                   <span className={styles.streamBadge}>
                     <StreamIcon type={stream.codecType} />
                     <span>
-                      #{stream.index} {stream.codecType}
+                      {t("tools.metadataUi.streams.badge", {
+                        index: stream.index,
+                        codecType: stream.codecType,
+                      })}
                     </span>
                   </span>
                   <span className={styles.streamSummary}>{stream.summary}</span>
@@ -164,11 +170,15 @@ export function StreamsPanel({
 
               <div className={styles.quickGrid}>
                 <label className={styles.field}>
-                  <span className={styles.fieldLabel}>Track Title</span>
+                  <span className={styles.fieldLabel}>
+                    {t("tools.metadataUi.streams.trackTitle")}
+                  </span>
                   <input
                     type="text"
                     className={styles.input}
-                    placeholder="e.g. English 5.1, Director Commentary"
+                    placeholder={t(
+                      "tools.metadataUi.streams.trackTitlePlaceholder",
+                    )}
                     value={getTag(stream.tags, "title")}
                     onChange={(e) =>
                       setQuickTag(stream.index, "title", e.target.value)
@@ -178,11 +188,15 @@ export function StreamsPanel({
                 </label>
 
                 <label className={styles.field}>
-                  <span className={styles.fieldLabel}>Language</span>
+                  <span className={styles.fieldLabel}>
+                    {t("tools.metadataUi.streams.language")}
+                  </span>
                   <input
                     type="text"
                     className={`${styles.input} ${styles.monoInput}`}
-                    placeholder="eng / und"
+                    placeholder={t(
+                      "tools.metadataUi.streams.languagePlaceholder",
+                    )}
                     value={getTag(stream.tags, "language")}
                     onChange={(e) =>
                       setQuickTag(stream.index, "language", e.target.value)
@@ -192,11 +206,13 @@ export function StreamsPanel({
                 </label>
 
                 <label className={styles.field}>
-                  <span className={styles.fieldLabel}>Handler Name</span>
+                  <span className={styles.fieldLabel}>
+                    {t("tools.metadataUi.streams.handler")}
+                  </span>
                   <input
                     type="text"
                     className={styles.input}
-                    placeholder="VideoHandler / SoundHandler"
+                    placeholder={t("tools.metadataUi.streams.handlerPlaceholder")}
                     value={getTag(stream.tags, "handler_name")}
                     onChange={(e) =>
                       setQuickTag(stream.index, "handler_name", e.target.value)
@@ -207,20 +223,22 @@ export function StreamsPanel({
               </div>
 
               <div className={styles.dispositionsBlock}>
-                <span className={styles.fieldLabel}>Dispositions</span>
+                <span className={styles.fieldLabel}>
+                  {t("tools.metadataUi.streams.dispositions")}
+                </span>
                 <div className={styles.chipRow}>
-                  {DISPOSITION_OPTIONS.map((opt) => {
-                    const active = stream.dispositions.includes(opt.flag);
+                  {DISPOSITION_FLAGS.map((flag) => {
+                    const active = stream.dispositions.includes(flag);
                     return (
                       <button
-                        key={opt.flag}
+                        key={flag}
                         type="button"
                         className={`${styles.chip} ${active ? styles.chipActive : ""}`}
-                        onClick={() => toggleDisposition(stream.index, opt.flag)}
+                        onClick={() => toggleDisposition(stream.index, flag)}
                         disabled={disabled}
                         aria-pressed={active}
                       >
-                        {opt.label}
+                        {t(`tools.metadataUi.streams.disposition.${flag}`)}
                       </button>
                     );
                   })}
@@ -230,7 +248,9 @@ export function StreamsPanel({
               <div className={styles.extraTagsBlock}>
                 <div className={styles.extraHeader}>
                   <span className={styles.fieldLabel}>
-                    Additional Stream Tags ({extraTags.length})
+                    {t("tools.metadataUi.streams.extraTags", {
+                      count: extraTags.length,
+                    })}
                   </span>
                   <button
                     type="button"
@@ -239,7 +259,7 @@ export function StreamsPanel({
                     disabled={disabled}
                   >
                     <Plus size={13} />
-                    <span>Add Tag</span>
+                    <span>{t("tools.metadataUi.streams.addTag")}</span>
                   </button>
                 </div>
 
@@ -250,7 +270,9 @@ export function StreamsPanel({
                         <input
                           type="text"
                           className={`${styles.input} ${styles.monoInput}`}
-                          placeholder="tag_key"
+                          placeholder={t(
+                            "tools.metadataUi.streams.keyPlaceholder",
+                          )}
                           value={entry.key}
                           onChange={(e) =>
                             updateStreamTag(stream.index, tagIndex, {
@@ -258,12 +280,14 @@ export function StreamsPanel({
                             })
                           }
                           disabled={disabled}
-                          aria-label="Stream tag key"
+                          aria-label={t("tools.metadataUi.streams.ariaKey")}
                         />
                         <input
                           type="text"
                           className={styles.input}
-                          placeholder="Value"
+                          placeholder={t(
+                            "tools.metadataUi.streams.valuePlaceholder",
+                          )}
                           value={entry.value}
                           onChange={(e) =>
                             updateStreamTag(stream.index, tagIndex, {
@@ -271,15 +295,15 @@ export function StreamsPanel({
                             })
                           }
                           disabled={disabled}
-                          aria-label="Stream tag value"
+                          aria-label={t("tools.metadataUi.streams.ariaValue")}
                         />
                         <button
                           type="button"
                           className={styles.iconBtn}
                           onClick={() => removeStreamTag(stream.index, tagIndex)}
                           disabled={disabled}
-                          title="Remove stream tag"
-                          aria-label="Remove stream tag"
+                          title={t("tools.metadataUi.streams.removeTag")}
+                          aria-label={t("tools.metadataUi.streams.removeTag")}
                         >
                           <Trash2 size={14} />
                         </button>

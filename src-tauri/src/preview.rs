@@ -63,17 +63,21 @@ pub fn build_preview_plan(
     segment_duration_secs: f64,
 ) -> Result<PreviewPlan, String> {
     if !source_duration_secs.is_finite() || source_duration_secs <= 0.0 {
-        return Err("Could not determine video duration.".to_owned());
+        return Err(crate::i18n::err("errors.preview.noDuration"));
     }
     if !total_duration_secs.is_finite() || total_duration_secs <= 0.0 {
-        return Err("Preview length must be greater than 0 seconds.".to_owned());
+        return Err(crate::i18n::err("errors.preview.lengthInvalid"));
     }
     if !segment_duration_secs.is_finite() || segment_duration_secs <= 0.0 {
-        return Err("Segment length must be greater than 0 seconds.".to_owned());
+        return Err(crate::i18n::err("errors.preview.segmentInvalid"));
     }
     if total_duration_secs > source_duration_secs + 0.001 {
-        return Err(format!(
-            "Preview length ({total_duration_secs:.1}s) cannot exceed the video duration ({source_duration_secs:.1}s)."
+        return Err(crate::i18n::err_with(
+            "errors.preview.exceedsSource",
+            crate::i18n::params([
+                crate::i18n::param_str("preview", format!("{total_duration_secs:.1}")),
+                crate::i18n::param_str("source", format!("{source_duration_secs:.1}")),
+            ]),
         ));
     }
 
@@ -95,9 +99,12 @@ pub fn build_preview_plan(
     };
 
     if durations.len() > MAX_SEGMENTS {
-        return Err(format!(
-            "Too many segments ({}). Increase segment length or shorten preview (max {MAX_SEGMENTS} segments).",
-            durations.len()
+        return Err(crate::i18n::err_with(
+            "errors.preview.tooManySegments",
+            crate::i18n::params([
+                crate::i18n::param_u64("count", durations.len() as u64),
+                crate::i18n::param_u64("max", MAX_SEGMENTS as u64),
+            ]),
         ));
     }
 
@@ -134,29 +141,25 @@ where
 {
     let input = Path::new(&req.input_path);
     if !input.is_file() {
-        return Err(format!("Input file '{}' does not exist.", req.input_path));
+        return Err(crate::i18n::err_with(
+            "errors.inputMissing",
+            crate::i18n::params([crate::i18n::param_str("path", req.input_path.as_str())]),
+        ));
     }
 
     if paths_match(&req.input_path, &req.output_path) {
-        return Err(
-            "Output path cannot overwrite the source video. Choose a different filename."
-                .to_owned(),
-        );
+        return Err(crate::i18n::err("errors.preview.outputOverwritesSource"));
     }
 
     ensure_ffmpeg_available()?;
 
-    on_progress(ProgressUpdate {
-        percent: Some(0.0),
-        message: "Inspecting source video...".to_owned(),
-        detail: None,
-    });
+    on_progress(ProgressUpdate::new(Some(0.0), "progress.preview.inspecting"));
 
     let info = probe_video(&req.input_path)?;
     let source_duration = info
         .duration_secs
         .filter(|&d| d.is_finite() && d > 0.0)
-        .ok_or_else(|| "Could not determine video duration for preview creation.".to_owned())?;
+        .ok_or_else(|| crate::i18n::err("errors.preview.noDurationCreate"))?;
 
     let plan = build_preview_plan(
         source_duration,
@@ -172,20 +175,13 @@ where
         .map(str::to_lowercase)
         .unwrap_or_else(|| "mp4".to_owned());
 
-    let status_msg = format!(
-        "Creating preview ({} {})...",
-        plan.segment_count,
-        if plan.segment_count == 1 {
-            "segment"
-        } else {
-            "segments"
-        }
-    );
-    on_progress(ProgressUpdate {
-        percent: Some(0.0),
-        message: status_msg.clone(),
-        detail: None,
-    });
+    let status_params =
+        crate::i18n::params([crate::i18n::param_u64("count", plan.segment_count as u64)]);
+    on_progress(ProgressUpdate::with_params(
+        Some(0.0),
+        "progress.preview.creating",
+        status_params.clone(),
+    ));
 
     let mut cmd = ffmpeg_command();
     cmd.args([
@@ -264,19 +260,18 @@ where
     run_ffmpeg_with_progress(
         &mut cmd,
         Some(plan.total_duration_secs),
-        "FFmpeg failed while creating preview.",
+        &crate::i18n::err("errors.ffmpeg.createPreview"),
         |percent, speed| {
-            on_progress(ProgressUpdate {
-                percent,
-                message: status_msg.clone(),
-                detail: speed.map(|s| format!("Speed {s}")),
-            });
+            on_progress(
+                ProgressUpdate::with_params(percent, "progress.preview.creating", status_params.clone())
+                    .with_speed(speed),
+            );
         },
     )?;
 
     let output_size_bytes = fs::metadata(&req.output_path)
         .map(|m| m.len())
-        .map_err(|e| format!("Preview file was not created: {e}"))?;
+        .map_err(|e| crate::i18n::err_error("errors.preview.outputMissing", e))?;
 
     Ok(CreatePreviewResult {
         output_path: req.output_path.clone(),

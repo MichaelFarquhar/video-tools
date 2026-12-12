@@ -15,6 +15,7 @@ import {
   RefreshCw,
   Trash2,
 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { FfmpegBanner } from "../../../components/FfmpegBanner/FfmpegBanner";
 import { BottomBar } from "../../../components/layout/BottomBar/BottomBar";
 import { ProgressBar } from "../../../components/ProgressBar/ProgressBar";
@@ -23,6 +24,10 @@ import {
   VideoDropzone,
   pickVideoFiles,
 } from "../../../components/VideoDropzone/VideoDropzone";
+import {
+  translateBackendError,
+  translateProgress,
+} from "../../../i18n/messages";
 import {
   type FrameExtractMode,
   type FrameExtractResult,
@@ -41,31 +46,40 @@ import { resolveOutputDir } from "../../../lib/settings";
 import type { ToolProps } from "../../types";
 import styles from "./ExtractFramesTool.module.css";
 
-const IMAGE_FORMATS: { value: ImageFormat; label: string }[] = [
-  { value: "png", label: "PNG (Lossless)" },
-  { value: "jpg", label: "JPG (Compact)" },
-  { value: "webp", label: "WebP (Modern)" },
-];
+const IMAGE_FORMATS = [
+  { value: "png", labelKey: "tools.frames.formatPng" },
+  { value: "jpg", labelKey: "tools.frames.formatJpg" },
+  { value: "webp", labelKey: "tools.frames.formatWebp" },
+] as const satisfies readonly { value: ImageFormat; labelKey: string }[];
 
-const WIDTH_OPTIONS: { value: number; label: string }[] = [
-  { value: 0, label: "Original" },
-  { value: 1920, label: "1920px (1080p)" },
-  { value: 1280, label: "1280px (720p)" },
-  { value: 720, label: "720px" },
-];
+const WIDTH_OPTIONS = [
+  { value: 0, labelKey: "common.original" },
+  { value: 1920, labelKey: "tools.frames.width1920" },
+  { value: 1280, labelKey: "tools.frames.width1280" },
+  { value: 720, labelKey: "tools.frames.width720" },
+] as const;
 
 const TILE_WIDTH_OPTIONS = [240, 320, 480, 640] as const;
 
-const GRID_PRESETS: { cols: number; rows: number; label: string }[] = [
-  { cols: 3, rows: 3, label: "3×3" },
-  { cols: 4, rows: 4, label: "4×4" },
-  { cols: 5, rows: 4, label: "5×4" },
-  { cols: 6, rows: 5, label: "6×5" },
-];
+const GRID_PRESETS = [
+  { cols: 3, rows: 3, labelKey: "tools.frames.preset3x3" },
+  { cols: 4, rows: 4, labelKey: "tools.frames.preset4x4" },
+  { cols: 5, rows: 4, labelKey: "tools.frames.preset5x4" },
+  { cols: 6, rows: 5, labelKey: "tools.frames.preset6x5" },
+] as const;
+
+const SEEK_JUMPS = [
+  { labelKey: "tools.frames.jumpStart", ratio: 0 },
+  { labelKey: "tools.frames.jump25", ratio: 0.25 },
+  { labelKey: "tools.frames.jump50", ratio: 0.5 },
+  { labelKey: "tools.frames.jump75", ratio: 0.75 },
+  { labelKey: "tools.frames.jumpEnd", ratio: 0.99 },
+] as const;
 
 const INTERVAL_PRESETS = [1, 2, 5, 10, 30] as const;
 
 export function ExtractFramesTool({ ffmpegStatus, settings }: ToolProps) {
+  const { t, i18n } = useTranslation();
   const [video, setVideo] = useState<VideoInfo | null>(null);
   const [mode, setMode] = useState<FrameExtractMode>("single");
   const [format, setFormat] = useState<ImageFormat>(
@@ -111,11 +125,11 @@ export function ExtractFramesTool({ ffmpegStatus, settings }: ToolProps) {
         setPreviewUrl(probed.thumbnailDataUrl);
       }
     } catch (err) {
-      setError(String(err));
+      setError(translateBackendError(t, err));
     } finally {
       setIsProbing(false);
     }
-  }, []);
+  }, [t]);
 
   // Debounced live frame preview when scrubbing in Single Frame mode
   useEffect(() => {
@@ -144,12 +158,12 @@ export function ExtractFramesTool({ ffmpegStatus, settings }: ToolProps) {
 
   const handleChangeVideo = async () => {
     if (!isTauri()) {
-      setError("Run via `pnpm tauri dev` to access local files and FFmpeg.");
+      setError(t("errors.tauriRequired"));
       return;
     }
     const paths = await pickVideoFiles({
       multiple: false,
-      title: "Select a video file",
+      title: t("tools.frames.dialogSelect"),
     });
     if (paths && paths.length > 0) {
       await loadVideo(paths);
@@ -183,7 +197,7 @@ export function ExtractFramesTool({ ffmpegStatus, settings }: ToolProps) {
 
     if (mode === "interval") {
       const selected = await open({
-        title: "Choose folder for extracted frames",
+        title: t("tools.frames.dialogFolder"),
         directory: true,
         defaultPath: baseDir || undefined,
       });
@@ -197,12 +211,14 @@ export function ExtractFramesTool({ ffmpegStatus, settings }: ToolProps) {
       outputPath = await save({
         title:
           mode === "contact_sheet"
-            ? "Save contact sheet"
-            : "Save extracted frame",
+            ? t("tools.frames.dialogSheet")
+            : t("tools.frames.dialogFrame"),
         defaultPath,
         filters: [
           {
-            name: `${format.toUpperCase()} Image`,
+            name: t("common.dialogFilter.extImage", {
+              ext: format.toUpperCase(),
+            }),
             extensions: [format],
           },
         ],
@@ -213,13 +229,12 @@ export function ExtractFramesTool({ ffmpegStatus, settings }: ToolProps) {
     setIsExtracting(true);
     setProgress({
       percent: mode === "single" ? null : 0,
-      message:
+      code:
         mode === "contact_sheet"
-          ? "Starting contact sheet generation..."
+          ? "tools.frames.progressSheet"
           : mode === "interval"
-            ? "Starting frame extraction..."
-            : "Extracting frame...",
-      detail: null,
+            ? "tools.frames.progressInterval"
+            : "tools.frames.progressSingle",
     });
     try {
       const res = await extractFrames(
@@ -246,7 +261,7 @@ export function ExtractFramesTool({ ffmpegStatus, settings }: ToolProps) {
         void revealItemInDir(res.revealPath);
       }
     } catch (err) {
-      setError(String(err));
+      setError(translateBackendError(t, err));
     } finally {
       setIsExtracting(false);
       setProgress(null);
@@ -276,6 +291,8 @@ export function ExtractFramesTool({ ffmpegStatus, settings }: ToolProps) {
         rows >= 1 &&
         rows <= 10));
 
+  const progressText = progress ? translateProgress(t, progress) : null;
+
   return (
     <section className={styles.toolView}>
       <header className={styles.toolHeader}>
@@ -284,12 +301,9 @@ export function ExtractFramesTool({ ffmpegStatus, settings }: ToolProps) {
             <span className={styles.titleIcon}>
               <Images size={14} strokeWidth={2} />
             </span>
-            <h1>Frame Grabber</h1>
+            <h1>{t("tools.frames.title")}</h1>
           </div>
-          <p className={styles.muted}>
-            Capture crisp still frames, dump frames on an interval, or generate a
-            contact sheet grid.
-          </p>
+          <p className={styles.muted}>{t("tools.frames.subtitle")}</p>
         </div>
         {video && (
           <div className={styles.headerActions}>
@@ -300,7 +314,7 @@ export function ExtractFramesTool({ ffmpegStatus, settings }: ToolProps) {
               disabled={isExtracting}
             >
               <RefreshCw size={15} />
-              <span>Change Video</span>
+              <span>{t("common.changeVideo")}</span>
             </button>
             <button
               type="button"
@@ -309,7 +323,7 @@ export function ExtractFramesTool({ ffmpegStatus, settings }: ToolProps) {
               disabled={isExtracting}
             >
               <Trash2 size={15} />
-              <span>Clear</span>
+              <span>{t("common.clear")}</span>
             </button>
           </div>
         )}
@@ -322,9 +336,9 @@ export function ExtractFramesTool({ ffmpegStatus, settings }: ToolProps) {
           multiple={false}
           disabled={isExtracting}
           isProbing={isProbing}
-          dialogTitle="Select a video file"
-          title="Drag & drop a video file here, or click to browse"
-          activeTitle="Drop video to load"
+          dialogTitle={t("tools.frames.dialogSelect")}
+          title={t("tools.frames.dropzoneTitle")}
+          activeTitle={t("tools.frames.dropzoneActive")}
           onFilesSelected={loadVideo}
           onError={setError}
         />
@@ -335,7 +349,7 @@ export function ExtractFramesTool({ ffmpegStatus, settings }: ToolProps) {
           <div
             className={styles.modeTabs}
             role="tablist"
-            aria-label="Extraction mode"
+            aria-label={t("tools.frames.modesAria")}
           >
             <button
               type="button"
@@ -346,7 +360,7 @@ export function ExtractFramesTool({ ffmpegStatus, settings }: ToolProps) {
               disabled={isExtracting}
             >
               <Camera size={15} />
-              <span>Single Frame</span>
+              <span>{t("tools.frames.modeSingle")}</span>
             </button>
             <button
               type="button"
@@ -357,7 +371,7 @@ export function ExtractFramesTool({ ffmpegStatus, settings }: ToolProps) {
               disabled={isExtracting}
             >
               <Clock size={15} />
-              <span>Interval Sequence</span>
+              <span>{t("tools.frames.modeInterval")}</span>
             </button>
             <button
               type="button"
@@ -368,7 +382,7 @@ export function ExtractFramesTool({ ffmpegStatus, settings }: ToolProps) {
               disabled={isExtracting}
             >
               <LayoutGrid size={15} />
-              <span>Contact Sheet</span>
+              <span>{t("tools.frames.modeContactSheet")}</span>
             </button>
           </div>
 
@@ -379,13 +393,15 @@ export function ExtractFramesTool({ ffmpegStatus, settings }: ToolProps) {
                   {previewUrl ? (
                     <img
                       src={previewUrl}
-                      alt={`Frame at ${formatTimestamp(timestampSecs)}`}
+                      alt={t("tools.frames.previewAlt", {
+                        timestamp: formatTimestamp(timestampSecs),
+                      })}
                       className={styles.previewImg}
                     />
                   ) : (
                     <div className={styles.previewEmpty}>
                       <ImageIcon size={24} />
-                      <span>Preview unavailable</span>
+                      <span>{t("tools.frames.previewUnavailable")}</span>
                     </div>
                   )}
                   {isPreviewLoading && (
@@ -400,10 +416,14 @@ export function ExtractFramesTool({ ffmpegStatus, settings }: ToolProps) {
 
                 <div className={styles.scrubberBlock}>
                   <div className={styles.scrubberHeader}>
-                    <span className={styles.fieldLabel}>Timestamp</span>
+                    <span className={styles.fieldLabel}>
+                      {t("tools.frames.timestamp")}
+                    </span>
                     <span className={`${styles.muted} ${styles.small}`}>
-                      {formatTimestamp(timestampSecs)} /{" "}
-                      {formatDuration(video.durationSecs)}
+                      {t("tools.frames.timestampRange", {
+                        current: formatTimestamp(timestampSecs),
+                        duration: formatDuration(video.durationSecs),
+                      })}
                     </span>
                   </div>
                   <input
@@ -418,15 +438,9 @@ export function ExtractFramesTool({ ffmpegStatus, settings }: ToolProps) {
                   />
                   <div className={styles.scrubberControls}>
                     <div className={styles.presetRow}>
-                      {[
-                        { label: "Start", ratio: 0 },
-                        { label: "25%", ratio: 0.25 },
-                        { label: "50%", ratio: 0.5 },
-                        { label: "75%", ratio: 0.75 },
-                        { label: "End", ratio: 0.99 },
-                      ].map((jump) => (
+                      {SEEK_JUMPS.map((jump) => (
                         <button
-                          key={jump.label}
+                          key={jump.labelKey}
                           type="button"
                           className={styles.chipBtn}
                           disabled={isExtracting || maxSeek <= 0}
@@ -436,13 +450,13 @@ export function ExtractFramesTool({ ffmpegStatus, settings }: ToolProps) {
                             )
                           }
                         >
-                          {jump.label}
+                          {t(jump.labelKey)}
                         </button>
                       ))}
                     </div>
                     <label className={styles.inlineNumber}>
                       <span className={`${styles.muted} ${styles.small}`}>
-                        Sec:
+                        {t("tools.frames.secLabel")}
                       </span>
                       <input
                         type="number"
@@ -471,7 +485,7 @@ export function ExtractFramesTool({ ffmpegStatus, settings }: ToolProps) {
               <div className={styles.formSection}>
                 <div className={styles.field}>
                   <label className={styles.fieldLabel} htmlFor="interval-secs">
-                    Capture 1 frame every (seconds)
+                    {t("tools.frames.intervalEvery")}
                   </label>
                   <div className={styles.presetInputRow}>
                     <input
@@ -496,7 +510,7 @@ export function ExtractFramesTool({ ffmpegStatus, settings }: ToolProps) {
                           onClick={() => setIntervalSecs(sec)}
                           disabled={isExtracting}
                         >
-                          {sec}s
+                          {t("tools.frames.intervalPreset", { n: sec })}
                         </button>
                       ))}
                     </div>
@@ -505,15 +519,17 @@ export function ExtractFramesTool({ ffmpegStatus, settings }: ToolProps) {
 
                 {estimatedIntervalFrames !== null && (
                   <p className={`${styles.muted} ${styles.small}`}>
-                    Estimated output:{" "}
-                    <strong>~{estimatedIntervalFrames}</strong>{" "}
-                    {estimatedIntervalFrames === 1 ? "image" : "images"} saved
-                    as{" "}
+                    {t("tools.frames.estimatedPrefix")}{" "}
+                    <strong>
+                      {t("tools.frames.estimatedCount", {
+                        count: estimatedIntervalFrames,
+                      })}
+                    </strong>{" "}
                     <code>
                       {fileStem(video.path)}_frame_0001.{format}
                     </code>
                     {estimatedIntervalFrames > 200
-                      ? " (large export—consider a bigger interval)"
+                      ? ` ${t("tools.frames.largeExportHint")}`
                       : ""}
                   </p>
                 )}
@@ -523,7 +539,9 @@ export function ExtractFramesTool({ ffmpegStatus, settings }: ToolProps) {
             {mode === "contact_sheet" && (
               <div className={styles.formSection}>
                 <div className={styles.field}>
-                  <span className={styles.fieldLabel}>Grid Layout</span>
+                  <span className={styles.fieldLabel}>
+                    {t("tools.frames.gridLayout")}
+                  </span>
                   <div className={styles.presetInputRow}>
                     <div className={styles.presetRow}>
                       {GRID_PRESETS.map((preset) => {
@@ -531,7 +549,7 @@ export function ExtractFramesTool({ ffmpegStatus, settings }: ToolProps) {
                           columns === preset.cols && rows === preset.rows;
                         return (
                           <button
-                            key={preset.label}
+                            key={preset.labelKey}
                             type="button"
                             className={`${styles.chipBtn} ${active ? styles.chipBtnActive : ""}`}
                             onClick={() => {
@@ -540,7 +558,7 @@ export function ExtractFramesTool({ ffmpegStatus, settings }: ToolProps) {
                             }}
                             disabled={isExtracting}
                           >
-                            {preset.label}
+                            {t(preset.labelKey)}
                           </button>
                         );
                       })}
@@ -549,7 +567,7 @@ export function ExtractFramesTool({ ffmpegStatus, settings }: ToolProps) {
                     <div className={styles.gridDims}>
                       <label className={styles.inlineNumber}>
                         <span className={`${styles.muted} ${styles.small}`}>
-                          Cols:
+                          {t("tools.frames.cols")}
                         </span>
                         <input
                           type="number"
@@ -571,7 +589,7 @@ export function ExtractFramesTool({ ffmpegStatus, settings }: ToolProps) {
                       <span className={styles.muted}>×</span>
                       <label className={styles.inlineNumber}>
                         <span className={`${styles.muted} ${styles.small}`}>
-                          Rows:
+                          {t("tools.frames.rows")}
                         </span>
                         <input
                           type="number"
@@ -595,9 +613,11 @@ export function ExtractFramesTool({ ffmpegStatus, settings }: ToolProps) {
                 </div>
 
                 <p className={`${styles.muted} ${styles.small}`}>
-                  {totalTiles} tiles evenly sampled across{" "}
-                  {formatDuration(video.durationSecs)} · ~{estimatedSheetWidth}
-                  px wide
+                  {t("tools.frames.sheetSummary", {
+                    tiles: totalTiles,
+                    duration: formatDuration(video.durationSecs),
+                    width: estimatedSheetWidth,
+                  })}
                 </p>
               </div>
             )}
@@ -605,11 +625,11 @@ export function ExtractFramesTool({ ffmpegStatus, settings }: ToolProps) {
         </>
       )}
 
-      {isExtracting && progress && (
+      {isExtracting && progress && progressText && (
         <ProgressBar
           percent={progress.percent}
-          label={progress.message}
-          detail={progress.detail}
+          label={progressText.label}
+          detail={progressText.detail}
         />
       )}
 
@@ -626,13 +646,17 @@ export function ExtractFramesTool({ ffmpegStatus, settings }: ToolProps) {
             <div>
               <strong>
                 {result.mode === "contact_sheet"
-                  ? `Contact sheet created (${result.frameCount} tiles)`
+                  ? t("tools.frames.resultSheet", { count: result.frameCount })
                   : result.mode === "interval"
-                    ? `Extracted ${result.frameCount} ${result.frameCount === 1 ? "frame" : "frames"}`
-                    : "Frame exported"}
+                    ? t("tools.frames.resultInterval", {
+                        count: result.frameCount,
+                      })
+                    : t("tools.frames.resultSingle")}
               </strong>{" "}
-              in {(result.elapsedMs / 1000).toFixed(2)}s —{" "}
-              {formatBytes(result.totalSizeBytes)}
+              {t("common.inSecondsSize", {
+                seconds: (result.elapsedMs / 1000).toFixed(2),
+                size: formatBytes(result.totalSizeBytes, i18n.language),
+              })}
               <div className={styles.resultPath} title={result.outputPath}>
                 {result.outputPath}
               </div>
@@ -644,14 +668,14 @@ export function ExtractFramesTool({ ffmpegStatus, settings }: ToolProps) {
             onClick={() => void revealItemInDir(result.revealPath)}
           >
             <FolderOpen size={15} />
-            <span>Show in Folder</span>
+            <span>{t("common.showInFolder")}</span>
           </button>
         </div>
       )}
 
       {video && (
         <BottomBar
-          ariaLabel="Export frames"
+          ariaLabel={t("tools.frames.bottomBarAria")}
           actions={
             <button
               type="button"
@@ -666,19 +690,19 @@ export function ExtractFramesTool({ ffmpegStatus, settings }: ToolProps) {
               )}
               <span>
                 {isExtracting
-                  ? "Exporting..."
+                  ? t("common.exporting")
                   : mode === "single"
-                    ? "Export Frame"
+                    ? t("tools.frames.exportFrame")
                     : mode === "interval"
-                      ? "Export to Folder"
-                      : "Generate Contact Sheet"}
+                      ? t("tools.frames.exportToFolder")
+                      : t("tools.frames.generateSheet")}
               </span>
             </button>
           }
         >
           <div className={styles.optionsGroup}>
             <label className={styles.field}>
-              <span className={styles.fieldLabel}>Format</span>
+              <span className={styles.fieldLabel}>{t("common.format")}</span>
               <select
                 className={styles.input}
                 value={format}
@@ -687,7 +711,7 @@ export function ExtractFramesTool({ ffmpegStatus, settings }: ToolProps) {
               >
                 {IMAGE_FORMATS.map((opt) => (
                   <option key={opt.value} value={opt.value}>
-                    {opt.label}
+                    {t(opt.labelKey)}
                   </option>
                 ))}
               </select>
@@ -695,7 +719,9 @@ export function ExtractFramesTool({ ffmpegStatus, settings }: ToolProps) {
 
             {mode === "contact_sheet" ? (
               <label className={styles.field}>
-                <span className={styles.fieldLabel}>Tile Width</span>
+                <span className={styles.fieldLabel}>
+                  {t("tools.frames.tileWidth")}
+                </span>
                 <select
                   className={styles.input}
                   value={tileWidth}
@@ -704,14 +730,16 @@ export function ExtractFramesTool({ ffmpegStatus, settings }: ToolProps) {
                 >
                   {TILE_WIDTH_OPTIONS.map((w) => (
                     <option key={w} value={w}>
-                      {w}px per tile
+                      {t("tools.frames.tileWidthOption", { n: w })}
                     </option>
                   ))}
                 </select>
               </label>
             ) : (
               <label className={styles.field}>
-                <span className={styles.fieldLabel}>Max Width</span>
+                <span className={styles.fieldLabel}>
+                  {t("tools.frames.maxWidth")}
+                </span>
                 <select
                   className={styles.input}
                   value={maxWidth}
@@ -720,7 +748,7 @@ export function ExtractFramesTool({ ffmpegStatus, settings }: ToolProps) {
                 >
                   {WIDTH_OPTIONS.map((opt) => (
                     <option key={opt.value} value={opt.value}>
-                      {opt.label}
+                      {t(opt.labelKey)}
                     </option>
                   ))}
                 </select>

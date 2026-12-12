@@ -239,7 +239,10 @@ fn extract_attached_pic_data_url(path_str: &str, stream_index: usize) -> Option<
 pub fn read_image_preview(image_path: &str) -> Result<String, String> {
     let path = Path::new(image_path);
     if !path.is_file() {
-        return Err(format!("Image file not found: '{image_path}'"));
+        return Err(crate::i18n::err_with(
+            "errors.metadata.imageMissing",
+            crate::i18n::params([crate::i18n::param_str("path", image_path)]),
+        ));
     }
 
     // Use FFmpeg to scale down large cover art for a fast, lightweight UI preview
@@ -263,7 +266,7 @@ pub fn read_image_preview(image_path: &str) -> Result<String, String> {
             "pipe:1",
         ])
         .output()
-        .map_err(|e| format!("Failed to read image preview: {e}"))?;
+        .map_err(|e| crate::i18n::err_error("errors.metadata.imagePreview", e))?;
 
     if out.status.success() && !out.stdout.is_empty() {
         return Ok(format!(
@@ -273,7 +276,8 @@ pub fn read_image_preview(image_path: &str) -> Result<String, String> {
     }
 
     // Fallback to raw base64 if small enough
-    let bytes = fs::read(path).map_err(|e| format!("Failed to read image: {e}"))?;
+    let bytes = fs::read(path)
+        .map_err(|e| crate::i18n::err_error("errors.metadata.imageRead", e))?;
     let mime = match path
         .extension()
         .and_then(|e| e.to_str())
@@ -290,7 +294,10 @@ pub fn read_image_preview(image_path: &str) -> Result<String, String> {
 pub fn read_video_metadata(path_str: &str) -> Result<VideoMetadata, String> {
     let path = Path::new(path_str);
     if !path.is_file() {
-        return Err(format!("File not found: '{path_str}'"));
+        return Err(crate::i18n::err_with(
+            "errors.fileNotFound",
+            crate::i18n::params([crate::i18n::param_str("path", path_str)]),
+        ));
     }
 
     ensure_ffmpeg_available()?;
@@ -312,7 +319,7 @@ pub fn read_video_metadata(path_str: &str) -> Result<VideoMetadata, String> {
     if !output.status.success() {
         let stderr = String::from_utf8_lossy(&output.stderr).trim().to_owned();
         return Err(if stderr.is_empty() {
-            "ffprobe failed to read video metadata.".to_owned()
+            crate::i18n::err("errors.metadata.ffprobeFailed")
         } else {
             format!("ffprobe error: {stderr}")
         });
@@ -527,11 +534,11 @@ fn temp_sibling_path(target: &Path, label: &str) -> PathBuf {
 fn replace_file_safely(temp_file: &Path, destination: &Path) -> Result<(), String> {
     let backup = temp_sibling_path(destination, "meta-bak");
     fs::rename(destination, &backup)
-        .map_err(|e| format!("Failed to prepare original file for overwrite: {e}"))?;
+        .map_err(|e| crate::i18n::err_error("errors.overwrite.prepare", e))?;
 
     if let Err(err) = fs::rename(temp_file, destination) {
         let _ = fs::rename(&backup, destination);
-        return Err(format!("Failed to replace original file: {err}"));
+        return Err(crate::i18n::err_error("errors.overwrite.replace", err));
     }
 
     let _ = fs::remove_file(&backup);
@@ -549,7 +556,10 @@ where
 
     let input_path = Path::new(&request.input_path);
     if !input_path.is_file() {
-        return Err(format!("Input file not found: '{}'", request.input_path));
+        return Err(crate::i18n::err_with(
+            "errors.inputNotFound",
+            crate::i18n::params([crate::i18n::param_str("path", request.input_path.as_str())]),
+        ));
     }
 
     let is_overwrite = request.overwrite
@@ -565,20 +575,19 @@ where
             .output_path
             .clone()
             .filter(|s| !s.trim().is_empty())
-            .ok_or_else(|| "Output path is required when saving as a new file.".to_owned())?
+            .ok_or_else(|| crate::i18n::err("errors.outputPathRequired"))?
     };
 
     if let CoverArtAction::Replace { image_path } = &request.cover_art
         && !Path::new(image_path).is_file()
     {
-        return Err(format!("Cover art image not found: '{image_path}'"));
+        return Err(crate::i18n::err_with(
+            "errors.metadata.coverMissing",
+            crate::i18n::params([crate::i18n::param_str("path", image_path.as_str())]),
+        ));
     }
 
-    on_progress(ProgressUpdate {
-        percent: Some(0.0),
-        message: "Inspecting source streams...".to_owned(),
-        detail: None,
-    });
+    on_progress(ProgressUpdate::new(Some(0.0), "progress.metadata.inspecting"));
 
     let current = read_video_metadata(&request.input_path)?;
     let start = Instant::now();
@@ -625,7 +634,7 @@ where
         ));
         let content = build_ffmetadata_chapters(&request.chapters);
         fs::write(&meta_path, content)
-            .map_err(|e| format!("Failed to write chapter metadata file: {e}"))?;
+            .map_err(|e| crate::i18n::err_error("errors.metadata.chapterFile", e))?;
         temp_files.push(meta_path.clone());
         cmd.args(["-f", "ffmetadata", "-i"]).arg(&meta_path);
         let idx = next_input_idx;
@@ -727,44 +736,32 @@ where
 
     cmd.arg(&ffmpeg_target_path);
 
-    let status_msg = if is_overwrite {
-        "Writing updated metadata (overwriting original)...".to_owned()
+    let status_code = if is_overwrite {
+        "progress.metadata.writingOverwrite"
     } else {
-        "Writing updated metadata to new file...".to_owned()
+        "progress.metadata.writingNewFile"
     };
 
-    on_progress(ProgressUpdate {
-        percent: Some(5.0),
-        message: status_msg.clone(),
-        detail: None,
-    });
+    on_progress(ProgressUpdate::new(Some(5.0), status_code));
 
     run_ffmpeg_with_progress(
         &mut cmd,
         current.duration_secs,
-        "FFmpeg failed while writing metadata.",
+        &crate::i18n::err("errors.ffmpeg.writeMetadata"),
         |percent, speed| {
-            on_progress(ProgressUpdate {
-                percent,
-                message: status_msg.clone(),
-                detail: speed.map(|s| format!("Speed {s}")),
-            });
+            on_progress(ProgressUpdate::new(percent, status_code).with_speed(speed));
         },
     )?;
 
     if is_overwrite {
-        on_progress(ProgressUpdate {
-            percent: Some(99.0),
-            message: "Replacing original file...".to_owned(),
-            detail: None,
-        });
+        on_progress(ProgressUpdate::new(Some(99.0), "progress.common.replacingOriginal"));
         replace_file_safely(&ffmpeg_target_path, Path::new(&final_output_path))?;
         guard.0.retain(|p| p != &ffmpeg_target_path);
     }
 
     let output_size_bytes = fs::metadata(&final_output_path)
         .map(|m| m.len())
-        .map_err(|e| format!("Output file was not created: {e}"))?;
+        .map_err(|e| crate::i18n::err_error("errors.outputMissing", e))?;
 
     Ok(SaveMetadataResult {
         output_path: final_output_path,

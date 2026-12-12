@@ -1,6 +1,7 @@
 mod combine;
 mod ffmpeg;
 mod frames;
+mod i18n;
 mod metadata;
 mod preview;
 mod rotate;
@@ -19,7 +20,7 @@ use tauri::ipc::Channel;
 async fn check_ffmpeg() -> Result<FfmpegStatus, String> {
     tauri::async_runtime::spawn_blocking(ffmpeg::check_ffmpeg_status)
         .await
-        .map_err(|e| format!("Task failed: {e}"))
+        .map_err(|e| i18n::err_error("errors.taskFailed", e))
 }
 
 #[tauri::command]
@@ -31,7 +32,7 @@ async fn probe_videos(paths: Vec<String>) -> Result<Vec<VideoInfo>, String> {
             .collect::<Result<Vec<_>, _>>()
     })
     .await
-    .map_err(|e| format!("Task failed: {e}"))?
+    .map_err(|e| i18n::err_error("errors.taskFailed", e))?
 }
 
 #[tauri::command]
@@ -51,14 +52,14 @@ async fn combine_videos(
         })
     })
     .await
-    .map_err(|e| format!("Task failed: {e}"))?
+    .map_err(|e| i18n::err_error("errors.taskFailed", e))?
 }
 
 #[tauri::command]
 async fn preview_frame(input_path: String, timestamp_secs: f64) -> Result<String, String> {
     tauri::async_runtime::spawn_blocking(move || frames::preview_frame(&input_path, timestamp_secs))
         .await
-        .map_err(|e| format!("Task failed: {e}"))?
+        .map_err(|e| i18n::err_error("errors.taskFailed", e))?
 }
 
 #[tauri::command]
@@ -72,7 +73,7 @@ async fn extract_frames(
         })
     })
     .await
-    .map_err(|e| format!("Task failed: {e}"))?
+    .map_err(|e| i18n::err_error("errors.taskFailed", e))?
 }
 
 #[tauri::command]
@@ -99,14 +100,14 @@ async fn create_preview(
         })
     })
     .await
-    .map_err(|e| format!("Task failed: {e}"))?
+    .map_err(|e| i18n::err_error("errors.taskFailed", e))?
 }
 
 #[tauri::command]
 async fn read_video_metadata(path: String) -> Result<VideoMetadata, String> {
     tauri::async_runtime::spawn_blocking(move || metadata::read_video_metadata(&path))
         .await
-        .map_err(|e| format!("Task failed: {e}"))?
+        .map_err(|e| i18n::err_error("errors.taskFailed", e))?
 }
 
 #[tauri::command]
@@ -120,28 +121,28 @@ async fn save_video_metadata(
         })
     })
     .await
-    .map_err(|e| format!("Task failed: {e}"))?
+    .map_err(|e| i18n::err_error("errors.taskFailed", e))?
 }
 
 #[tauri::command]
 async fn read_image_preview(path: String) -> Result<String, String> {
     tauri::async_runtime::spawn_blocking(move || metadata::read_image_preview(&path))
         .await
-        .map_err(|e| format!("Task failed: {e}"))?
+        .map_err(|e| i18n::err_error("errors.taskFailed", e))?
 }
 
 #[tauri::command]
 async fn analyze_rotation(input_path: String) -> Result<RotateAnalysis, String> {
     tauri::async_runtime::spawn_blocking(move || rotate::analyze_rotation(&input_path))
         .await
-        .map_err(|e| format!("Task failed: {e}"))?
+        .map_err(|e| i18n::err_error("errors.taskFailed", e))?
 }
 
 #[tauri::command]
 async fn preview_rotated_frame(request: RotatePreviewRequest) -> Result<String, String> {
     tauri::async_runtime::spawn_blocking(move || rotate::preview_rotated_frame(&request))
         .await
-        .map_err(|e| format!("Task failed: {e}"))?
+        .map_err(|e| i18n::err_error("errors.taskFailed", e))?
 }
 
 #[tauri::command]
@@ -155,7 +156,7 @@ async fn rotate_video(
         })
     })
     .await
-    .map_err(|e| format!("Task failed: {e}"))?
+    .map_err(|e| i18n::err_error("errors.taskFailed", e))?
 }
 
 #[tauri::command]
@@ -170,14 +171,14 @@ async fn save_settings(
 ) -> Result<AppSettings, String> {
     tauri::async_runtime::spawn_blocking(move || settings::save_settings(&app, next_settings))
         .await
-        .map_err(|e| format!("Task failed: {e}"))?
+        .map_err(|e| i18n::err_error("errors.taskFailed", e))?
 }
 
 #[tauri::command]
 async fn reset_settings(app: tauri::AppHandle) -> Result<AppSettings, String> {
     tauri::async_runtime::spawn_blocking(move || settings::reset_settings(&app))
         .await
-        .map_err(|e| format!("Task failed: {e}"))?
+        .map_err(|e| i18n::err_error("errors.taskFailed", e))?
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]

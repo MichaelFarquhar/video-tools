@@ -10,14 +10,19 @@ export interface ToolProps {
 
 export type ToolColor = "cyan" | "orange" | "violet" | "rose" | "emerald";
 
+/** Display strings live in locales under `tools.<id>.*`. */
+export type ToolId =
+  | "combine-videos"
+  | "extract-frames"
+  | "preview-creator"
+  | "metadata"
+  | "rotate";
+
 export interface ToolDefinition {
-  id: string;
-  name: string;
-  tagline: string;
-  description: string;
+  id: ToolId;
   icon: LucideIcon;
   color: ToolColor;
-  highlights?: string[];
-  badge?: string;
+  /** Number of `tools.<id>.highlights.<n>` entries (default 3) */
+  highlightCount?: number;
   component: ComponentType<ToolProps>;
 }

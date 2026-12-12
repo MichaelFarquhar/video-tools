@@ -38,16 +38,31 @@ pub fn ffprobe_command() -> Command {
     }
 }
 
+fn ffmpeg_execute_err(e: &std::io::Error) -> String {
+    crate::i18n::err_with(
+        "errors.ffmpeg.execute",
+        crate::i18n::params([crate::i18n::param_str("error", e.to_string())]),
+    )
+}
+
+/// Wraps raw ffmpeg stderr as a technical detail inside a translatable envelope.
+fn ffmpeg_generic_err(detail: &str) -> String {
+    crate::i18n::err_with(
+        "errors.ffmpeg.generic",
+        crate::i18n::params([crate::i18n::param_str("detail", detail)]),
+    )
+}
+
 pub fn run_ffmpeg(cmd: &mut Command, fallback_err: &str) -> Result<Output, String> {
     let out = cmd
         .output()
-        .map_err(|e| format!("Failed to execute ffmpeg: {e}"))?;
+        .map_err(|e| ffmpeg_execute_err(&e))?;
     if !out.status.success() {
         let stderr = String::from_utf8_lossy(&out.stderr).trim().to_owned();
         return Err(if stderr.is_empty() {
             fallback_err.to_owned()
         } else {
-            format!("FFmpeg error: {stderr}")
+            ffmpeg_generic_err(&stderr)
         });
     }
     Ok(out)
@@ -57,8 +72,41 @@ pub fn run_ffmpeg(cmd: &mut Command, fallback_err: &str) -> Result<Output, Strin
 #[serde(rename_all = "camelCase")]
 pub struct ProgressUpdate {
     pub percent: Option<f64>,
-    pub message: String,
-    pub detail: Option<String>,
+    /// i18n key resolved on the frontend (e.g. `progress.combine.losslessCopy`).
+    pub code: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub params: Option<serde_json::Map<String, serde_json::Value>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub speed: Option<String>,
+}
+
+impl ProgressUpdate {
+    pub fn new(percent: Option<f64>, code: impl Into<String>) -> Self {
+        Self {
+            percent,
+            code: code.into(),
+            params: None,
+            speed: None,
+        }
+    }
+
+    pub fn with_params(
+        percent: Option<f64>,
+        code: impl Into<String>,
+        params: serde_json::Map<String, serde_json::Value>,
+    ) -> Self {
+        Self {
+            percent,
+            code: code.into(),
+            params: Some(params),
+            speed: None,
+        }
+    }
+
+    pub fn with_speed(mut self, speed: Option<String>) -> Self {
+        self.speed = speed;
+        self
+    }
 }
 
 /// Runs an FFmpeg command configured with `-progress pipe:1 -nostats` and invokes
@@ -76,7 +124,7 @@ where
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .spawn()
-        .map_err(|e| format!("Failed to execute ffmpeg: {e}"))?;
+        .map_err(|e| ffmpeg_execute_err(&e))?;
 
     let stdout = child
         .stdout
@@ -136,14 +184,19 @@ where
 
     let status = child
         .wait()
-        .map_err(|e| format!("Failed to wait for ffmpeg: {e}"))?;
+        .map_err(|e| {
+            crate::i18n::err_with(
+                "errors.ffmpeg.wait",
+                crate::i18n::params([crate::i18n::param_str("error", e.to_string())]),
+            )
+        })?;
     let stderr_text = stderr_handle.join().unwrap_or_default();
 
     if !status.success() {
         return Err(if stderr_text.is_empty() {
             fallback_err.to_owned()
         } else {
-            format!("FFmpeg error: {stderr_text}")
+            ffmpeg_generic_err(&stderr_text)
         });
     }
 
@@ -257,7 +310,10 @@ pub fn probe_video(path_str: &str) -> Result<VideoInfo, String> {
     let metadata =
         fs::metadata(path).map_err(|e| format!("Cannot read '{path_str}': {e}"))?;
     if !metadata.is_file() {
-        return Err(format!("'{path_str}' is not a file"));
+        return Err(crate::i18n::err_with(
+            "errors.notAFile",
+            crate::i18n::params([crate::i18n::param_str("path", path_str)]),
+        ));
     }
 
     let file_name = path

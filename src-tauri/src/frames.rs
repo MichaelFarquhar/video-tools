@@ -78,7 +78,7 @@ pub struct FrameExtractResult {
 pub fn preview_frame(input_path: &str, timestamp_secs: f64) -> Result<String, String> {
     ensure_ffmpeg_available()?;
     let bytes = capture_frame_jpeg(input_path, timestamp_secs, 720, 4)
-        .ok_or_else(|| "Could not capture a preview frame at that timestamp.".to_owned())?;
+        .ok_or_else(|| crate::i18n::err("errors.frames.previewFailed"))?;
     Ok(format!("data:image/jpeg;base64,{}", encode_base64(&bytes)))
 }
 
@@ -93,7 +93,10 @@ where
 
     let input = Path::new(&req.input_path);
     if !input.is_file() {
-        return Err(format!("Input file '{}' does not exist.", req.input_path));
+        return Err(crate::i18n::err_with(
+            "errors.inputMissing",
+            crate::i18n::params([crate::i18n::param_str("path", req.input_path.as_str())]),
+        ));
     }
 
     let start = Instant::now();
@@ -109,11 +112,7 @@ fn extract_single_frame(
     start: Instant,
     on_progress: &mut dyn FnMut(ProgressUpdate),
 ) -> Result<FrameExtractResult, String> {
-    on_progress(ProgressUpdate {
-        percent: None,
-        message: "Extracting frame...".to_owned(),
-        detail: None,
-    });
+    on_progress(ProgressUpdate::new(None, "progress.frames.extracting"));
 
     let ts = req.timestamp_secs.unwrap_or(0.0).max(0.0);
     let mut cmd = ffmpeg_command();
@@ -127,17 +126,13 @@ fn extract_single_frame(
     req.format.apply_quality_args(&mut cmd);
     cmd.arg(&req.output_path);
 
-    run_ffmpeg(&mut cmd, "FFmpeg failed while extracting frame.")?;
+    run_ffmpeg(&mut cmd, &crate::i18n::err("errors.ffmpeg.extractFrame"))?;
 
-    on_progress(ProgressUpdate {
-        percent: Some(100.0),
-        message: "Frame extracted".to_owned(),
-        detail: None,
-    });
+    on_progress(ProgressUpdate::new(Some(100.0), "progress.frames.extracted"));
 
     let size = fs::metadata(&req.output_path)
         .map(|m| m.len())
-        .map_err(|e| format!("Output image was not created: {e}"))?;
+        .map_err(|e| crate::i18n::err_error("errors.frames.outputMissing", e))?;
 
     Ok(FrameExtractResult {
         output_path: req.output_path.clone(),
@@ -156,12 +151,19 @@ fn extract_interval_frames(
 ) -> Result<FrameExtractResult, String> {
     let interval = req.interval_secs.unwrap_or(5.0);
     if !interval.is_finite() || interval <= 0.0 {
-        return Err("Interval must be greater than 0 seconds.".to_owned());
+        return Err(crate::i18n::err("errors.frames.intervalInvalid"));
     }
 
     let out_dir = Path::new(&req.output_path);
-    fs::create_dir_all(out_dir)
-        .map_err(|e| format!("Failed to create output folder '{}': {e}", req.output_path))?;
+    fs::create_dir_all(out_dir).map_err(|e| {
+        crate::i18n::err_with(
+            "errors.frames.createFolder",
+            crate::i18n::params([
+                crate::i18n::param_str("path", req.output_path.as_str()),
+                crate::i18n::param_str("error", e.to_string()),
+            ]),
+        )
+    })?;
 
     let info = probe_video(&req.input_path).ok();
     let duration = info.and_then(|i| i.duration_secs);
@@ -177,12 +179,7 @@ fn extract_interval_frames(
     let pattern_path = out_dir.join(format!("{prefix}%04d.{ext}"));
 
     let filter = build_interval_filter(interval, req.max_width);
-    let status_msg = "Extracting interval frames...".to_owned();
-    on_progress(ProgressUpdate {
-        percent: Some(0.0),
-        message: status_msg.clone(),
-        detail: None,
-    });
+    on_progress(ProgressUpdate::new(Some(0.0), "progress.frames.extractingInterval"));
 
     let mut cmd = ffmpeg_command();
     cmd.args([
@@ -203,13 +200,12 @@ fn extract_interval_frames(
     run_ffmpeg_with_progress(
         &mut cmd,
         duration,
-        "FFmpeg failed while extracting interval frames.",
+        &crate::i18n::err("errors.ffmpeg.extractInterval"),
         |percent, speed| {
-            on_progress(ProgressUpdate {
-                percent,
-                message: status_msg.clone(),
-                detail: speed.map(|s| format!("Speed {s}")),
-            });
+            on_progress(
+                ProgressUpdate::new(percent, "progress.frames.extractingInterval")
+                    .with_speed(speed),
+            );
         },
     )?;
 
@@ -229,7 +225,7 @@ fn extract_interval_frames(
     created.sort_by(|a, b| a.0.cmp(&b.0));
 
     if created.is_empty() {
-        return Err("No frames were extracted. Try a smaller interval.".to_owned());
+        return Err(crate::i18n::err("errors.frames.noneExtracted"));
     }
 
     let total_size_bytes: u64 = created.iter().map(|(_, b)| *b).sum();
@@ -254,17 +250,21 @@ fn extract_contact_sheet(
     let rows = req.rows.unwrap_or(4);
     let tile_width = req.max_width.unwrap_or(320);
 
-    let status_msg = format!("Generating {cols}x{rows} contact sheet...");
-    on_progress(ProgressUpdate {
-        percent: Some(0.0),
-        message: status_msg.clone(),
-        detail: None,
-    });
+    let status_params = crate::i18n::params([
+        crate::i18n::param_u64("cols", u64::from(cols)),
+        crate::i18n::param_u64("rows", u64::from(rows)),
+    ]);
+    on_progress(ProgressUpdate::with_params(
+        Some(0.0),
+        "progress.frames.generatingSheet",
+        status_params.clone(),
+    ));
 
     let info = probe_video(&req.input_path)?;
-    let duration = info.duration_secs.filter(|&d| d > 0.0).ok_or_else(|| {
-        "Could not determine video duration for contact sheet generation.".to_owned()
-    })?;
+    let duration = info
+        .duration_secs
+        .filter(|&d| d > 0.0)
+        .ok_or_else(|| crate::i18n::err("errors.frames.noDurationSheet"))?;
 
     let filter = build_contact_sheet_filter(duration, cols, rows, tile_width)?;
 
@@ -288,19 +288,22 @@ fn extract_contact_sheet(
     run_ffmpeg_with_progress(
         &mut cmd,
         Some(duration),
-        "FFmpeg failed while generating contact sheet.",
+        &crate::i18n::err("errors.ffmpeg.contactSheet"),
         |percent, speed| {
-            on_progress(ProgressUpdate {
-                percent,
-                message: status_msg.clone(),
-                detail: speed.map(|s| format!("Speed {s}")),
-            });
+            on_progress(
+                ProgressUpdate::with_params(
+                    percent,
+                    "progress.frames.generatingSheet",
+                    status_params.clone(),
+                )
+                .with_speed(speed),
+            );
         },
     )?;
 
     let size = fs::metadata(&req.output_path)
         .map(|m| m.len())
-        .map_err(|e| format!("Contact sheet image was not created: {e}"))?;
+        .map_err(|e| crate::i18n::err_error("errors.frames.sheetMissing", e))?;
 
     Ok(FrameExtractResult {
         output_path: req.output_path.clone(),
@@ -345,10 +348,10 @@ fn build_contact_sheet_filter(
     tile_width: u32,
 ) -> Result<String, String> {
     if !(1..=10).contains(&cols) || !(1..=10).contains(&rows) {
-        return Err("Grid columns and rows must each be between 1 and 10.".to_owned());
+        return Err(crate::i18n::err("errors.frames.gridBounds"));
     }
     if !(80..=1920).contains(&tile_width) {
-        return Err("Tile width must be between 80 and 1920 pixels.".to_owned());
+        return Err(crate::i18n::err("errors.frames.tileWidthBounds"));
     }
     let total_tiles = cols * rows;
     let fps = (total_tiles as f64) / duration_secs;

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import styles from "./BottomBar.module.css";
 
 interface BottomBarProps {
@@ -10,15 +11,17 @@ interface BottomBarProps {
   ariaLabel?: string;
 }
 
-export function BottomBar({
-  children,
-  actions,
-  ariaLabel = "Page actions",
-}: BottomBarProps) {
+export function BottomBar({ children, actions, ariaLabel }: BottomBarProps) {
+  const { t } = useTranslation();
+
   return (
     <>
       <div className={styles.spacer} aria-hidden="true" />
-      <div className={styles.bar} role="region" aria-label={ariaLabel}>
+      <div
+        className={styles.bar}
+        role="region"
+        aria-label={ariaLabel ?? t("common.pageActions")}
+      >
         <div className={styles.inner}>
           <div className={styles.info}>{children}</div>
           {actions && <div className={styles.actions}>{actions}</div>}

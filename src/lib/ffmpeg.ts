@@ -43,12 +43,32 @@ export interface VideoInfo {
 
 export type CombineMode = "lossless_copy" | "reencode";
 
+export type CombineMismatch =
+  | "video_codec"
+  | "codec_profile"
+  | "pixel_format"
+  | "resolution"
+  | "frame_rate"
+  | "audio_codec"
+  | "audio_sample_rate"
+  | "audio_channels"
+  | "timebase";
+
+export type CombineReason =
+  | { type: "need_two" }
+  | { type: "same_container"; ext: string }
+  | { type: "mixed_containers"; ext: string }
+  | { type: "all_match"; ext: string; codecs: string }
+  | { type: "mixed_match"; ext: string; codecs: string }
+  | { type: "normalized_timebase"; ext: string; codecs: string }
+  | { type: "reencode"; diffs: CombineMismatch[] };
+
 export interface CombinePlan {
   outputExtension: string;
   mode: CombineMode;
   videoCodec: string | null;
   audioCodec: string | null;
-  reason: string;
+  reason: CombineReason;
   totalInputBytes: number;
   totalDurationSecs: number | null;
 }
@@ -107,8 +127,9 @@ export interface CreatePreviewRequest {
 
 export interface ProgressUpdate {
   percent: number | null;
-  message: string;
-  detail: string | null;
+  code: string;
+  params?: Record<string, string | number | boolean | null> | null;
+  speed?: string | null;
 }
 
 export interface CreatePreviewResult {
@@ -351,7 +372,7 @@ export function isVideoPath(path: string): boolean {
   return (VIDEO_EXTENSIONS as readonly string[]).includes(ext);
 }
 
-export function formatBytes(bytes: number): string {
+export function formatBytes(bytes: number, locale?: string): string {
   if (bytes === 0) return "0 B";
   const units = ["B", "KB", "MB", "GB", "TB"];
   const idx = Math.min(
@@ -359,7 +380,12 @@ export function formatBytes(bytes: number): string {
     units.length - 1,
   );
   const value = bytes / 1024 ** idx;
-  return `${value >= 100 ? value.toFixed(0) : value.toFixed(value >= 10 ? 1 : 2)} ${units[idx]}`;
+  const digits = value >= 100 ? 0 : value >= 10 ? 1 : 2;
+  const formatted = new Intl.NumberFormat(locale, {
+    maximumFractionDigits: digits,
+    minimumFractionDigits: 0,
+  }).format(value);
+  return `${formatted} ${units[idx]}`;
 }
 
 export function formatDuration(seconds: number | null): string {

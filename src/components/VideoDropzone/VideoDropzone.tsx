@@ -3,6 +3,8 @@ import { isTauri } from "@tauri-apps/api/core";
 import { getCurrentWebview } from "@tauri-apps/api/webview";
 import { open } from "@tauri-apps/plugin-dialog";
 import { Loader2, Upload } from "lucide-react";
+import { useTranslation } from "react-i18next";
+import i18n from "../../i18n/i18n";
 import { VIDEO_EXTENSIONS, isVideoPath } from "../../lib/ffmpeg";
 import styles from "./VideoDropzone.module.css";
 
@@ -27,10 +29,11 @@ export function VideoDropzone({
   dialogTitle,
   title,
   activeTitle,
-  subtitle = "MP4, MKV, MOV, WebM, AVI, TS and more",
+  subtitle,
   onFilesSelected,
   onError,
 }: VideoDropzoneProps) {
+  const { t } = useTranslation();
   const [isFileHovering, setIsFileHovering] = useState(false);
 
   const handlePaths = useCallback(
@@ -39,13 +42,13 @@ export function VideoDropzone({
       const valid = rawPaths.filter(isVideoPath);
       if (valid.length === 0) {
         if (rawPaths.length > 0) {
-          onError?.("Only supported video files can be added.");
+          onError?.(t("errors.unsupportedVideoDrop"));
         }
         return;
       }
       await onFilesSelected(multiple ? valid : [valid[0]]);
     },
-    [disabled, multiple, onError, onFilesSelected],
+    [disabled, multiple, onError, onFilesSelected, t],
   );
 
   // Listen to native OS file drag-and-drop via Tauri webview
@@ -84,27 +87,32 @@ export function VideoDropzone({
   const handleBrowse = useCallback(async () => {
     if (disabled) return;
     if (!isTauri()) {
-      onError?.("Run via `pnpm tauri dev` to access local files and FFmpeg.");
+      onError?.(t("errors.tauriRequired"));
       return;
     }
     const selected = await open({
       title:
-        dialogTitle ?? (multiple ? "Select video files" : "Select a video file"),
+        dialogTitle ??
+        (multiple ? t("dropzone.dialogMulti") : t("dropzone.dialogSingle")),
       multiple,
-      filters: [{ name: "Video Files", extensions: [...VIDEO_EXTENSIONS] }],
+      filters: [
+        {
+          name: t("common.dialogFilter.videoFiles"),
+          extensions: [...VIDEO_EXTENSIONS],
+        },
+      ],
     });
     if (!selected) return;
     const paths = Array.isArray(selected) ? selected : [selected];
     await handlePaths(paths);
-  }, [dialogTitle, disabled, handlePaths, multiple, onError]);
+  }, [dialogTitle, disabled, handlePaths, multiple, onError, t]);
 
   const clickable = !compact && !disabled;
   const resolvedTitle = isFileHovering
-    ? (activeTitle ?? (multiple ? "Drop videos to add" : "Drop video to load"))
+    ? (activeTitle ??
+      (multiple ? t("dropzone.activeMulti") : t("dropzone.activeSingle")))
     : (title ??
-      (multiple
-        ? "Drag & drop video files here, or click to browse"
-        : "Drag & drop a video file here, or click to browse"));
+      (multiple ? t("dropzone.titleMulti") : t("dropzone.titleSingle")));
 
   return (
     <div
@@ -133,7 +141,9 @@ export function VideoDropzone({
       <div>
         <div className={styles.title}>{resolvedTitle}</div>
         <div className={styles.sub}>
-          {isProbing ? "Inspecting video streams..." : subtitle}
+          {isProbing
+            ? t("dropzone.probing")
+            : (subtitle ?? t("dropzone.subtitle"))}
         </div>
       </div>
     </div>
@@ -148,9 +158,16 @@ export async function pickVideoFiles(options: {
   const selected = await open({
     title:
       options.title ??
-      (options.multiple ? "Select video files" : "Select a video file"),
+      (options.multiple
+        ? i18n.t("dropzone.dialogMulti")
+        : i18n.t("dropzone.dialogSingle")),
     multiple: options.multiple ?? false,
-    filters: [{ name: "Video Files", extensions: [...VIDEO_EXTENSIONS] }],
+    filters: [
+      {
+        name: i18n.t("common.dialogFilter.videoFiles"),
+        extensions: [...VIDEO_EXTENSIONS],
+      },
+    ],
   });
   if (!selected) return null;
   return Array.isArray(selected) ? selected : [selected];

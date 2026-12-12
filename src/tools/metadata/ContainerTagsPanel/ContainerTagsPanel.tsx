@@ -1,55 +1,43 @@
 import { useState } from "react";
 import { ChevronDown, ChevronRight, Eraser, Plus, Trash2 } from "lucide-react";
+import { useTranslation } from "react-i18next";
+import type en from "../../../i18n/locales/en.json";
 import type { MetadataEntry } from "../../../lib/ffmpeg";
 import styles from "./ContainerTagsPanel.module.css";
 
+type ContainerFieldKey = keyof typeof en.tools.metadataUi.fields;
+
 interface FieldDef {
-  key: string;
-  label: string;
-  placeholder: string;
+  key: ContainerFieldKey;
   multiline?: boolean;
 }
 
 const PRIMARY_FIELDS: FieldDef[] = [
-  { key: "title", label: "Title", placeholder: "Video title" },
-  { key: "artist", label: "Artist / Creator", placeholder: "Author or creator" },
-  { key: "album", label: "Album / Series", placeholder: "Album or collection" },
-  { key: "genre", label: "Genre", placeholder: "Documentary, Music, etc." },
-  { key: "date", label: "Date / Year", placeholder: "2026 or 2026-05-14" },
-  { key: "language", label: "Language", placeholder: "eng, jpn, spa..." },
-  { key: "copyright", label: "Copyright", placeholder: "© 2026 ..." },
-  {
-    key: "creation_time",
-    label: "Creation Time",
-    placeholder: "2026-05-14T18:30:00Z",
-  },
-  {
-    key: "comment",
-    label: "Comment",
-    placeholder: "Short note or comment",
-    multiline: true,
-  },
-  {
-    key: "description",
-    label: "Description",
-    placeholder: "Detailed description or synopsis",
-    multiline: true,
-  },
+  { key: "title" },
+  { key: "artist" },
+  { key: "album" },
+  { key: "genre" },
+  { key: "date" },
+  { key: "language" },
+  { key: "copyright" },
+  { key: "creation_time" },
+  { key: "comment", multiline: true },
+  { key: "description", multiline: true },
 ];
 
 const EXTRA_STANDARD_FIELDS: FieldDef[] = [
-  { key: "album_artist", label: "Album Artist", placeholder: "Album artist" },
-  { key: "composer", label: "Composer", placeholder: "Composer" },
-  { key: "track", label: "Track", placeholder: "1/10" },
-  { key: "show", label: "Show Name", placeholder: "TV show or podcast" },
-  { key: "season_number", label: "Season", placeholder: "1" },
-  { key: "episode_id", label: "Episode ID", placeholder: "S01E01" },
-  { key: "network", label: "Network", placeholder: "Network or studio" },
-  { key: "grouping", label: "Grouping", placeholder: "Category or group" },
-  { key: "location", label: "Location", placeholder: "+37.7749-122.4194/" },
-  { key: "keywords", label: "Keywords", placeholder: "tag1, tag2" },
-  { key: "rating", label: "Rating", placeholder: "PG, 5, etc." },
-  { key: "encoder", label: "Encoder", placeholder: "Encoding software" },
+  { key: "album_artist" },
+  { key: "composer" },
+  { key: "track" },
+  { key: "show" },
+  { key: "season_number" },
+  { key: "episode_id" },
+  { key: "network" },
+  { key: "grouping" },
+  { key: "location" },
+  { key: "keywords" },
+  { key: "rating" },
+  { key: "encoder" },
 ];
 
 const STANDARD_KEY_SET = new Set(
@@ -67,15 +55,20 @@ export function ContainerTagsPanel({
   disabled = false,
   onChange,
 }: ContainerTagsPanelProps) {
+  const { t } = useTranslation();
   const [showMoreStandard, setShowMoreStandard] = useState(false);
 
   const getTagValue = (key: string): string => {
-    const found = tags.find((t) => t.key.toLowerCase() === key.toLowerCase());
+    const found = tags.find(
+      (tag) => tag.key.toLowerCase() === key.toLowerCase(),
+    );
     return found?.value ?? "";
   };
 
   const setStandardTag = (key: string, value: string) => {
-    const idx = tags.findIndex((t) => t.key.toLowerCase() === key.toLowerCase());
+    const idx = tags.findIndex(
+      (tag) => tag.key.toLowerCase() === key.toLowerCase(),
+    );
     if (value === "") {
       if (idx >= 0) {
         onChange(tags.filter((_, i) => i !== idx));
@@ -130,10 +123,11 @@ export function ContainerTagsPanel({
     <div className={styles.container}>
       <div className={styles.sectionHeader}>
         <div>
-          <h2 className={styles.sectionTitle}>Container Tags</h2>
+          <h2 className={styles.sectionTitle}>
+            {t("tools.metadataUi.container.title")}
+          </h2>
           <p className={styles.sectionSub}>
-            Global metadata stored on the video container. Empty fields are
-            omitted when saving.
+            {t("tools.metadataUi.container.subtitle")}
           </p>
         </div>
         <button
@@ -141,10 +135,10 @@ export function ContainerTagsPanel({
           className={styles.ghostDangerBtn}
           onClick={handleStripAll}
           disabled={disabled || tags.length === 0}
-          title="Remove all container metadata tags"
+          title={t("tools.metadataUi.container.stripTitle")}
         >
           <Eraser size={14} />
-          <span>Strip All Tags</span>
+          <span>{t("tools.metadataUi.container.stripAll")}</span>
         </button>
       </div>
 
@@ -155,14 +149,16 @@ export function ContainerTagsPanel({
             className={`${styles.field} ${field.multiline ? styles.fullSpan : ""}`}
           >
             <span className={styles.fieldLabel}>
-              <span>{field.label}</span>
+              <span>{t(`tools.metadataUi.fields.${field.key}.label`)}</span>
               <code className={styles.keyCode}>{field.key}</code>
             </span>
             {field.multiline ? (
               <textarea
                 className={`${styles.input} ${styles.textarea}`}
                 rows={2}
-                placeholder={field.placeholder}
+                placeholder={t(
+                  `tools.metadataUi.fields.${field.key}.placeholder`,
+                )}
                 value={getTagValue(field.key)}
                 onChange={(e) => setStandardTag(field.key, e.target.value)}
                 disabled={disabled}
@@ -171,7 +167,9 @@ export function ContainerTagsPanel({
               <input
                 type="text"
                 className={styles.input}
-                placeholder={field.placeholder}
+                placeholder={t(
+                  `tools.metadataUi.fields.${field.key}.placeholder`,
+                )}
                 value={getTagValue(field.key)}
                 onChange={(e) => setStandardTag(field.key, e.target.value)}
                 disabled={disabled}
@@ -192,9 +190,13 @@ export function ContainerTagsPanel({
           ) : (
             <ChevronRight size={15} />
           )}
-          <span>Extended Media Fields</span>
+          <span>{t("tools.metadataUi.container.extendedToggle")}</span>
           {extraPopulatedCount > 0 && (
-            <span className={styles.badge}>{extraPopulatedCount} set</span>
+            <span className={styles.badge}>
+              {t("tools.metadataUi.container.extendedBadge", {
+                count: extraPopulatedCount,
+              })}
+            </span>
           )}
         </button>
 
@@ -203,13 +205,15 @@ export function ContainerTagsPanel({
             {EXTRA_STANDARD_FIELDS.map((field) => (
               <label key={field.key} className={styles.field}>
                 <span className={styles.fieldLabel}>
-                  <span>{field.label}</span>
+                  <span>{t(`tools.metadataUi.fields.${field.key}.label`)}</span>
                   <code className={styles.keyCode}>{field.key}</code>
                 </span>
                 <input
                   type="text"
                   className={styles.input}
-                  placeholder={field.placeholder}
+                  placeholder={t(
+                    `tools.metadataUi.fields.${field.key}.placeholder`,
+                  )}
                   value={getTagValue(field.key)}
                   onChange={(e) => setStandardTag(field.key, e.target.value)}
                   disabled={disabled}
@@ -225,10 +229,11 @@ export function ContainerTagsPanel({
       <div className={styles.customSection}>
         <div className={styles.sectionHeader}>
           <div>
-            <h3 className={styles.subTitle}>Custom &amp; Container-Specific Tags</h3>
+            <h3 className={styles.subTitle}>
+              {t("tools.metadataUi.container.customTitle")}
+            </h3>
             <p className={styles.sectionSub}>
-              Add arbitrary key-value pairs or edit existing non-standard tags
-              from this file.
+              {t("tools.metadataUi.container.customSubtitle")}
             </p>
           </div>
           <button
@@ -238,14 +243,13 @@ export function ContainerTagsPanel({
             disabled={disabled}
           >
             <Plus size={14} />
-            <span>Add Tag</span>
+            <span>{t("tools.metadataUi.container.addTag")}</span>
           </button>
         </div>
 
         {customTags.length === 0 ? (
           <div className={styles.emptyState}>
-            No custom tags on this container. Click &ldquo;Add Tag&rdquo; to
-            create one.
+            {t("tools.metadataUi.container.customEmpty")}
           </div>
         ) : (
           <div className={styles.kvList}>
@@ -254,32 +258,32 @@ export function ContainerTagsPanel({
                 <input
                   type="text"
                   className={`${styles.input} ${styles.kvKey}`}
-                  placeholder="tag_key"
+                  placeholder={t("tools.metadataUi.streams.keyPlaceholder")}
                   value={entry.key}
                   onChange={(e) =>
                     handleCustomKeyChange(originalIndex, e.target.value)
                   }
                   disabled={disabled}
-                  aria-label="Custom tag key"
+                  aria-label={t("tools.metadataUi.container.ariaKey")}
                 />
                 <input
                   type="text"
                   className={`${styles.input} ${styles.kvValue}`}
-                  placeholder="Value"
+                  placeholder={t("tools.metadataUi.streams.valuePlaceholder")}
                   value={entry.value}
                   onChange={(e) =>
                     handleCustomValueChange(originalIndex, e.target.value)
                   }
                   disabled={disabled}
-                  aria-label="Custom tag value"
+                  aria-label={t("tools.metadataUi.container.ariaValue")}
                 />
                 <button
                   type="button"
                   className={styles.iconBtn}
                   onClick={() => handleRemoveCustom(originalIndex)}
                   disabled={disabled}
-                  title="Remove tag"
-                  aria-label="Remove tag"
+                  title={t("tools.metadataUi.container.removeTag")}
+                  aria-label={t("tools.metadataUi.container.removeTag")}
                 >
                   <Trash2 size={14} />
                 </button>

@@ -14,6 +14,7 @@ import {
   Trash2,
   X,
 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { FfmpegBanner } from "../../../components/FfmpegBanner/FfmpegBanner";
 import { BottomBar } from "../../../components/layout/BottomBar/BottomBar";
 import { ProgressBar } from "../../../components/ProgressBar/ProgressBar";
@@ -22,6 +23,11 @@ import {
   VideoDropzone,
   pickVideoFiles,
 } from "../../../components/VideoDropzone/VideoDropzone";
+import {
+  translateBackendError,
+  translateCombineReason,
+  translateProgress,
+} from "../../../i18n/messages";
 import {
   type CombinePlan,
   type CombineResult,
@@ -45,6 +51,7 @@ interface QueueItem {
 let nextItemId = 1;
 
 export function CombineVideosTool({ ffmpegStatus, settings }: ToolProps) {
+  const { t, i18n } = useTranslation();
   const [items, setItems] = useState<QueueItem[]>([]);
   const [plan, setPlan] = useState<CombinePlan | null>(null);
   const [isProbing, setIsProbing] = useState(false);
@@ -71,11 +78,11 @@ export function CombineVideosTool({ ffmpegStatus, settings }: ToolProps) {
         ...probed.map((info) => ({ id: `clip-${nextItemId++}`, info })),
       ]);
     } catch (err) {
-      setError(String(err));
+      setError(translateBackendError(t, err));
     } finally {
       setIsProbing(false);
     }
-  }, []);
+  }, [t]);
 
   // Recompute Rust combine plan whenever queue changes
   useEffect(() => {
@@ -89,12 +96,12 @@ export function CombineVideosTool({ ffmpegStatus, settings }: ToolProps) {
         if (!cancelled) setPlan(nextPlan);
       })
       .catch((err) => {
-        if (!cancelled) setError(String(err));
+        if (!cancelled) setError(translateBackendError(t, err));
       });
     return () => {
       cancelled = true;
     };
-  }, [items]);
+  }, [items, t]);
 
   // Global pointer tracking for smooth drag-and-drop list reordering
   useEffect(() => {
@@ -177,12 +184,12 @@ export function CombineVideosTool({ ffmpegStatus, settings }: ToolProps) {
 
   const handleBrowse = async () => {
     if (!isTauri()) {
-      setError("Run via `pnpm tauri dev` to access local files and FFmpeg.");
+      setError(t("errors.tauriRequired"));
       return;
     }
     const paths = await pickVideoFiles({
       multiple: true,
-      title: "Select videos to combine",
+      title: t("tools.combine.dialogSelect"),
     });
     if (paths && paths.length > 0) {
       await addPaths(paths);
@@ -199,18 +206,19 @@ export function CombineVideosTool({ ffmpegStatus, settings }: ToolProps) {
     const defaultPath = baseDir ? `${baseDir}/combined.${ext}` : `combined.${ext}`;
 
     const outputPath = await save({
-      title: "Save combined video",
+      title: t("tools.combine.dialogSave"),
       defaultPath,
-      filters: [{ name: `${ext.toUpperCase()} Video`, extensions: [ext] }],
+      filters: [
+        {
+          name: t("common.dialogFilter.extVideo", { ext: ext.toUpperCase() }),
+          extensions: [ext],
+        },
+      ],
     });
     if (!outputPath) return;
 
     setIsCombining(true);
-    setProgress({
-      percent: 0,
-      message: "Starting video combine...",
-      detail: null,
-    });
+    setProgress({ percent: 0, code: "tools.combine.progressStarting" });
     try {
       const res = await combineVideos(
         items.map((item) => item.info.path),
@@ -222,7 +230,7 @@ export function CombineVideosTool({ ffmpegStatus, settings }: ToolProps) {
         void revealItemInDir(res.outputPath);
       }
     } catch (err) {
-      setError(String(err));
+      setError(translateBackendError(t, err));
     } finally {
       setIsCombining(false);
       setProgress(null);
@@ -235,6 +243,8 @@ export function CombineVideosTool({ ffmpegStatus, settings }: ToolProps) {
     !isProbing &&
     ffmpegStatus?.available !== false;
 
+  const progressText = progress ? translateProgress(t, progress) : null;
+
   return (
     <section className={styles.toolView}>
       <header className={styles.toolHeader}>
@@ -243,11 +253,9 @@ export function CombineVideosTool({ ffmpegStatus, settings }: ToolProps) {
             <span className={styles.titleIcon}>
               <Layers size={14} strokeWidth={2} />
             </span>
-            <h1>Combine Videos</h1>
+            <h1>{t("tools.combine.title")}</h1>
           </div>
-          <p className={styles.muted}>
-            Merge multiple clips in order with zero quality loss when formats match.
-          </p>
+          <p className={styles.muted}>{t("tools.combine.subtitle")}</p>
         </div>
         <div className={styles.headerActions}>
           <button
@@ -257,7 +265,7 @@ export function CombineVideosTool({ ffmpegStatus, settings }: ToolProps) {
             disabled={isCombining}
           >
             <Plus size={15} />
-            <span>Add Videos</span>
+            <span>{t("tools.combine.addVideos")}</span>
           </button>
           {items.length > 0 && (
             <button
@@ -267,7 +275,7 @@ export function CombineVideosTool({ ffmpegStatus, settings }: ToolProps) {
               disabled={isCombining}
             >
               <Trash2 size={15} />
-              <span>Clear</span>
+              <span>{t("common.clear")}</span>
             </button>
           )}
         </div>
@@ -280,13 +288,13 @@ export function CombineVideosTool({ ffmpegStatus, settings }: ToolProps) {
         compact={items.length > 0}
         disabled={isCombining}
         isProbing={isProbing}
-        dialogTitle="Select videos to combine"
+        dialogTitle={t("tools.combine.dialogSelect")}
         title={
           items.length === 0
-            ? "Drag & drop video files here, or click to browse"
-            : "Drop more videos anywhere to append to the queue"
+            ? t("tools.combine.dropzoneTitleEmpty")
+            : t("tools.combine.dropzoneTitleHasItems")
         }
-        activeTitle="Drop videos to add to queue"
+        activeTitle={t("tools.combine.dropzoneActive")}
         onFilesSelected={addPaths}
         onError={setError}
       />
@@ -295,10 +303,10 @@ export function CombineVideosTool({ ffmpegStatus, settings }: ToolProps) {
         <div className={styles.queueSection}>
           <div className={styles.queueHeader}>
             <span className={styles.sectionLabel}>
-              Queue ({items.length} {items.length === 1 ? "clip" : "clips"})
+              {t("tools.combine.queueLabel", { count: items.length })}
             </span>
             <span className={`${styles.muted} ${styles.small}`}>
-              Drag rows to reorder
+              {t("tools.combine.reorderHint")}
             </span>
           </div>
 
@@ -326,7 +334,9 @@ export function CombineVideosTool({ ffmpegStatus, settings }: ToolProps) {
                         <button
                           type="button"
                           className={styles.dragHandle}
-                          aria-label={`Drag to reorder ${item.info.fileName}`}
+                          aria-label={t("tools.combine.ariaDrag", {
+                            fileName: item.info.fileName,
+                          })}
                           onPointerDown={(e) => startReorder(idx, e)}
                           disabled={isCombining}
                         >
@@ -340,7 +350,7 @@ export function CombineVideosTool({ ffmpegStatus, settings }: ToolProps) {
                         <button
                           type="button"
                           className={styles.iconBtn}
-                          aria-label="Move up"
+                          aria-label={t("tools.combine.ariaMoveUp")}
                           disabled={idx === 0 || isCombining}
                           onClick={() => moveItem(idx, idx - 1)}
                         >
@@ -349,7 +359,7 @@ export function CombineVideosTool({ ffmpegStatus, settings }: ToolProps) {
                         <button
                           type="button"
                           className={styles.iconBtn}
-                          aria-label="Move down"
+                          aria-label={t("tools.combine.ariaMoveDown")}
                           disabled={idx === items.length - 1 || isCombining}
                           onClick={() => moveItem(idx, idx + 1)}
                         >
@@ -358,7 +368,7 @@ export function CombineVideosTool({ ffmpegStatus, settings }: ToolProps) {
                         <button
                           type="button"
                           className={`${styles.iconBtn} ${styles.iconBtnDanger}`}
-                          aria-label="Remove"
+                          aria-label={t("tools.combine.ariaRemove")}
                           disabled={isCombining}
                           onClick={() => removeItem(item.id)}
                         >
@@ -374,11 +384,11 @@ export function CombineVideosTool({ ffmpegStatus, settings }: ToolProps) {
         </div>
       )}
 
-      {isCombining && progress && (
+      {isCombining && progress && progressText && (
         <ProgressBar
           percent={progress.percent}
-          label={progress.message}
-          detail={progress.detail}
+          label={progressText.label}
+          detail={progressText.detail}
         />
       )}
 
@@ -393,9 +403,11 @@ export function CombineVideosTool({ ffmpegStatus, settings }: ToolProps) {
           <div className={styles.resultContent}>
             <CheckCircle2 size={18} className={styles.bannerIcon} />
             <div>
-              <strong>Combined successfully</strong> in{" "}
-              {(result.elapsedMs / 1000).toFixed(2)}s —{" "}
-              {formatBytes(result.outputSizeBytes)}
+              <strong>{t("tools.combine.success")}</strong>{" "}
+              {t("common.inSecondsSize", {
+                seconds: (result.elapsedMs / 1000).toFixed(2),
+                size: formatBytes(result.outputSizeBytes, i18n.language),
+              })}
               <div className={styles.resultPath} title={result.outputPath}>
                 {result.outputPath}
               </div>
@@ -407,14 +419,14 @@ export function CombineVideosTool({ ffmpegStatus, settings }: ToolProps) {
             onClick={() => void revealItemInDir(result.outputPath)}
           >
             <FolderOpen size={15} />
-            <span>Show in Folder</span>
+            <span>{t("common.showInFolder")}</span>
           </button>
         </div>
       )}
 
       {plan && items.length > 0 && (
         <BottomBar
-          ariaLabel="Combine videos"
+          ariaLabel={t("tools.combine.bottomBarAria")}
           actions={
             <button
               type="button"
@@ -429,10 +441,10 @@ export function CombineVideosTool({ ffmpegStatus, settings }: ToolProps) {
               )}
               <span>
                 {isCombining
-                  ? "Combining..."
+                  ? t("tools.combine.combining")
                   : items.length < 2
-                    ? "Add 1+ more video"
-                    : `Combine ${items.length} Videos`}
+                    ? t("tools.combine.needMore")
+                    : t("tools.combine.combineCount", { count: items.length })}
               </span>
             </button>
           }
@@ -447,20 +459,28 @@ export function CombineVideosTool({ ffmpegStatus, settings }: ToolProps) {
                 }`}
               >
                 {plan.mode === "lossless_copy"
-                  ? "Lossless Stream Copy"
-                  : "Auto-Standardized"}
+                  ? t("tools.combine.modeLossless")
+                  : t("tools.combine.modeAuto")}
               </span>
               <span className={`${styles.pill} ${styles.pillNeutral}`}>
-                Output: .{plan.outputExtension.toUpperCase()}
+                {t("tools.combine.outputExt", {
+                  ext: plan.outputExtension.toUpperCase(),
+                })}
               </span>
               <span className={`${styles.muted} ${styles.small}`}>
-                Est. size ~{formatBytes(plan.totalInputBytes)}
+                {t("tools.combine.estSize", {
+                  size: formatBytes(plan.totalInputBytes, i18n.language),
+                })}
                 {plan.totalDurationSecs !== null
-                  ? ` · ${formatDuration(plan.totalDurationSecs)}`
+                  ? ` ${t("tools.combine.durationSuffix", {
+                      duration: formatDuration(plan.totalDurationSecs),
+                    })}`
                   : ""}
               </span>
             </div>
-            <p className={styles.planReason}>{plan.reason}</p>
+            <p className={styles.planReason}>
+              {translateCombineReason(t, plan.reason)}
+            </p>
           </div>
         </BottomBar>
       )}

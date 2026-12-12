@@ -1,4 +1,5 @@
 import { ArrowUpDown, Eraser, Plus, Trash2 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { type ChapterMetadata, formatTimestamp } from "../../../lib/ffmpeg";
 import styles from "./ChaptersPanel.module.css";
 
@@ -15,6 +16,7 @@ export function ChaptersPanel({
   disabled = false,
   onChange,
 }: ChaptersPanelProps) {
+  const { t } = useTranslation();
   const maxDuration =
     durationSecs && Number.isFinite(durationSecs) && durationSecs > 0
       ? Number(durationSecs.toFixed(1))
@@ -40,7 +42,9 @@ export function ChaptersPanel({
         id: nextId,
         startSecs,
         endSecs,
-        title: `Chapter ${chapters.length + 1}`,
+        title: t("tools.metadataUi.chapters.defaultTitle", {
+          n: chapters.length + 1,
+        }),
         tags: [],
       },
     ]);
@@ -72,11 +76,15 @@ export function ChaptersPanel({
     <div className={styles.container}>
       <div className={styles.header}>
         <div>
-          <h2 className={styles.sectionTitle}>Chapters</h2>
+          <h2 className={styles.sectionTitle}>
+            {t("tools.metadataUi.chapters.title")}
+          </h2>
           <p className={styles.sectionSub}>
-            Define named chapter markers embedded in the video container.
+            {t("tools.metadataUi.chapters.subtitle")}
             {maxDuration !== null
-              ? ` Source duration: ${formatTimestamp(maxDuration)}.`
+              ? ` ${t("tools.metadataUi.chapters.sourceDuration", {
+                  ts: formatTimestamp(maxDuration),
+                })}`
               : ""}
           </p>
         </div>
@@ -88,10 +96,10 @@ export function ChaptersPanel({
               className={styles.secondaryBtn}
               onClick={handleSort}
               disabled={disabled}
-              title="Sort chapters by start time"
+              title={t("tools.metadataUi.chapters.sortTitle")}
             >
               <ArrowUpDown size={14} />
-              <span>Sort</span>
+              <span>{t("tools.metadataUi.chapters.sort")}</span>
             </button>
           )}
           {chapters.length > 0 && (
@@ -100,10 +108,10 @@ export function ChaptersPanel({
               className={styles.ghostDangerBtn}
               onClick={handleClear}
               disabled={disabled}
-              title="Remove all chapters"
+              title={t("tools.metadataUi.chapters.clearAllTitle")}
             >
               <Eraser size={14} />
-              <span>Clear All</span>
+              <span>{t("tools.metadataUi.chapters.clearAll")}</span>
             </button>
           )}
           <button
@@ -113,23 +121,22 @@ export function ChaptersPanel({
             disabled={disabled}
           >
             <Plus size={14} />
-            <span>Add Chapter</span>
+            <span>{t("tools.metadataUi.chapters.add")}</span>
           </button>
         </div>
       </div>
 
       {chapters.length === 0 ? (
         <div className={styles.emptyState}>
-          No chapters in this video. Click &ldquo;Add Chapter&rdquo; to create
-          chapter markers.
+          {t("tools.metadataUi.chapters.empty")}
         </div>
       ) : (
         <div className={styles.list}>
           <div className={styles.listHeader}>
-            <span>#</span>
-            <span>Title</span>
-            <span>Start (sec)</span>
-            <span>End (sec)</span>
+            <span>{t("tools.metadataUi.chapters.colIndex")}</span>
+            <span>{t("tools.metadataUi.chapters.colTitle")}</span>
+            <span>{t("tools.metadataUi.chapters.colStart")}</span>
+            <span>{t("tools.metadataUi.chapters.colEnd")}</span>
             <span />
           </div>
 
@@ -140,13 +147,15 @@ export function ChaptersPanel({
               <input
                 type="text"
                 className={styles.input}
-                placeholder="Chapter title"
+                placeholder={t("tools.metadataUi.chapters.placeholderTitle")}
                 value={chapter.title}
                 onChange={(e) =>
                   handleUpdate(index, { title: e.target.value })
                 }
                 disabled={disabled}
-                aria-label={`Chapter ${index + 1} title`}
+                aria-label={t("tools.metadataUi.chapters.ariaTitle", {
+                  n: index + 1,
+                })}
               />
 
               <div className={styles.timeField}>
@@ -167,7 +176,9 @@ export function ChaptersPanel({
                     }
                   }}
                   disabled={disabled}
-                  aria-label={`Chapter ${index + 1} start seconds`}
+                  aria-label={t("tools.metadataUi.chapters.ariaStart", {
+                    n: index + 1,
+                  })}
                 />
                 <span className={styles.timeHint}>
                   {formatTimestamp(chapter.startSecs)}
@@ -189,7 +200,9 @@ export function ChaptersPanel({
                     }
                   }}
                   disabled={disabled}
-                  aria-label={`Chapter ${index + 1} end seconds`}
+                  aria-label={t("tools.metadataUi.chapters.ariaEnd", {
+                    n: index + 1,
+                  })}
                 />
                 <span className={styles.timeHint}>
                   {formatTimestamp(chapter.endSecs)}
@@ -201,8 +214,10 @@ export function ChaptersPanel({
                 className={styles.iconBtn}
                 onClick={() => handleRemove(index)}
                 disabled={disabled}
-                title="Delete chapter"
-                aria-label={`Delete chapter ${index + 1}`}
+                title={t("tools.metadataUi.chapters.deleteTitle")}
+                aria-label={t("tools.metadataUi.chapters.ariaDelete", {
+                  n: index + 1,
+                })}
               >
                 <Trash2 size={14} />
               </button>

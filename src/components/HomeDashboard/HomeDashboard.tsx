@@ -1,4 +1,5 @@
 import { LayoutGrid, Sparkles } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import type { FfmpegStatus } from "../../lib/ffmpeg";
 import { TOOLS } from "../../tools/registry";
 import { FfmpegBanner } from "../FfmpegBanner/FfmpegBanner";
@@ -13,24 +14,23 @@ export function HomeDashboard({
   ffmpegStatus,
   onSelectTool,
 }: HomeDashboardProps) {
+  const { t } = useTranslation();
+
   return (
     <section className={styles.view}>
       <header className={styles.hero}>
         <div className={styles.heroCopy}>
           <div className={styles.eyebrow}>
             <Sparkles size={13} />
-            <span>Local FFmpeg Studio</span>
+            <span>{t("home.eyebrow")}</span>
           </div>
           <div className={styles.titleRow}>
             <span className={styles.titleIcon}>
               <LayoutGrid size={14} strokeWidth={2} />
             </span>
-            <h1>Video Tools</h1>
+            <h1>{t("home.title")}</h1>
           </div>
-          <p className={styles.muted}>
-            Fast, lossless-first desktop utilities for organizing, inspecting, and
-            processing your video files—everything runs locally on your machine.
-          </p>
+          <p className={styles.muted}>{t("home.description")}</p>
         </div>
       </header>
 
@@ -39,7 +39,7 @@ export function HomeDashboard({
       <div className={styles.section}>
         <div className={styles.sectionHeader}>
           <span className={styles.sectionLabel}>
-            Available Tools ({TOOLS.length})
+            {t("home.availableTools", { count: TOOLS.length })}
           </span>
         </div>
 
@@ -62,8 +62,12 @@ export function HomeDashboard({
                 </div>
 
                 <div className={styles.toolCardBody}>
-                  <div className={styles.toolCardTitle}>{tool.name}</div>
-                  <p className={styles.toolCardDesc}>{tool.description}</p>
+                  <div className={styles.toolCardTitle}>
+                    {t(`tools.${tool.id}.name`)}
+                  </div>
+                  <p className={styles.toolCardDesc}>
+                    {t(`tools.${tool.id}.description`)}
+                  </p>
                 </div>
               </button>
             );

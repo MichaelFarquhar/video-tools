@@ -16,6 +16,7 @@ import {
   Sparkles,
   Trash2,
 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { FfmpegBanner } from "../../../components/FfmpegBanner/FfmpegBanner";
 import { BottomBar } from "../../../components/layout/BottomBar/BottomBar";
 import { ProgressBar } from "../../../components/ProgressBar/ProgressBar";
@@ -24,6 +25,10 @@ import {
   VideoDropzone,
   pickVideoFiles,
 } from "../../../components/VideoDropzone/VideoDropzone";
+import {
+  translateBackendError,
+  translateProgress,
+} from "../../../i18n/messages";
 import {
   type ProgressUpdate,
   type RotateAnalysis,
@@ -42,17 +47,30 @@ import { type SaveMode, resolveOutputDir } from "../../../lib/settings";
 import type { ToolProps } from "../../types";
 import styles from "./RotateTool.module.css";
 
-const ROTATION_OPTIONS: {
+const ROTATION_OPTIONS = [
+  {
+    value: "ccw90",
+    labelKey: "tools.rotateUi.ccw90",
+    hintKey: "tools.rotateUi.ccw90Hint",
+  },
+  {
+    value: "cw90",
+    labelKey: "tools.rotateUi.cw90",
+    hintKey: "tools.rotateUi.cw90Hint",
+  },
+  {
+    value: "deg180",
+    labelKey: "tools.rotateUi.deg180",
+    hintKey: "tools.rotateUi.deg180Hint",
+  },
+] as const satisfies readonly {
   value: RotationAngle;
-  label: string;
-  hint: string;
-}[] = [
-  { value: "ccw90", label: "90° Left", hint: "Counter-clockwise" },
-  { value: "cw90", label: "90° Right", hint: "Clockwise" },
-  { value: "deg180", label: "180°", hint: "Upside down" },
-];
+  labelKey: string;
+  hintKey: string;
+}[];
 
 export function RotateTool({ ffmpegStatus, settings }: ToolProps) {
+  const { t, i18n } = useTranslation();
   const [video, setVideo] = useState<VideoInfo | null>(null);
   const [analysis, setAnalysis] = useState<RotateAnalysis | null>(null);
 
@@ -97,11 +115,11 @@ export function RotateTool({ ffmpegStatus, settings }: ToolProps) {
           !shouldCrop,
       );
     } catch (err) {
-      setError(String(err));
+      setError(translateBackendError(t, err));
     } finally {
       setIsLoading(false);
     }
-  }, [settings.autoCropBlackBars, settings.preferLosslessRotate]);
+  }, [settings.autoCropBlackBars, settings.preferLosslessRotate, t]);
 
   const activeCrop =
     removeBlackBars && analysis?.detectedCrop ? analysis.detectedCrop : null;
@@ -137,12 +155,12 @@ export function RotateTool({ ffmpegStatus, settings }: ToolProps) {
 
   const handleChangeVideo = async () => {
     if (!isTauri()) {
-      setError("Run via `pnpm tauri dev` to access local files and FFmpeg.");
+      setError(t("errors.tauriRequired"));
       return;
     }
     const paths = await pickVideoFiles({
       multiple: false,
-      title: "Select a video file to rotate",
+      title: t("tools.rotateUi.dialogSelect"),
     });
     if (paths && paths.length > 0) {
       await loadVideo(paths);
@@ -174,15 +192,17 @@ export function RotateTool({ ffmpegStatus, settings }: ToolProps) {
         : `${stem}_rotated.${ext}`;
 
       outputPath = await save({
-        title: "Save rotated video",
+        title: t("tools.rotateUi.dialogSave"),
         defaultPath,
         filters: [
           {
-            name: `${ext.toUpperCase()} Video`,
+            name: t("common.dialogFilter.extVideo", {
+              ext: ext.toUpperCase(),
+            }),
             extensions: [ext],
           },
           {
-            name: "All Supported Videos",
+            name: t("common.dialogFilter.allSupportedVideos"),
             extensions: [...VIDEO_EXTENSIONS],
           },
         ],
@@ -196,12 +216,11 @@ export function RotateTool({ ffmpegStatus, settings }: ToolProps) {
     setIsRotating(true);
     setProgress({
       percent: 0,
-      message: useLossless
-        ? "Rotating video (lossless)..."
+      code: useLossless
+        ? "tools.rotateUi.progressLossless"
         : activeCrop
-          ? "Cropping black bars and rotating video..."
-          : "Rotating video...",
-      detail: null,
+          ? "tools.rotateUi.progressCropRotate"
+          : "tools.rotateUi.progressRotate",
     });
 
     try {
@@ -242,7 +261,7 @@ export function RotateTool({ ffmpegStatus, settings }: ToolProps) {
         }
       }
     } catch (err) {
-      setError(String(err));
+      setError(translateBackendError(t, err));
     } finally {
       setIsRotating(false);
       setProgress(null);
@@ -270,6 +289,8 @@ export function RotateTool({ ffmpegStatus, settings }: ToolProps) {
     ffmpegStatus?.available !== false &&
     (rotation !== "none" || activeCrop !== null);
 
+  const progressText = progress ? translateProgress(t, progress) : null;
+
   return (
     <section className={styles.toolView}>
       <header className={styles.toolHeader}>
@@ -278,12 +299,9 @@ export function RotateTool({ ffmpegStatus, settings }: ToolProps) {
             <span className={styles.titleIcon}>
               <RotateCw size={14} strokeWidth={2} />
             </span>
-            <h1>Rotate Vertical</h1>
+            <h1>{t("tools.rotateUi.title")}</h1>
           </div>
-          <p className={styles.muted}>
-            Rotate videos cleanly and automatically remove black bars from
-            vertical footage.
-          </p>
+          <p className={styles.muted}>{t("tools.rotateUi.subtitle")}</p>
         </div>
 
         {video && (
@@ -295,7 +313,7 @@ export function RotateTool({ ffmpegStatus, settings }: ToolProps) {
               disabled={isRotating || isLoading}
             >
               <RefreshCw size={15} />
-              <span>Change Video</span>
+              <span>{t("common.changeVideo")}</span>
             </button>
             <button
               type="button"
@@ -304,7 +322,7 @@ export function RotateTool({ ffmpegStatus, settings }: ToolProps) {
               disabled={isRotating || isLoading}
             >
               <Trash2 size={15} />
-              <span>Clear</span>
+              <span>{t("common.clear")}</span>
             </button>
           </div>
         )}
@@ -317,9 +335,9 @@ export function RotateTool({ ffmpegStatus, settings }: ToolProps) {
           multiple={false}
           disabled={isRotating}
           isProbing={isLoading}
-          dialogTitle="Select a video file to rotate"
-          title="Drag & drop a video file here, or click to browse"
-          activeTitle="Drop video to load"
+          dialogTitle={t("tools.rotateUi.dialogSelect")}
+          title={t("tools.rotateUi.dropzoneTitle")}
+          activeTitle={t("tools.rotateUi.dropzoneActive")}
           onFilesSelected={loadVideo}
           onError={setError}
         />
@@ -332,7 +350,7 @@ export function RotateTool({ ffmpegStatus, settings }: ToolProps) {
               {previewUrl ? (
                 <img
                   src={previewUrl}
-                  alt="Rotated video preview"
+                  alt={t("tools.rotateUi.previewAlt")}
                   className={styles.previewImg}
                 />
               ) : (
@@ -344,8 +362,8 @@ export function RotateTool({ ffmpegStatus, settings }: ToolProps) {
                   )}
                   <span>
                     {isPreviewLoading
-                      ? "Rendering preview..."
-                      : "Preview unavailable"}
+                      ? t("tools.rotateUi.previewRendering")
+                      : t("tools.rotateUi.previewUnavailable")}
                   </span>
                 </div>
               )}
@@ -358,18 +376,23 @@ export function RotateTool({ ffmpegStatus, settings }: ToolProps) {
 
               {outputWidth > 0 && outputHeight > 0 && (
                 <div className={styles.previewBadge}>
-                  {outputWidth} × {outputHeight}
-                  {activeCrop ? " · Black bars removed" : ""}
+                  {t("tools.rotateUi.previewDims", {
+                    w: outputWidth,
+                    h: outputHeight,
+                  })}
+                  {activeCrop ? ` ${t("tools.rotateUi.barsRemoved")}` : ""}
                 </div>
               )}
             </div>
 
             <div className={styles.field}>
-              <span className={styles.fieldLabel}>Rotation</span>
+              <span className={styles.fieldLabel}>
+                {t("tools.rotateUi.rotation")}
+              </span>
               <div
                 className={styles.rotationGrid}
                 role="radiogroup"
-                aria-label="Rotation angle"
+                aria-label={t("tools.rotateUi.rotationAria")}
               >
                 {ROTATION_OPTIONS.map((opt) => {
                   const active = rotation === opt.value;
@@ -397,9 +420,11 @@ export function RotateTool({ ffmpegStatus, settings }: ToolProps) {
                       </span>
                       <span className={styles.rotationCopy}>
                         <span className={styles.rotationTitle}>
-                          {opt.label}
+                          {t(opt.labelKey)}
                         </span>
-                        <span className={styles.rotationHint}>{opt.hint}</span>
+                        <span className={styles.rotationHint}>
+                          {t(opt.hintKey)}
+                        </span>
                       </span>
                     </button>
                   );
@@ -422,9 +447,11 @@ export function RotateTool({ ffmpegStatus, settings }: ToolProps) {
                       <Crop size={16} />
                     </span>
                     <span className={styles.rotationCopy}>
-                      <span className={styles.rotationTitle}>Crop Only</span>
+                      <span className={styles.rotationTitle}>
+                        {t("tools.rotateUi.cropOnly")}
+                      </span>
                       <span className={styles.rotationHint}>
-                        Keep orientation
+                        {t("tools.rotateUi.cropOnlyHint")}
                       </span>
                     </span>
                   </button>
@@ -440,7 +467,7 @@ export function RotateTool({ ffmpegStatus, settings }: ToolProps) {
                       <div className={styles.cropTitleRow}>
                         <span className={styles.pillHighlight}>
                           <Sparkles size={11} />
-                          <span>Black Bars Detected</span>
+                          <span>{t("tools.rotateUi.cropDetected")}</span>
                         </span>
                         <span className={styles.dimSummary}>
                           {analysis.displayWidth}×{analysis.displayHeight} →{" "}
@@ -450,9 +477,10 @@ export function RotateTool({ ffmpegStatus, settings }: ToolProps) {
                         </span>
                       </div>
                       <p className={styles.cropDesc}>
-                        Active video area is {analysis.detectedCrop.width}×
-                        {analysis.detectedCrop.height}. Cropping before rotation
-                        eliminates pillarbox/letterbox bars.
+                        {t("tools.rotateUi.cropDescription", {
+                          w: analysis.detectedCrop.width,
+                          h: analysis.detectedCrop.height,
+                        })}
                       </p>
                     </div>
 
@@ -475,8 +503,8 @@ export function RotateTool({ ffmpegStatus, settings }: ToolProps) {
                       <Crop size={14} />
                       <span>
                         {removeBlackBars
-                          ? "Removing Black Bars"
-                          : "Keep Original Frame"}
+                          ? t("tools.rotateUi.cropRemoving")
+                          : t("tools.rotateUi.cropKeep")}
                       </span>
                     </button>
                   </div>
@@ -486,8 +514,8 @@ export function RotateTool({ ffmpegStatus, settings }: ToolProps) {
                       <div className={styles.cropTitleRow}>
                         <span className={styles.pillNeutral}>
                           {analysis.isVertical
-                            ? "Vertical Video"
-                            : "Standard Frame"}
+                            ? t("tools.rotateUi.frameVertical")
+                            : t("tools.rotateUi.frameStandard")}
                         </span>
                         <span className={styles.dimSummary}>
                           {analysis.displayWidth}×{analysis.displayHeight} →{" "}
@@ -497,8 +525,7 @@ export function RotateTool({ ffmpegStatus, settings }: ToolProps) {
                         </span>
                       </div>
                       <p className={styles.cropDesc}>
-                        No black bars detected. Rotating swaps frame dimensions
-                        cleanly without adding bars.
+                        {t("tools.rotateUi.frameNoBars")}
                       </p>
                     </div>
 
@@ -506,7 +533,7 @@ export function RotateTool({ ffmpegStatus, settings }: ToolProps) {
                       <div
                         className={styles.saveModeToggle}
                         role="radiogroup"
-                        aria-label="Rotation method"
+                        aria-label={t("tools.rotateUi.methodAria")}
                       >
                         <button
                           type="button"
@@ -516,7 +543,7 @@ export function RotateTool({ ffmpegStatus, settings }: ToolProps) {
                           onClick={() => setLossless(true)}
                           disabled={isRotating}
                         >
-                          Lossless
+                          {t("tools.rotateUi.methodLossless")}
                         </button>
                         <button
                           type="button"
@@ -526,7 +553,7 @@ export function RotateTool({ ffmpegStatus, settings }: ToolProps) {
                           onClick={() => setLossless(false)}
                           disabled={isRotating}
                         >
-                          Re-encode
+                          {t("tools.rotateUi.methodReencode")}
                         </button>
                       </div>
                     )}
@@ -538,11 +565,11 @@ export function RotateTool({ ffmpegStatus, settings }: ToolProps) {
         </>
       )}
 
-      {isRotating && progress && (
+      {isRotating && progress && progressText && (
         <ProgressBar
           percent={progress.percent}
-          label={progress.message}
-          detail={progress.detail}
+          label={progressText.label}
+          detail={progressText.detail}
         />
       )}
 
@@ -559,17 +586,20 @@ export function RotateTool({ ffmpegStatus, settings }: ToolProps) {
             <div>
               <strong>
                 {result.overwritten
-                  ? "Original file rotated"
-                  : "Rotated video saved"}
+                  ? t("tools.rotateUi.resultOverwritten")
+                  : t("tools.rotateUi.resultSaved")}
               </strong>{" "}
               ({result.outputWidth}×{result.outputHeight}
               {result.blackBarsRemoved
-                ? ", black bars removed"
+                ? t("tools.rotateUi.resultBarsRemoved")
                 : result.lossless
-                  ? ", lossless"
+                  ? t("tools.rotateUi.resultLossless")
                   : ""}
-              ) in {(result.elapsedMs / 1000).toFixed(2)}s —{" "}
-              {formatBytes(result.outputSizeBytes)}
+              ){" "}
+              {t("common.inSecondsSize", {
+                seconds: (result.elapsedMs / 1000).toFixed(2),
+                size: formatBytes(result.outputSizeBytes, i18n.language),
+              })}
               <div className={styles.resultPath} title={result.outputPath}>
                 {result.outputPath}
               </div>
@@ -581,14 +611,14 @@ export function RotateTool({ ffmpegStatus, settings }: ToolProps) {
             onClick={() => void revealItemInDir(result.outputPath)}
           >
             <FolderOpen size={15} />
-            <span>Show in Folder</span>
+            <span>{t("common.showInFolder")}</span>
           </button>
         </div>
       )}
 
       {video && analysis && (
         <BottomBar
-          ariaLabel="Rotate and save video"
+          ariaLabel={t("tools.rotateUi.bottomBarAria")}
           actions={
             <button
               type="button"
@@ -605,10 +635,10 @@ export function RotateTool({ ffmpegStatus, settings }: ToolProps) {
               )}
               <span>
                 {isRotating
-                  ? "Rotating..."
+                  ? t("tools.rotateUi.rotating")
                   : saveMode === "overwrite"
-                    ? "Overwrite Original"
-                    : "Save as New File"}
+                    ? t("common.overwriteOriginal")
+                    : t("common.saveAsNewFile")}
               </span>
             </button>
           }
@@ -616,7 +646,7 @@ export function RotateTool({ ffmpegStatus, settings }: ToolProps) {
           <div
             className={styles.saveModeToggle}
             role="radiogroup"
-            aria-label="Output destination"
+            aria-label={t("common.outputDestination")}
           >
             <button
               type="button"
@@ -627,7 +657,7 @@ export function RotateTool({ ffmpegStatus, settings }: ToolProps) {
               disabled={isRotating}
             >
               <FilePlus2 size={14} />
-              <span>Save as New File</span>
+              <span>{t("common.saveAsNewFile")}</span>
             </button>
             <button
               type="button"
@@ -638,17 +668,18 @@ export function RotateTool({ ffmpegStatus, settings }: ToolProps) {
               disabled={isRotating}
             >
               <Save size={14} />
-              <span>Overwrite Original</span>
+              <span>{t("common.overwriteOriginal")}</span>
             </button>
           </div>
 
           <span className={styles.bottomMeta}>
             {outputWidth}×{outputHeight}
+            {" "}
             {activeCrop
-              ? " · Auto-cropped"
+              ? t("tools.rotateUi.metaCropped")
               : effectiveLossless
-                ? " · Lossless"
-                : " · Re-encode"}
+                ? t("tools.rotateUi.metaLossless")
+                : t("tools.rotateUi.metaReencode")}
           </span>
         </BottomBar>
       )}

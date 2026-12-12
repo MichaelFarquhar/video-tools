@@ -113,7 +113,7 @@ fn probe_stream_geometry(path_str: &str) -> Result<StreamGeometry, String> {
         .map_err(|e| format!("Failed to execute ffprobe: {e}"))?;
 
     if !out.status.success() {
-        return Err("ffprobe failed to inspect video stream geometry.".to_owned());
+        return Err(crate::i18n::err("errors.rotate.ffprobeGeometry"));
     }
 
     let json: Value = serde_json::from_slice(&out.stdout)
@@ -127,7 +127,7 @@ fn probe_stream_geometry(path_str: &str) -> Result<StreamGeometry, String> {
     let streams = json
         .get("streams")
         .and_then(Value::as_array)
-        .ok_or_else(|| "No streams found in video file.".to_owned())?;
+        .ok_or_else(|| crate::i18n::err("errors.rotate.noStreams"))?;
 
     let mut video_stream: Option<&Value> = None;
     let mut audio_codec: Option<String> = None;
@@ -157,18 +157,18 @@ fn probe_stream_geometry(path_str: &str) -> Result<StreamGeometry, String> {
         }
     }
 
-    let vstream = video_stream.ok_or_else(|| "No video stream found in file.".to_owned())?;
+    let vstream = video_stream.ok_or_else(|| crate::i18n::err("errors.rotate.noVideoStream"))?;
 
     let coded_width = vstream
         .get("width")
         .and_then(Value::as_u64)
         .and_then(|v| u32::try_from(v).ok())
-        .ok_or_else(|| "Could not determine video width.".to_owned())?;
+        .ok_or_else(|| crate::i18n::err("errors.rotate.noWidth"))?;
     let coded_height = vstream
         .get("height")
         .and_then(Value::as_u64)
         .and_then(|v| u32::try_from(v).ok())
-        .ok_or_else(|| "Could not determine video height.".to_owned())?;
+        .ok_or_else(|| crate::i18n::err("errors.rotate.noHeight"))?;
 
     // Prefer side_data_list Display Matrix rotation (degrees CCW); fallback to legacy tags.rotate (CW)
     let side_data_rot = vstream
@@ -332,7 +332,10 @@ pub fn analyze_rotation(input_path: &str) -> Result<RotateAnalysis, String> {
     ensure_ffmpeg_available()?;
     let path = Path::new(input_path);
     if !path.is_file() {
-        return Err(format!("Input file not found: '{input_path}'"));
+        return Err(crate::i18n::err_with(
+            "errors.inputNotFound",
+            crate::i18n::params([crate::i18n::param_str("path", input_path)]),
+        ));
     }
 
     let geom = probe_stream_geometry(input_path)?;
@@ -397,7 +400,10 @@ fn build_video_filter(
 pub fn preview_rotated_frame(req: &RotatePreviewRequest) -> Result<String, String> {
     ensure_ffmpeg_available()?;
     if !Path::new(&req.input_path).is_file() {
-        return Err(format!("Input file not found: '{}'", req.input_path));
+        return Err(crate::i18n::err_with(
+            "errors.inputNotFound",
+            crate::i18n::params([crate::i18n::param_str("path", req.input_path.as_str())]),
+        ));
     }
 
     let info = probe_video(&req.input_path)?;
@@ -442,7 +448,7 @@ pub fn preview_rotated_frame(req: &RotatePreviewRequest) -> Result<String, Strin
 
     let bytes = capture(seek_secs)
         .or_else(|| (seek_secs > 0.0).then(|| capture(0.0)).flatten())
-        .ok_or_else(|| "Could not generate rotated preview frame.".to_owned())?;
+        .ok_or_else(|| crate::i18n::err("errors.rotate.previewFailed"))?;
 
     Ok(format!("data:image/jpeg;base64,{}", encode_base64(&bytes)))
 }
@@ -467,11 +473,11 @@ fn temp_sibling_path(target: &Path, label: &str) -> PathBuf {
 fn replace_file_safely(temp_file: &Path, destination: &Path) -> Result<(), String> {
     let backup = temp_sibling_path(destination, "rot-bak");
     fs::rename(destination, &backup)
-        .map_err(|e| format!("Failed to prepare original file for overwrite: {e}"))?;
+        .map_err(|e| crate::i18n::err_error("errors.overwrite.prepare", e))?;
 
     if let Err(err) = fs::rename(temp_file, destination) {
         let _ = fs::rename(&backup, destination);
-        return Err(format!("Failed to replace original file: {err}"));
+        return Err(crate::i18n::err_error("errors.overwrite.replace", err));
     }
 
     let _ = fs::remove_file(&backup);
@@ -489,11 +495,14 @@ where
 
     let input_path = Path::new(&req.input_path);
     if !input_path.is_file() {
-        return Err(format!("Input file not found: '{}'", req.input_path));
+        return Err(crate::i18n::err_with(
+            "errors.inputNotFound",
+            crate::i18n::params([crate::i18n::param_str("path", req.input_path.as_str())]),
+        ));
     }
 
     if req.rotation == RotationAngle::None && req.crop.is_none() {
-        return Err("Select a rotation angle or enable black bar removal.".to_owned());
+        return Err(crate::i18n::err("errors.rotate.needAction"));
     }
 
     let is_overwrite = req.overwrite
@@ -508,15 +517,11 @@ where
         req.output_path
             .clone()
             .filter(|s| !s.trim().is_empty())
-            .ok_or_else(|| "Output path is required when saving as a new file.".to_owned())?
+            .ok_or_else(|| crate::i18n::err("errors.outputPathRequired"))?
     };
 
     let start = Instant::now();
-    on_progress(ProgressUpdate {
-        percent: Some(0.0),
-        message: "Inspecting source video...".to_owned(),
-        detail: None,
-    });
+    on_progress(ProgressUpdate::new(Some(0.0), "progress.rotate.inspecting"));
 
     let geom = probe_stream_geometry(&req.input_path)?;
 
@@ -647,46 +652,34 @@ where
 
     cmd.arg(&ffmpeg_target_path);
 
-    let status_msg = if use_lossless {
-        "Rotating video (lossless)...".to_owned()
+    let status_code = if use_lossless {
+        "progress.rotate.lossless"
     } else if req.crop.is_some() {
-        "Cropping black bars and rotating video...".to_owned()
+        "progress.rotate.cropAndRotate"
     } else {
-        "Rotating video...".to_owned()
+        "progress.rotate.rotate"
     };
 
-    on_progress(ProgressUpdate {
-        percent: Some(5.0),
-        message: status_msg.clone(),
-        detail: None,
-    });
+    on_progress(ProgressUpdate::new(Some(5.0), status_code));
 
     run_ffmpeg_with_progress(
         &mut cmd,
         geom.duration_secs,
-        "FFmpeg failed while rotating video.",
+        &crate::i18n::err("errors.ffmpeg.rotate"),
         |percent, speed| {
-            on_progress(ProgressUpdate {
-                percent,
-                message: status_msg.clone(),
-                detail: speed.map(|s| format!("Speed {s}")),
-            });
+            on_progress(ProgressUpdate::new(percent, status_code).with_speed(speed));
         },
     )?;
 
     if is_overwrite {
-        on_progress(ProgressUpdate {
-            percent: Some(99.0),
-            message: "Replacing original file...".to_owned(),
-            detail: None,
-        });
+        on_progress(ProgressUpdate::new(Some(99.0), "progress.common.replacingOriginal"));
         replace_file_safely(&ffmpeg_target_path, Path::new(&final_output_path))?;
         guard.0.retain(|p| p != &ffmpeg_target_path);
     }
 
     let output_size_bytes = fs::metadata(&final_output_path)
         .map(|m| m.len())
-        .map_err(|e| format!("Output file was not created: {e}"))?;
+        .map_err(|e| crate::i18n::err_error("errors.outputMissing", e))?;
 
     // Keep coded_width / coded_height referenced for clarity in debug builds
     let _ = (geom.coded_width, geom.coded_height);

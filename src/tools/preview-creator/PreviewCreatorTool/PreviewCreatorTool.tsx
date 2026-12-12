@@ -12,6 +12,7 @@ import {
   Volume2,
   VolumeX,
 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { FfmpegBanner } from "../../../components/FfmpegBanner/FfmpegBanner";
 import { BottomBar } from "../../../components/layout/BottomBar/BottomBar";
 import { ProgressBar } from "../../../components/ProgressBar/ProgressBar";
@@ -20,6 +21,10 @@ import {
   VideoDropzone,
   pickVideoFiles,
 } from "../../../components/VideoDropzone/VideoDropzone";
+import {
+  translateBackendError,
+  translateProgress,
+} from "../../../i18n/messages";
 import {
   type CreatePreviewResult,
   type PreviewPlan,
@@ -40,13 +45,14 @@ import styles from "./PreviewCreatorTool.module.css";
 const PREVIEW_LENGTH_PRESETS = [10, 15, 30, 60] as const;
 const SEGMENT_LENGTH_PRESETS = [1, 2, 3, 5] as const;
 
-const OUTPUT_FORMATS: { value: PreviewFormat; label: string }[] = [
-  { value: "mp4", label: "MP4 (H.264 / Universal)" },
-  { value: "mkv", label: "MKV (H.264)" },
-  { value: "webm", label: "WebM (VP9)" },
-];
+const OUTPUT_FORMATS = [
+  { value: "mp4", labelKey: "tools.preview.formatMp4" },
+  { value: "mkv", labelKey: "tools.preview.formatMkv" },
+  { value: "webm", labelKey: "tools.preview.formatWebm" },
+] as const satisfies readonly { value: PreviewFormat; labelKey: string }[];
 
 export function PreviewCreatorTool({ ffmpegStatus, settings }: ToolProps) {
+  const { t, i18n } = useTranslation();
   const [video, setVideo] = useState<VideoInfo | null>(null);
   const [totalDurationSecs, setTotalDurationSecs] = useState<number>(15);
   const [segmentDurationSecs, setSegmentDurationSecs] = useState<number>(3);
@@ -86,20 +92,18 @@ export function PreviewCreatorTool({ ffmpegStatus, settings }: ToolProps) {
         setIncludeAudio(probed.audioCodec !== null);
       }
     } catch (err) {
-      setError(String(err));
+      setError(translateBackendError(t, err));
     } finally {
       setIsProbing(false);
     }
-  }, []);
+  }, [t]);
 
   // Recompute preview segment plan in Rust whenever video or durations change
   useEffect(() => {
     const dur = video?.durationSecs;
     if (!video || !dur || dur <= 0) {
       setPlan(null);
-      setPlanError(
-        video ? "Could not determine video duration for this file." : null,
-      );
+      setPlanError(video ? t("tools.preview.noDuration") : null);
       return;
     }
 
@@ -114,23 +118,23 @@ export function PreviewCreatorTool({ ffmpegStatus, settings }: ToolProps) {
       .catch((err) => {
         if (!cancelled) {
           setPlan(null);
-          setPlanError(String(err));
+          setPlanError(translateBackendError(t, err));
         }
       });
 
     return () => {
       cancelled = true;
     };
-  }, [video, totalDurationSecs, segmentDurationSecs]);
+  }, [video, totalDurationSecs, segmentDurationSecs, t]);
 
   const handleChangeVideo = async () => {
     if (!isTauri()) {
-      setError("Run via `pnpm tauri dev` to access local files and FFmpeg.");
+      setError(t("errors.tauriRequired"));
       return;
     }
     const paths = await pickVideoFiles({
       multiple: false,
-      title: "Select a video file",
+      title: t("tools.preview.dialogSelect"),
     });
     if (paths && paths.length > 0) {
       await loadVideo(paths);
@@ -156,11 +160,13 @@ export function PreviewCreatorTool({ ffmpegStatus, settings }: ToolProps) {
     const defaultPath = baseDir ? `${baseDir}/${defaultName}` : defaultName;
 
     const outputPath = await save({
-      title: "Save preview video",
+      title: t("tools.preview.dialogSave"),
       defaultPath,
       filters: [
         {
-          name: `${outputFormat.toUpperCase()} Video`,
+          name: t("common.dialogFilter.extVideo", {
+            ext: outputFormat.toUpperCase(),
+          }),
           extensions: [outputFormat],
         },
       ],
@@ -168,11 +174,7 @@ export function PreviewCreatorTool({ ffmpegStatus, settings }: ToolProps) {
     if (!outputPath) return;
 
     setIsCreating(true);
-    setProgress({
-      percent: 0,
-      message: "Starting preview creation...",
-      detail: null,
-    });
+    setProgress({ percent: 0, code: "tools.preview.progressStarting" });
     try {
       const res = await createPreview(
         {
@@ -189,7 +191,7 @@ export function PreviewCreatorTool({ ffmpegStatus, settings }: ToolProps) {
         void revealItemInDir(res.outputPath);
       }
     } catch (err) {
-      setError(String(err));
+      setError(translateBackendError(t, err));
     } finally {
       setIsCreating(false);
       setProgress(null);
@@ -207,6 +209,8 @@ export function PreviewCreatorTool({ ffmpegStatus, settings }: ToolProps) {
     !isProbing &&
     ffmpegStatus?.available !== false;
 
+  const progressText = progress ? translateProgress(t, progress) : null;
+
   return (
     <section className={styles.toolView}>
       <header className={styles.toolHeader}>
@@ -215,12 +219,9 @@ export function PreviewCreatorTool({ ffmpegStatus, settings }: ToolProps) {
             <span className={styles.titleIcon}>
               <Film size={14} strokeWidth={2} />
             </span>
-            <h1>Preview Creator</h1>
+            <h1>{t("tools.preview.title")}</h1>
           </div>
-          <p className={styles.muted}>
-            Stitch evenly distributed segments across a video into a compact
-            highlight preview.
-          </p>
+          <p className={styles.muted}>{t("tools.preview.subtitle")}</p>
         </div>
         {video && (
           <div className={styles.headerActions}>
@@ -231,7 +232,7 @@ export function PreviewCreatorTool({ ffmpegStatus, settings }: ToolProps) {
               disabled={isCreating}
             >
               <RefreshCw size={15} />
-              <span>Change Video</span>
+              <span>{t("common.changeVideo")}</span>
             </button>
             <button
               type="button"
@@ -240,7 +241,7 @@ export function PreviewCreatorTool({ ffmpegStatus, settings }: ToolProps) {
               disabled={isCreating}
             >
               <Trash2 size={15} />
-              <span>Clear</span>
+              <span>{t("common.clear")}</span>
             </button>
           </div>
         )}
@@ -253,9 +254,9 @@ export function PreviewCreatorTool({ ffmpegStatus, settings }: ToolProps) {
           multiple={false}
           disabled={isCreating}
           isProbing={isProbing}
-          dialogTitle="Select a video file"
-          title="Drag & drop a video file here, or click to browse"
-          activeTitle="Drop video to load"
+          dialogTitle={t("tools.preview.dialogSelect")}
+          title={t("tools.preview.dropzoneTitle")}
+          activeTitle={t("tools.preview.dropzoneActive")}
           onFilesSelected={loadVideo}
           onError={setError}
         />
@@ -270,7 +271,7 @@ export function PreviewCreatorTool({ ffmpegStatus, settings }: ToolProps) {
                   className={styles.fieldLabel}
                   htmlFor="preview-total-secs"
                 >
-                  Preview Length (seconds)
+                  {t("tools.preview.previewLength")}
                 </label>
                 <div className={styles.presetInputRow}>
                   <input
@@ -305,7 +306,7 @@ export function PreviewCreatorTool({ ffmpegStatus, settings }: ToolProps) {
                           (sourceDuration > 0 && sec > sourceDuration)
                         }
                       >
-                        {sec}s
+                        {t("tools.preview.secondsPreset", { n: sec })}
                       </button>
                     ))}
                   </div>
@@ -317,7 +318,7 @@ export function PreviewCreatorTool({ ffmpegStatus, settings }: ToolProps) {
                   className={styles.fieldLabel}
                   htmlFor="preview-segment-secs"
                 >
-                  Segment Length (seconds)
+                  {t("tools.preview.segmentLength")}
                 </label>
                 <div className={styles.presetInputRow}>
                   <input
@@ -349,7 +350,7 @@ export function PreviewCreatorTool({ ffmpegStatus, settings }: ToolProps) {
                         }}
                         disabled={isCreating || sec > totalDurationSecs}
                       >
-                        {sec}s
+                        {t("tools.preview.secondsPreset", { n: sec })}
                       </button>
                     ))}
                   </div>
@@ -359,12 +360,15 @@ export function PreviewCreatorTool({ ffmpegStatus, settings }: ToolProps) {
 
             <div className={styles.timelineSection}>
               <div className={styles.timelineHeader}>
-                <span className={styles.fieldLabel}>Segment Distribution</span>
+                <span className={styles.fieldLabel}>
+                  {t("tools.preview.timelineLabel")}
+                </span>
                 {plan && (
                   <span className={styles.planSummary}>
-                    <strong>{plan.segmentCount}</strong>{" "}
-                    {plan.segmentCount === 1 ? "segment" : "segments"} ·{" "}
-                    <strong>{plan.totalDurationSecs.toFixed(1)}s</strong> total
+                    {t("tools.preview.timelineSummary", {
+                      count: plan.segmentCount,
+                      secs: plan.totalDurationSecs.toFixed(1),
+                    })}
                   </span>
                 )}
               </div>
@@ -376,7 +380,7 @@ export function PreviewCreatorTool({ ffmpegStatus, settings }: ToolProps) {
                   <>
                     <div
                       className={styles.timelineTrack}
-                      aria-label="Preview segments timeline"
+                      aria-label={t("tools.preview.timelineAria")}
                     >
                       {plan.segments.map((seg) => {
                         const leftPct =
@@ -393,14 +397,21 @@ export function PreviewCreatorTool({ ffmpegStatus, settings }: ToolProps) {
                               left: `${leftPct}%`,
                               width: `${widthPct}%`,
                             }}
-                            title={`Segment #${seg.index + 1}: ${formatTimestamp(seg.startSecs)} – ${formatTimestamp(seg.startSecs + seg.durationSecs)} (${seg.durationSecs.toFixed(1)}s)`}
+                            title={t("tools.preview.segmentTitle", {
+                              n: seg.index + 1,
+                              start: formatTimestamp(seg.startSecs),
+                              end: formatTimestamp(
+                                seg.startSecs + seg.durationSecs,
+                              ),
+                              secs: seg.durationSecs.toFixed(1),
+                            })}
                           />
                         );
                       })}
                     </div>
 
                     <div className={styles.timelineBounds}>
-                      <span>00:00</span>
+                      <span>{t("tools.preview.timelineStart")}</span>
                       <span>{formatDuration(plan.sourceDurationSecs)}</span>
                     </div>
 
@@ -425,11 +436,11 @@ export function PreviewCreatorTool({ ffmpegStatus, settings }: ToolProps) {
         </>
       )}
 
-      {isCreating && progress && (
+      {isCreating && progress && progressText && (
         <ProgressBar
           percent={progress.percent}
-          label={progress.message}
-          detail={progress.detail}
+          label={progressText.label}
+          detail={progressText.detail}
         />
       )}
 
@@ -445,12 +456,15 @@ export function PreviewCreatorTool({ ffmpegStatus, settings }: ToolProps) {
             <CheckCircle2 size={18} className={styles.bannerIcon} />
             <div>
               <strong>
-                Preview created ({result.segmentCount}{" "}
-                {result.segmentCount === 1 ? "segment" : "segments"},{" "}
-                {result.previewDurationSecs.toFixed(1)}s)
+                {t("tools.preview.success", {
+                  count: result.segmentCount,
+                  secs: result.previewDurationSecs.toFixed(1),
+                })}
               </strong>{" "}
-              in {(result.elapsedMs / 1000).toFixed(2)}s —{" "}
-              {formatBytes(result.outputSizeBytes)}
+              {t("common.inSecondsSize", {
+                seconds: (result.elapsedMs / 1000).toFixed(2),
+                size: formatBytes(result.outputSizeBytes, i18n.language),
+              })}
               <div className={styles.resultPath} title={result.outputPath}>
                 {result.outputPath}
               </div>
@@ -462,14 +476,14 @@ export function PreviewCreatorTool({ ffmpegStatus, settings }: ToolProps) {
             onClick={() => void revealItemInDir(result.outputPath)}
           >
             <FolderOpen size={15} />
-            <span>Show in Folder</span>
+            <span>{t("common.showInFolder")}</span>
           </button>
         </div>
       )}
 
       {video && (
         <BottomBar
-          ariaLabel="Create preview"
+          ariaLabel={t("tools.preview.bottomBarAria")}
           actions={
             <button
               type="button"
@@ -483,14 +497,16 @@ export function PreviewCreatorTool({ ffmpegStatus, settings }: ToolProps) {
                 <Film size={15} />
               )}
               <span>
-                {isCreating ? "Creating Preview..." : "Create Preview"}
+                {isCreating
+                  ? t("tools.preview.creating")
+                  : t("tools.preview.create")}
               </span>
             </button>
           }
         >
           <div className={styles.optionsGroup}>
             <label className={styles.field}>
-              <span className={styles.fieldLabel}>Format</span>
+              <span className={styles.fieldLabel}>{t("common.format")}</span>
               <select
                 className={styles.input}
                 value={outputFormat}
@@ -501,14 +517,16 @@ export function PreviewCreatorTool({ ffmpegStatus, settings }: ToolProps) {
               >
                 {OUTPUT_FORMATS.map((opt) => (
                   <option key={opt.value} value={opt.value}>
-                    {opt.label}
+                    {t(opt.labelKey)}
                   </option>
                 ))}
               </select>
             </label>
 
             <div className={styles.field}>
-              <span className={styles.fieldLabel}>Audio</span>
+              <span className={styles.fieldLabel}>
+                {t("tools.preview.audio")}
+              </span>
               <button
                 type="button"
                 className={`${styles.toggleBtn} ${hasAudio && includeAudio ? styles.toggleBtnActive : ""}`}
@@ -523,10 +541,10 @@ export function PreviewCreatorTool({ ffmpegStatus, settings }: ToolProps) {
                 )}
                 <span>
                   {!hasAudio
-                    ? "No Audio Track"
+                    ? t("tools.preview.audioNone")
                     : includeAudio
-                      ? "Include Audio"
-                      : "Muted"}
+                      ? t("tools.preview.audioInclude")
+                      : t("tools.preview.audioMuted")}
                 </span>
               </button>
             </div>

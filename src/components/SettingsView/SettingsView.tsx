@@ -7,6 +7,7 @@ import {
   Cpu,
   FolderOpen,
   HardDrive,
+  Languages,
   RefreshCw,
   RotateCcw,
   Settings,
@@ -14,6 +15,15 @@ import {
   Terminal,
   X,
 } from "lucide-react";
+import { useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
+import {
+  type LanguagePreference,
+  getLanguagePreference,
+  setLanguagePreference,
+} from "../../i18n/i18n";
+import { SUPPORTED_LANGUAGES, SYSTEM_LANGUAGE } from "../../i18n/languages";
+import { translateBackendError } from "../../i18n/messages";
 import type { FfmpegStatus, ImageFormat } from "../../lib/ffmpeg";
 import {
   type AppSettings,
@@ -34,34 +44,27 @@ interface SettingsViewProps {
   onRetryFfmpeg: () => void;
 }
 
-const PRESET_OPTIONS: { value: EncodingPreset; label: string; hint: string }[] =
-  [
-    { value: "ultrafast", label: "Ultrafast", hint: "Fastest, largest files" },
-    { value: "veryfast", label: "Very Fast", hint: "Quick exports" },
-    { value: "fast", label: "Fast (Default)", hint: "Balanced speed & size" },
-    { value: "medium", label: "Medium", hint: "Better compression" },
-    { value: "slow", label: "Slow", hint: "Smallest files, slower" },
-  ];
+const PRESET_OPTIONS: EncodingPreset[] = [
+  "ultrafast",
+  "veryfast",
+  "fast",
+  "medium",
+  "slow",
+];
 
 const AUDIO_BITRATES: AudioBitrateKbps[] = [128, 192, 256, 320];
 
-const IMAGE_FORMAT_OPTIONS: { value: ImageFormat; label: string }[] = [
-  { value: "png", label: "PNG (Lossless)" },
-  { value: "jpg", label: "JPG (Compact)" },
-  { value: "webp", label: "WebP (Modern)" },
-];
+const IMAGE_FORMAT_OPTIONS: ImageFormat[] = ["png", "jpg", "webp"];
 
-const PREVIEW_FORMAT_OPTIONS: { value: PreviewFormat; label: string }[] = [
-  { value: "mp4", label: "MP4 (H.264 / Universal)" },
-  { value: "mkv", label: "MKV (H.264)" },
-  { value: "webm", label: "WebM (VP9)" },
-];
+const PREVIEW_FORMAT_OPTIONS: PreviewFormat[] = ["mp4", "mkv", "webm"];
 
-function describeCrf(crf: number): string {
-  if (crf <= 16) return "Near-Lossless";
-  if (crf <= 19) return "High Quality";
-  if (crf <= 23) return "Balanced";
-  return "Compact";
+const SAVE_MODE_OPTIONS: SaveMode[] = ["new_file", "overwrite"];
+
+function describeCrf(t: TFunction, crf: number): string {
+  if (crf <= 16) return t("settings.encoding.crfNearLossless");
+  if (crf <= 19) return t("settings.encoding.crfHighQuality");
+  if (crf <= 23) return t("settings.encoding.crfBalanced");
+  return t("settings.encoding.crfCompact");
 }
 
 function isDefaultSettings(current: AppSettings): boolean {
@@ -90,6 +93,10 @@ export function SettingsView({
   onResetSettings,
   onRetryFfmpeg,
 }: SettingsViewProps) {
+  const { t } = useTranslation();
+  const [languagePref, setLanguagePref] = useState<LanguagePreference>(
+    getLanguagePreference,
+  );
   const [ffmpegDraft, setFfmpegDraft] = useState(settings.ffmpegPath);
   const [ffprobeDraft, setFfprobeDraft] = useState(settings.ffprobePath);
   const [outputDirDraft, setOutputDirDraft] = useState(
@@ -142,8 +149,15 @@ export function SettingsView({
       await onUpdateSettings(next);
       flashSaved();
     } catch (err) {
-      setError(String(err));
+      setError(translateBackendError(t, err));
     }
+  };
+
+  const handleLanguageChange = async (preference: LanguagePreference) => {
+    setError(null);
+    setLanguagePref(preference);
+    await setLanguagePreference(preference);
+    flashSaved();
   };
 
   const scheduleSliderCommit = (patch: Partial<AppSettings>) => {
@@ -157,12 +171,14 @@ export function SettingsView({
 
   const handleBrowseBinary = async (field: "ffmpegPath" | "ffprobePath") => {
     if (!inTauri) {
-      setError("Run via `pnpm tauri dev` to browse local executables.");
+      setError(t("settings.errors.browseExec"));
       return;
     }
-    const label = field === "ffmpegPath" ? "FFmpeg" : "FFprobe";
     const selected = await open({
-      title: `Select ${label} executable`,
+      title:
+        field === "ffmpegPath"
+          ? t("settings.engine.selectFfmpeg")
+          : t("settings.engine.selectFfprobe"),
       multiple: false,
       directory: false,
     });
@@ -175,11 +191,11 @@ export function SettingsView({
 
   const handleBrowseOutputDir = async () => {
     if (!inTauri) {
-      setError("Run via `pnpm tauri dev` to browse local folders.");
+      setError(t("settings.errors.browseFolders"));
       return;
     }
     const selected = await open({
-      title: "Select default output folder",
+      title: t("settings.output.selectFolder"),
       multiple: false,
       directory: true,
       defaultPath: outputDirDraft || undefined,
@@ -197,7 +213,7 @@ export function SettingsView({
       await onResetSettings();
       flashSaved();
     } catch (err) {
-      setError(String(err));
+      setError(translateBackendError(t, err));
     } finally {
       setIsResetting(false);
     }
@@ -213,19 +229,16 @@ export function SettingsView({
             <span className={styles.titleIcon}>
               <Settings size={14} strokeWidth={2} />
             </span>
-            <h1>Settings</h1>
+            <h1>{t("settings.title")}</h1>
           </div>
-          <p className={styles.muted}>
-            Configure FFmpeg binaries, export behavior, encoding quality, and
-            tool defaults.
-          </p>
+          <p className={styles.muted}>{t("settings.description")}</p>
         </div>
 
         <div className={styles.headerActions}>
           {savedIndicator && (
             <span className={styles.savedPill} role="status">
               <Check size={13} />
-              <span>Saved</span>
+              <span>{t("common.saved")}</span>
             </span>
           )}
           <button
@@ -233,10 +246,10 @@ export function SettingsView({
             className={`${styles.btn} ${styles.btnGhost}`}
             onClick={() => void handleReset()}
             disabled={atDefaults || isResetting}
-            title="Restore all settings to default values"
+            title={t("settings.resetDefaultsTitle")}
           >
             <RotateCcw size={14} />
-            <span>Reset Defaults</span>
+            <span>{t("settings.resetDefaults")}</span>
           </button>
         </div>
       </header>
@@ -248,7 +261,55 @@ export function SettingsView({
         </div>
       )}
 
-      {/* Section 1: FFmpeg Engine */}
+      {/* Section 1: Language */}
+      <div className={styles.sectionCard}>
+        <div className={styles.sectionHeader}>
+          <div className={styles.sectionTitleGroup}>
+            <span className={styles.sectionIcon}>
+              <Languages size={14} />
+            </span>
+            <div>
+              <h2 className={styles.sectionTitle}>
+                {t("settings.language.sectionTitle")}
+              </h2>
+              <p className={styles.sectionDesc}>
+                {t("settings.language.sectionDesc")}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div className={styles.settingList}>
+          <div className={styles.settingRow}>
+            <div className={styles.settingCopy}>
+              <label htmlFor="display-language" className={styles.settingLabel}>
+                {t("settings.language.label")}
+              </label>
+              <span className={styles.settingHint}>
+                {t("settings.language.hint")}
+              </span>
+            </div>
+            <select
+              id="display-language"
+              className={`${styles.input} ${styles.selectControl}`}
+              aria-label={t("settings.language.ariaLabel")}
+              value={languagePref}
+              onChange={(e) => void handleLanguageChange(e.target.value)}
+            >
+              <option value={SYSTEM_LANGUAGE}>
+                {t("settings.language.systemDefault")}
+              </option>
+              {SUPPORTED_LANGUAGES.map((lang) => (
+                <option key={lang.code} value={lang.code} lang={lang.code}>
+                  {lang.nativeLabel}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+      </div>
+
+      {/* Section 2: FFmpeg Engine */}
       <div className={styles.sectionCard}>
         <div className={styles.sectionHeader}>
           <div className={styles.sectionTitleGroup}>
@@ -256,11 +317,10 @@ export function SettingsView({
               <Terminal size={14} />
             </span>
             <div>
-              <h2 className={styles.sectionTitle}>FFmpeg Engine</h2>
-              <p className={styles.sectionDesc}>
-                Override system PATH detection if FFmpeg or FFprobe live in a
-                custom folder.
-              </p>
+              <h2 className={styles.sectionTitle}>
+                {t("settings.engine.title")}
+              </h2>
+              <p className={styles.sectionDesc}>{t("settings.engine.desc")}</p>
             </div>
           </div>
         </div>
@@ -283,17 +343,17 @@ export function SettingsView({
             <div className={styles.statusTextBlock}>
               <div className={styles.statusHeading}>
                 {!inTauri
-                  ? "Browser Preview Mode"
+                  ? t("settings.engine.browserPreview")
                   : ffmpegStatus === null
-                    ? "Checking FFmpeg..."
+                    ? t("settings.engine.checking")
                     : ffmpegStatus.available
-                      ? "FFmpeg Ready"
-                      : "FFmpeg Not Detected"}
+                      ? t("settings.engine.ready")
+                      : t("settings.engine.notDetected")}
                 {inTauri && ffmpegStatus && (
                   <span className={styles.statusMeta}>
                     {ffmpegStatus.ffprobeAvailable
-                      ? "· ffprobe available"
-                      : "· ffprobe missing"}
+                      ? t("settings.engine.ffprobeAvailable")
+                      : t("settings.engine.ffprobeMissing")}
                   </span>
                 )}
               </div>
@@ -312,7 +372,7 @@ export function SettingsView({
               onClick={onRetryFfmpeg}
             >
               <RefreshCw size={13} />
-              <span>Re-check</span>
+              <span>{t("settings.engine.recheck")}</span>
             </button>
           )}
         </div>
@@ -321,10 +381,10 @@ export function SettingsView({
           <div className={styles.settingRowStacked}>
             <div className={styles.settingCopy}>
               <label htmlFor="ffmpeg-path" className={styles.settingLabel}>
-                FFmpeg Executable Path
+                {t("settings.engine.ffmpegPath")}
               </label>
               <span className={styles.settingHint}>
-                Leave empty to use <code>ffmpeg</code> from your system PATH.
+                {t("settings.engine.ffmpegPathHint")}
               </span>
             </div>
             <div className={styles.pathControl}>
@@ -333,7 +393,7 @@ export function SettingsView({
                 type="text"
                 className={`${styles.input} ${styles.monoInput}`}
                 value={ffmpegDraft}
-                placeholder="Auto-detect from PATH"
+                placeholder={t("settings.engine.pathPlaceholder")}
                 onChange={(e) => setFfmpegDraft(e.target.value)}
                 onBlur={() => {
                   if (ffmpegDraft.trim() !== settings.ffmpegPath) {
@@ -354,8 +414,8 @@ export function SettingsView({
                     setFfmpegDraft("");
                     void commitPatch({ ffmpegPath: "" });
                   }}
-                  aria-label="Clear FFmpeg path"
-                  title="Reset to PATH auto-detect"
+                  aria-label={t("settings.engine.clearFfmpeg")}
+                  title={t("settings.engine.resetPathTitle")}
                 >
                   <X size={14} />
                 </button>
@@ -366,7 +426,7 @@ export function SettingsView({
                 onClick={() => void handleBrowseBinary("ffmpegPath")}
               >
                 <FolderOpen size={14} />
-                <span>Browse</span>
+                <span>{t("common.browse")}</span>
               </button>
             </div>
           </div>
@@ -374,10 +434,10 @@ export function SettingsView({
           <div className={styles.settingRowStacked}>
             <div className={styles.settingCopy}>
               <label htmlFor="ffprobe-path" className={styles.settingLabel}>
-                FFprobe Executable Path
+                {t("settings.engine.ffprobePath")}
               </label>
               <span className={styles.settingHint}>
-                Leave empty to use <code>ffprobe</code> from your system PATH.
+                {t("settings.engine.ffprobePathHint")}
               </span>
             </div>
             <div className={styles.pathControl}>
@@ -386,7 +446,7 @@ export function SettingsView({
                 type="text"
                 className={`${styles.input} ${styles.monoInput}`}
                 value={ffprobeDraft}
-                placeholder="Auto-detect from PATH"
+                placeholder={t("settings.engine.pathPlaceholder")}
                 onChange={(e) => setFfprobeDraft(e.target.value)}
                 onBlur={() => {
                   if (ffprobeDraft.trim() !== settings.ffprobePath) {
@@ -407,8 +467,8 @@ export function SettingsView({
                     setFfprobeDraft("");
                     void commitPatch({ ffprobePath: "" });
                   }}
-                  aria-label="Clear FFprobe path"
-                  title="Reset to PATH auto-detect"
+                  aria-label={t("settings.engine.clearFfprobe")}
+                  title={t("settings.engine.resetPathTitle")}
                 >
                   <X size={14} />
                 </button>
@@ -419,14 +479,14 @@ export function SettingsView({
                 onClick={() => void handleBrowseBinary("ffprobePath")}
               >
                 <FolderOpen size={14} />
-                <span>Browse</span>
+                <span>{t("common.browse")}</span>
               </button>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Section 2: Output & Files */}
+      {/* Section 3: Output & Files */}
       <div className={styles.sectionCard}>
         <div className={styles.sectionHeader}>
           <div className={styles.sectionTitleGroup}>
@@ -434,11 +494,10 @@ export function SettingsView({
               <HardDrive size={14} />
             </span>
             <div>
-              <h2 className={styles.sectionTitle}>Output & Files</h2>
-              <p className={styles.sectionDesc}>
-                Control where exported files default to and what happens when a
-                job finishes.
-              </p>
+              <h2 className={styles.sectionTitle}>
+                {t("settings.output.title")}
+              </h2>
+              <p className={styles.sectionDesc}>{t("settings.output.desc")}</p>
             </div>
           </div>
         </div>
@@ -450,11 +509,10 @@ export function SettingsView({
                 htmlFor="default-output-dir"
                 className={styles.settingLabel}
               >
-                Default Output Folder
+                {t("settings.output.defaultFolder")}
               </label>
               <span className={styles.settingHint}>
-                Starting folder for save dialogs across all tools. Leave empty
-                to use each source video's folder.
+                {t("settings.output.defaultFolderHint")}
               </span>
             </div>
             <div className={styles.pathControl}>
@@ -463,7 +521,7 @@ export function SettingsView({
                 type="text"
                 className={`${styles.input} ${styles.monoInput}`}
                 value={outputDirDraft}
-                placeholder="Same folder as source video"
+                placeholder={t("settings.output.folderPlaceholder")}
                 onChange={(e) => setOutputDirDraft(e.target.value)}
                 onBlur={() => {
                   if (outputDirDraft.trim() !== settings.defaultOutputDir) {
@@ -488,8 +546,8 @@ export function SettingsView({
                     setOutputDirDraft("");
                     void commitPatch({ defaultOutputDir: "" });
                   }}
-                  aria-label="Clear default output folder"
-                  title="Use source video folder"
+                  aria-label={t("settings.output.clearFolder")}
+                  title={t("settings.output.useSourceFolder")}
                 >
                   <X size={14} />
                 </button>
@@ -500,48 +558,45 @@ export function SettingsView({
                 onClick={() => void handleBrowseOutputDir()}
               >
                 <FolderOpen size={14} />
-                <span>Choose Folder</span>
+                <span>{t("common.chooseFolder")}</span>
               </button>
             </div>
           </div>
 
           <div className={styles.settingRow}>
             <div className={styles.settingCopy}>
-              <span className={styles.settingLabel}>Default Save Mode</span>
+              <span className={styles.settingLabel}>
+                {t("settings.output.saveMode")}
+              </span>
               <span className={styles.settingHint}>
-                Pre-selected destination in Metadata and Rotate Vertical tools.
+                {t("settings.output.saveModeHint")}
               </span>
             </div>
             <div
               className={styles.segmented}
               role="radiogroup"
-              aria-label="Default save mode"
+              aria-label={t("settings.output.saveModeAria")}
             >
-              {(
-                [
-                  { value: "new_file", label: "New File" },
-                  { value: "overwrite", label: "Overwrite Original" },
-                ] as { value: SaveMode; label: string }[]
-              ).map((opt) => {
-                const active = settings.defaultSaveMode === opt.value;
+              {SAVE_MODE_OPTIONS.map((mode) => {
+                const active = settings.defaultSaveMode === mode;
                 return (
                   <button
-                    key={opt.value}
+                    key={mode}
                     type="button"
                     role="radio"
                     aria-checked={active}
                     className={`${styles.segmentedBtn} ${
                       active
-                        ? opt.value === "overwrite"
+                        ? mode === "overwrite"
                           ? styles.segmentedBtnDanger
                           : styles.segmentedBtnActive
                         : ""
                     }`}
-                    onClick={() =>
-                      void commitPatch({ defaultSaveMode: opt.value })
-                    }
+                    onClick={() => void commitPatch({ defaultSaveMode: mode })}
                   >
-                    {opt.label}
+                    {mode === "overwrite"
+                      ? t("settings.output.overwrite")
+                      : t("settings.output.newFile")}
                   </button>
                 );
               })}
@@ -551,18 +606,17 @@ export function SettingsView({
           <div className={styles.settingRow}>
             <div className={styles.settingCopy}>
               <span className={styles.settingLabel}>
-                Reveal Output in Folder Automatically
+                {t("settings.output.autoReveal")}
               </span>
               <span className={styles.settingHint}>
-                Open your file manager to highlight exported files as soon as an
-                operation completes.
+                {t("settings.output.autoRevealHint")}
               </span>
             </div>
             <button
               type="button"
               role="switch"
               aria-checked={settings.autoRevealOutput}
-              aria-label="Reveal output in folder automatically"
+              aria-label={t("settings.output.autoRevealAria")}
               className={`${styles.switch} ${settings.autoRevealOutput ? styles.switchOn : ""}`}
               onClick={() =>
                 void commitPatch({
@@ -576,7 +630,7 @@ export function SettingsView({
         </div>
       </div>
 
-      {/* Section 3: Encoding & Quality */}
+      {/* Section 4: Encoding & Quality */}
       <div className={styles.sectionCard}>
         <div className={styles.sectionHeader}>
           <div className={styles.sectionTitleGroup}>
@@ -584,10 +638,11 @@ export function SettingsView({
               <Cpu size={14} />
             </span>
             <div>
-              <h2 className={styles.sectionTitle}>Encoding & Quality</h2>
+              <h2 className={styles.sectionTitle}>
+                {t("settings.encoding.title")}
+              </h2>
               <p className={styles.sectionDesc}>
-                Applies whenever Combine, Preview Creator, or Rotate Vertical
-                re-encodes video or audio streams.
+                {t("settings.encoding.desc")}
               </p>
             </div>
           </div>
@@ -597,11 +652,10 @@ export function SettingsView({
           <div className={styles.settingRow}>
             <div className={styles.settingCopy}>
               <label htmlFor="encoding-preset" className={styles.settingLabel}>
-                H.264 Encoding Preset
+                {t("settings.encoding.preset")}
               </label>
               <span className={styles.settingHint}>
-                Slower presets produce smaller files at the same quality but
-                take longer to encode.
+                {t("settings.encoding.presetHint")}
               </span>
             </div>
             <select
@@ -614,9 +668,10 @@ export function SettingsView({
                 })
               }
             >
-              {PRESET_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label} — {opt.hint}
+              {PRESET_OPTIONS.map((preset) => (
+                <option key={preset} value={preset}>
+                  {t(`settings.encoding.presets.${preset}`)} —{" "}
+                  {t(`settings.encoding.presets.${preset}Hint`)}
                 </option>
               ))}
             </select>
@@ -625,11 +680,10 @@ export function SettingsView({
           <div className={styles.settingRow}>
             <div className={styles.settingCopy}>
               <label htmlFor="video-crf" className={styles.settingLabel}>
-                Video Quality (CRF)
+                {t("settings.encoding.crf")}
               </label>
               <span className={styles.settingHint}>
-                Lower CRF means higher visual fidelity and larger output files
-                (14–28).
+                {t("settings.encoding.crfHint")}
               </span>
             </div>
             <div className={styles.sliderControl}>
@@ -650,7 +704,7 @@ export function SettingsView({
               <span className={styles.sliderValue}>
                 <strong>{crfDraft}</strong>
                 <span className={styles.sliderBadge}>
-                  {describeCrf(crfDraft)}
+                  {describeCrf(t, crfDraft)}
                 </span>
               </span>
             </div>
@@ -658,15 +712,17 @@ export function SettingsView({
 
           <div className={styles.settingRow}>
             <div className={styles.settingCopy}>
-              <span className={styles.settingLabel}>Audio Bitrate</span>
+              <span className={styles.settingLabel}>
+                {t("settings.encoding.audioBitrate")}
+              </span>
               <span className={styles.settingHint}>
-                Target bitrate when re-encoding audio to AAC or Opus.
+                {t("settings.encoding.audioBitrateHint")}
               </span>
             </div>
             <div
               className={styles.segmented}
               role="radiogroup"
-              aria-label="Audio bitrate"
+              aria-label={t("settings.encoding.audioBitrateAria")}
             >
               {AUDIO_BITRATES.map((kbps) => {
                 const active = settings.audioBitrateKbps === kbps;
@@ -681,7 +737,7 @@ export function SettingsView({
                       void commitPatch({ audioBitrateKbps: kbps })
                     }
                   >
-                    {kbps}k
+                    {t("settings.encoding.audioBitrateOption", { kbps })}
                   </button>
                 );
               })}
@@ -690,7 +746,7 @@ export function SettingsView({
         </div>
       </div>
 
-      {/* Section 4: Tool Defaults */}
+      {/* Section 5: Tool Defaults */}
       <div className={styles.sectionCard}>
         <div className={styles.sectionHeader}>
           <div className={styles.sectionTitleGroup}>
@@ -698,11 +754,10 @@ export function SettingsView({
               <Sliders size={14} />
             </span>
             <div>
-              <h2 className={styles.sectionTitle}>Tool Defaults</h2>
-              <p className={styles.sectionDesc}>
-                Initial options pre-selected when opening Frame Grabber, Preview
-                Creator, and Rotate Vertical.
-              </p>
+              <h2 className={styles.sectionTitle}>
+                {t("settings.tools.title")}
+              </h2>
+              <p className={styles.sectionDesc}>{t("settings.tools.desc")}</p>
             </div>
           </div>
         </div>
@@ -714,10 +769,10 @@ export function SettingsView({
                 htmlFor="default-image-format"
                 className={styles.settingLabel}
               >
-                Frame Grabber Default Format
+                {t("settings.tools.imageFormat")}
               </label>
               <span className={styles.settingHint}>
-                Image format selected when capturing still frames or sequences.
+                {t("settings.tools.imageFormatHint")}
               </span>
             </div>
             <select
@@ -730,9 +785,9 @@ export function SettingsView({
                 })
               }
             >
-              {IMAGE_FORMAT_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
+              {IMAGE_FORMAT_OPTIONS.map((format) => (
+                <option key={format} value={format}>
+                  {t(`settings.formats.${format}`)}
                 </option>
               ))}
             </select>
@@ -741,11 +796,10 @@ export function SettingsView({
           <div className={styles.settingRow}>
             <div className={styles.settingCopy}>
               <label htmlFor="image-quality" className={styles.settingLabel}>
-                JPG / WebP Export Quality
+                {t("settings.tools.imageQuality")}
               </label>
               <span className={styles.settingHint}>
-                Compression quality for lossy still frames and contact sheets
-                (60–100%).
+                {t("settings.tools.imageQualityHint")}
               </span>
             </div>
             <div className={styles.sliderControl}>
@@ -775,10 +829,10 @@ export function SettingsView({
                 htmlFor="default-preview-format"
                 className={styles.settingLabel}
               >
-                Preview Creator Default Container
+                {t("settings.tools.previewFormat")}
               </label>
               <span className={styles.settingHint}>
-                Output container selected when creating highlight previews.
+                {t("settings.tools.previewFormatHint")}
               </span>
             </div>
             <select
@@ -791,9 +845,9 @@ export function SettingsView({
                 })
               }
             >
-              {PREVIEW_FORMAT_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
+              {PREVIEW_FORMAT_OPTIONS.map((format) => (
+                <option key={format} value={format}>
+                  {t(`settings.formats.${format}`)}
                 </option>
               ))}
             </select>
@@ -802,18 +856,17 @@ export function SettingsView({
           <div className={styles.settingRow}>
             <div className={styles.settingCopy}>
               <span className={styles.settingLabel}>
-                Prefer Lossless Rotation
+                {t("settings.tools.preferLossless")}
               </span>
               <span className={styles.settingHint}>
-                Use instant display-matrix rotation when supported and no black
-                bars are cropped.
+                {t("settings.tools.preferLosslessHint")}
               </span>
             </div>
             <button
               type="button"
               role="switch"
               aria-checked={settings.preferLosslessRotate}
-              aria-label="Prefer lossless rotation"
+              aria-label={t("settings.tools.preferLosslessAria")}
               className={`${styles.switch} ${settings.preferLosslessRotate ? styles.switchOn : ""}`}
               onClick={() =>
                 void commitPatch({
@@ -828,18 +881,17 @@ export function SettingsView({
           <div className={styles.settingRow}>
             <div className={styles.settingCopy}>
               <span className={styles.settingLabel}>
-                Auto-Crop Detected Black Bars
+                {t("settings.tools.autoCrop")}
               </span>
               <span className={styles.settingHint}>
-                Automatically enable black-bar removal in Rotate Vertical when
-                pillarbox/letterbox bars are detected.
+                {t("settings.tools.autoCropHint")}
               </span>
             </div>
             <button
               type="button"
               role="switch"
               aria-checked={settings.autoCropBlackBars}
-              aria-label="Auto-crop detected black bars"
+              aria-label={t("settings.tools.autoCropAria")}
               className={`${styles.switch} ${settings.autoCropBlackBars ? styles.switchOn : ""}`}
               onClick={() =>
                 void commitPatch({
