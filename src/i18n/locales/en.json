@@ -237,6 +237,16 @@
         "2": "Lossless Option"
       }
     },
+    "fix-thumbnails": {
+      "name": "Fix Thumbnails",
+      "tagline": "Restore Explorer previews",
+      "description": "Losslessly remux a video with embedded cover art and faststart so Windows Explorer can show a real thumbnail.",
+      "highlights": {
+        "0": "Stream Copy",
+        "1": "Embed Poster",
+        "2": "Faststart Remux"
+      }
+    },
     "combine": {
       "title": "Combine Videos",
       "subtitle": "Merge multiple clips in order with zero quality loss when formats match.",
@@ -531,6 +541,43 @@
       "progressLossless": "Rotating video (lossless)...",
       "progressCropRotate": "Cropping black bars and rotating video...",
       "progressRotate": "Rotating video..."
+    },
+    "fixThumbnailsUi": {
+      "title": "Fix Thumbnails",
+      "subtitle": "Restore Windows Explorer previews with a lossless remux — quality and codecs stay identical.",
+      "dialogSelect": "Select a video file to fix thumbnails",
+      "dialogSave": "Save fixed video",
+      "dropzoneTitle": "Drag & drop a video file here, or click to browse",
+      "dropzoneActive": "Drop video to load",
+      "posterAlt": "Poster frame that will be embedded as cover art",
+      "posterLoading": "Extracting poster frame...",
+      "posterUnavailable": "Poster preview unavailable",
+      "posterTime": "Frame at {{time}}",
+      "planTitle": "What will be fixed",
+      "planEmbedCover": "Embed poster cover art",
+      "planReplaceCover": "Replace existing cover art",
+      "planEmbedCoverHint": "Explorer can use an embedded JPEG as the file thumbnail.",
+      "planFaststart": "Apply faststart layout",
+      "planFaststartHint": "Moves the MP4 index to the start of the file for reliable shell previews.",
+      "planFaststartSkip": "Faststart not applicable",
+      "planFaststartSkipHint": "This container does not use MP4-style faststart; cover art will still be embedded.",
+      "planStripMotw": "Remove Mark of the Web",
+      "planStripMotwHint": "Clears the Zone.Identifier alternate data stream that can block shell features.",
+      "planMotwClean": "No Mark of the Web",
+      "planMotwCleanHint": "This file is not tagged as downloaded from the internet.",
+      "planSoftWarning": "Container may still need a shell handler",
+      "planSoftWarningHint": ".{{ext}} files sometimes rely on third-party thumbnail handlers in Explorer. The remux stays lossless either way.",
+      "losslessNote": "Video and audio are stream-copied with no re-encode. File size may grow slightly by the embedded poster JPEG.",
+      "resultOverwritten": "Original file updated",
+      "resultSaved": "Fixed video saved",
+      "resultDetails": "({{parts}})",
+      "resultFaststart": "faststart",
+      "resultMotw": "MOTW cleared",
+      "resultCoverAdded": "cover added",
+      "resultCoverReplaced": "cover replaced",
+      "bottomBarAria": "Fix thumbnails and save video",
+      "fixing": "Fixing...",
+      "metaLossless": "· Lossless stream copy"
     }
   },
   "progress": {
@@ -565,6 +612,12 @@
       "lossless": "Rotating video (lossless)...",
       "cropAndRotate": "Cropping black bars and rotating video...",
       "rotate": "Rotating video..."
+    },
+    "thumbnails": {
+      "inspecting": "Inspecting source video...",
+      "strippingMotw": "Removing Mark of the Web...",
+      "extractingPoster": "Extracting poster frame...",
+      "remuxing": "Remuxing with cover art (lossless)..."
     },
     "common": {
       "replacingOriginal": "Replacing original file..."
@@ -654,6 +707,13 @@
       "noHeight": "Could not determine video height.",
       "previewFailed": "Could not generate rotated preview frame."
     },
+    "thumbnails": {
+      "ffprobeFailed": "ffprobe failed to inspect the video for thumbnail repair.",
+      "noStreams": "No streams found in video file.",
+      "noVideoStream": "No video stream found in file.",
+      "posterFailed": "Could not extract a poster frame for cover art.",
+      "containerMismatch": "Output container (.{{output}}) must match the source (.{{input}}) for a lossless remux."
+    },
     "ffmpeg": {
       "extractFrame": "FFmpeg failed while extracting frame.",
       "extractInterval": "FFmpeg failed while extracting interval frames.",
@@ -661,6 +721,7 @@
       "createPreview": "FFmpeg failed while creating preview.",
       "writeMetadata": "FFmpeg failed while writing metadata.",
       "rotate": "FFmpeg failed while rotating video.",
+      "fixThumbnails": "FFmpeg failed while fixing thumbnails.",
       "combineLossless": "FFmpeg failed during lossless combine.",
       "combine": "FFmpeg failed while combining videos.",
       "prepareSegment": "FFmpeg error preparing segment.",

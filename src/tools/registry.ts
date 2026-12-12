@@ -1,6 +1,7 @@
-import { Film, Images, Layers, RotateCw, Tags } from "lucide-react";
+import { Film, ImagePlus, Images, Layers, RotateCw, Tags } from "lucide-react";
 import { CombineVideosTool } from "./combine-videos/CombineVideosTool/CombineVideosTool";
 import { ExtractFramesTool } from "./extract-frames/ExtractFramesTool/ExtractFramesTool";
+import { FixThumbnailsTool } from "./fix-thumbnails/FixThumbnailsTool/FixThumbnailsTool";
 import { MetadataTool } from "./metadata/MetadataTool/MetadataTool";
 import { PreviewCreatorTool } from "./preview-creator/PreviewCreatorTool/PreviewCreatorTool";
 import { RotateTool } from "./rotate/RotateTool/RotateTool";
@@ -36,5 +37,11 @@ export const TOOLS: ToolDefinition[] = [
     icon: RotateCw,
     color: "rose",
     component: RotateTool,
+  },
+  {
+    id: "fix-thumbnails",
+    icon: ImagePlus,
+    color: "orange",
+    component: FixThumbnailsTool,
   },
 ];

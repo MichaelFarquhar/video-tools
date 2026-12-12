@@ -237,6 +237,16 @@
         "2": "ロスレスオプション"
       }
     },
+    "fix-thumbnails": {
+      "name": "サムネイルを修復",
+      "tagline": "エクスプローラーのプレビューを復元",
+      "description": "カバーアートと faststart を付けてロスレスでリマックスし、Windows エクスプローラーが実サムネイルを表示できるようにします。",
+      "highlights": {
+        "0": "ストリームコピー",
+        "1": "ポスター埋め込み",
+        "2": "Faststart リマックス"
+      }
+    },
     "combine": {
       "title": "ビデオを結合する",
       "subtitle": "フォーマットが一致する場合は、品質を損なうことなく複数のクリップを順番に結合します。",
@@ -597,6 +607,43 @@
       "progressLossless": "ビデオを回転しています (ロスレス)...",
       "progressCropRotate": "黒帯のトリミングとビデオの回転...",
       "progressRotate": "ビデオを回転中..."
+    },
+    "fixThumbnailsUi": {
+      "title": "サムネイルを修復",
+      "subtitle": "ロスレスリマックスで Windows エクスプローラーのプレビューを復元します。品質とコーデックは変わりません。",
+      "dialogSelect": "サムネイルを修復する動画を選択",
+      "dialogSave": "修復した動画を保存",
+      "dropzoneTitle": "ここに動画をドラッグ＆ドロップするか、クリックして参照",
+      "dropzoneActive": "動画をドロップして読み込み",
+      "posterAlt": "カバーとして埋め込むポスターフレーム",
+      "posterLoading": "ポスターフレームを抽出中...",
+      "posterUnavailable": "ポスタープレビューを利用できません",
+      "posterTime": "{{time}} のフレーム",
+      "planTitle": "修復内容",
+      "planEmbedCover": "ポスターカバーを埋め込む",
+      "planReplaceCover": "既存のカバーを置き換える",
+      "planEmbedCoverHint": "エクスプローラーは埋め込み JPEG をファイルのサムネイルとして使えます。",
+      "planFaststart": "faststart レイアウトを適用",
+      "planFaststartHint": "シェルプレビューを安定させるため、MP4 インデックスをファイル先頭へ移動します。",
+      "planFaststartSkip": "faststart は対象外",
+      "planFaststartSkipHint": "このコンテナは MP4 系 faststart を使いません。カバーは引き続き埋め込みます。",
+      "planStripMotw": "Mark of the Web を削除",
+      "planStripMotwHint": "シェル機能を妨げることがある Zone.Identifier ADS を削除します。",
+      "planMotwClean": "Mark of the Web なし",
+      "planMotwCleanHint": "このファイルはインターネットからダウンロードされたものとしてマークされていません。",
+      "planSoftWarning": "コンテナにシェルハンドラーが必要な場合があります",
+      "planSoftWarningHint": ".{{ext}} ファイルはエクスプローラーでサードパーティのサムネイルハンドラーに依存することがあります。リマックスはロスレスのままです。",
+      "losslessNote": "映像と音声は再エンコードせずストリームコピーします。埋め込みポスター JPEG 分だけサイズが少し増えることがあります。",
+      "resultOverwritten": "元のファイルを更新しました",
+      "resultSaved": "修復した動画を保存しました",
+      "resultDetails": "({{parts}})",
+      "resultFaststart": "faststart",
+      "resultMotw": "MOTW を削除",
+      "resultCoverAdded": "カバーを追加",
+      "resultCoverReplaced": "カバーを置換",
+      "bottomBarAria": "サムネイルを修復して動画を保存",
+      "fixing": "修復中...",
+      "metaLossless": "· ロスレスストリームコピー"
     }
   },
   "progress": {
@@ -631,6 +678,12 @@
       "lossless": "ビデオを回転しています (ロスレス)...",
       "cropAndRotate": "黒帯のトリミングとビデオの回転...",
       "rotate": "ビデオを回転中..."
+    },
+    "thumbnails": {
+      "inspecting": "ソースビデオを検査しています...",
+      "strippingMotw": "Mark of the Web を削除しています...",
+      "extractingPoster": "ポスターフレームを抽出しています...",
+      "remuxing": "カバー付きでリマックスしています (ロスレス)..."
     },
     "common": {
       "replacingOriginal": "元のファイルを置き換えています..."
@@ -720,6 +773,13 @@
       "noHeight": "ビデオの高さを決定できませんでした。",
       "previewFailed": "回転したプレビュー フレームを生成できませんでした。"
     },
+    "thumbnails": {
+      "ffprobeFailed": "ffprobe はサムネイル修復のためビデオを検査できませんでした。",
+      "noStreams": "ビデオ ファイルにストリームが見つかりません。",
+      "noVideoStream": "ファイル内にビデオ ストリームが見つかりません。",
+      "posterFailed": "カバー用のポスターフレームを抽出できませんでした。",
+      "containerMismatch": "ロスレスリマックスでは、出力コンテナ (.{{output}}) をソース (.{{input}}) と一致させる必要があります。"
+    },
     "ffmpeg": {
       "extractFrame": "FFmpeg はフレームの抽出中に失敗しました。",
       "extractInterval": "FFmpeg はインターバル フレームの抽出中に失敗しました。",
@@ -727,6 +787,7 @@
       "createPreview": "プレビューの作成中に FFmpeg が失敗しました。",
       "writeMetadata": "メタデータの書き込み中に FFmpeg が失敗しました。",
       "rotate": "ビデオの回転中に FFmpeg が失敗しました。",
+      "fixThumbnails": "サムネイルの修復中に FFmpeg が失敗しました。",
       "combineLossless": "ロスレス結合中に FFmpeg が失敗しました。",
       "combine": "ビデオの結合中に FFmpeg が失敗しました。",
       "prepareSegment": "FFmpeg セグメントの準備中にエラーが発生しました。",

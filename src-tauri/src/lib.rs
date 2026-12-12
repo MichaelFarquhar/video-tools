@@ -6,6 +6,7 @@ mod metadata;
 mod preview;
 mod rotate;
 mod settings;
+mod thumbnails;
 
 use combine::{CombinePlan, CombineResult};
 use ffmpeg::{FfmpegStatus, ProgressUpdate, VideoInfo};
@@ -15,6 +16,7 @@ use preview::{CreatePreviewRequest, CreatePreviewResult, PreviewPlan};
 use rotate::{RotateAnalysis, RotatePreviewRequest, RotateVideoRequest, RotateVideoResult};
 use settings::AppSettings;
 use tauri::ipc::Channel;
+use thumbnails::{FixThumbnailsRequest, FixThumbnailsResult, ThumbnailAnalysis};
 
 #[tauri::command]
 async fn check_ffmpeg() -> Result<FfmpegStatus, String> {
@@ -160,6 +162,27 @@ async fn rotate_video(
 }
 
 #[tauri::command]
+async fn analyze_thumbnails(input_path: String) -> Result<ThumbnailAnalysis, String> {
+    tauri::async_runtime::spawn_blocking(move || thumbnails::analyze_thumbnails(&input_path))
+        .await
+        .map_err(|e| i18n::err_error("errors.taskFailed", e))?
+}
+
+#[tauri::command]
+async fn fix_thumbnails(
+    request: FixThumbnailsRequest,
+    on_progress: Channel<ProgressUpdate>,
+) -> Result<FixThumbnailsResult, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        thumbnails::fix_thumbnails(&request, |update| {
+            let _ = on_progress.send(update);
+        })
+    })
+    .await
+    .map_err(|e| i18n::err_error("errors.taskFailed", e))?
+}
+
+#[tauri::command]
 fn get_settings() -> Result<AppSettings, String> {
     Ok(settings::current_settings())
 }
@@ -207,7 +230,9 @@ pub fn run() {
             read_image_preview,
             analyze_rotation,
             preview_rotated_frame,
-            rotate_video
+            rotate_video,
+            analyze_thumbnails,
+            fix_thumbnails
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

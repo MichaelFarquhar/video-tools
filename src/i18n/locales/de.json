@@ -237,6 +237,16 @@
         "2": "Verlustfreie Option"
       }
     },
+    "fix-thumbnails": {
+      "name": "Miniaturansichten reparieren",
+      "tagline": "Explorer-Vorschauen wiederherstellen",
+      "description": "Remuxen Sie ein Video verlustfrei mit eingebettetem Cover und Faststart, damit der Windows-Explorer eine echte Miniaturansicht zeigen kann.",
+      "highlights": {
+        "0": "Streamkopie",
+        "1": "Poster einbetten",
+        "2": "Faststart-Remux"
+      }
+    },
     "combine": {
       "title": "Kombinieren Sie Videos",
       "subtitle": "Führen Sie mehrere Clips der Reihe nach ohne Qualitätsverlust zusammen, wenn die Formate übereinstimmen.",
@@ -597,6 +607,43 @@
       "progressLossless": "Video wird gedreht (verlustfrei)...",
       "progressCropRotate": "Schwarze Balken zuschneiden und Video drehen...",
       "progressRotate": "Video wird gedreht..."
+    },
+    "fixThumbnailsUi": {
+      "title": "Miniaturansichten reparieren",
+      "subtitle": "Stellen Sie Windows-Explorer-Vorschauen mit einem verlustfreien Remux wieder her — Qualität und Codecs bleiben identisch.",
+      "dialogSelect": "Videodatei zum Reparieren der Miniaturansicht auswählen",
+      "dialogSave": "Repariertes Video speichern",
+      "dropzoneTitle": "Videodatei hierher ziehen oder klicken zum Durchsuchen",
+      "dropzoneActive": "Video ablegen zum Laden",
+      "posterAlt": "Posterbild, das als Cover eingebettet wird",
+      "posterLoading": "Posterbild wird extrahiert...",
+      "posterUnavailable": "Postervorschau nicht verfügbar",
+      "posterTime": "Bild bei {{time}}",
+      "planTitle": "Was wird repariert",
+      "planEmbedCover": "Poster-Cover einbetten",
+      "planReplaceCover": "Vorhandenes Cover ersetzen",
+      "planEmbedCoverHint": "Der Explorer kann ein eingebettetes JPEG als Dateiminiatur verwenden.",
+      "planFaststart": "Faststart-Layout anwenden",
+      "planFaststartHint": "Verschiebt den MP4-Index an den Dateianfang für zuverlässige Shell-Vorschauen.",
+      "planFaststartSkip": "Faststart nicht anwendbar",
+      "planFaststartSkipHint": "Dieser Container nutzt kein MP4-Faststart; Cover wird trotzdem eingebettet.",
+      "planStripMotw": "Mark of the Web entfernen",
+      "planStripMotwHint": "Löscht den Zone.Identifier-ADS, der Shell-Funktionen blockieren kann.",
+      "planMotwClean": "Kein Mark of the Web",
+      "planMotwCleanHint": "Diese Datei ist nicht als aus dem Internet heruntergeladen markiert.",
+      "planSoftWarning": "Container benötigt möglicherweise einen Shell-Handler",
+      "planSoftWarningHint": ".{{ext}}-Dateien benötigen im Explorer manchmal Drittanbieter-Miniaturhandler. Der Remux bleibt in jedem Fall verlustfrei.",
+      "losslessNote": "Video und Audio werden per Streamkopie ohne NeuKodierung übernommen. Die Dateigröße kann durch das eingebettete Poster-JPEG leicht steigen.",
+      "resultOverwritten": "Originaldatei aktualisiert",
+      "resultSaved": "Repariertes Video gespeichert",
+      "resultDetails": "({{parts}})",
+      "resultFaststart": "Faststart",
+      "resultMotw": "MOTW entfernt",
+      "resultCoverAdded": "Cover hinzugefügt",
+      "resultCoverReplaced": "Cover ersetzt",
+      "bottomBarAria": "Miniaturansichten reparieren und Video speichern",
+      "fixing": "Wird repariert...",
+      "metaLossless": "· Verlustfreie Streamkopie"
     }
   },
   "progress": {
@@ -631,6 +678,12 @@
       "lossless": "Video wird gedreht (verlustfrei)...",
       "cropAndRotate": "Schwarze Balken zuschneiden und Video drehen...",
       "rotate": "Video wird gedreht..."
+    },
+    "thumbnails": {
+      "inspecting": "Quellvideo wird überprüft...",
+      "strippingMotw": "Mark of the Web wird entfernt...",
+      "extractingPoster": "Posterbild wird extrahiert...",
+      "remuxing": "Remux mit Cover (verlustfrei)..."
     },
     "common": {
       "replacingOriginal": "Originaldatei wird ersetzt..."
@@ -720,6 +773,13 @@
       "noHeight": "Die Videohöhe konnte nicht ermittelt werden.",
       "previewFailed": "Der gedrehte Vorschaurahmen konnte nicht generiert werden."
     },
+    "thumbnails": {
+      "ffprobeFailed": "ffprobe konnte das Video für die Miniaturreparatur nicht prüfen.",
+      "noStreams": "In der Videodatei wurden keine Streams gefunden.",
+      "noVideoStream": "In der Datei wurde kein Videostream gefunden.",
+      "posterFailed": "Posterbild für das Cover konnte nicht extrahiert werden.",
+      "containerMismatch": "Der Ausgabecontainer (.{{output}}) muss dem Quellcontainer (.{{input}}) für einen verlustfreien Remux entsprechen."
+    },
     "ffmpeg": {
       "extractFrame": "FFmpeg ist beim Extrahieren des Frames fehlgeschlagen.",
       "extractInterval": "FFmpeg ist beim Extrahieren von Intervallrahmen fehlgeschlagen.",
@@ -727,6 +787,7 @@
       "createPreview": "FFmpeg ist beim Erstellen der Vorschau fehlgeschlagen.",
       "writeMetadata": "FFmpeg ist beim Schreiben von Metadaten fehlgeschlagen.",
       "rotate": "FFmpeg ist beim Drehen des Videos fehlgeschlagen.",
+      "fixThumbnails": "FFmpeg ist beim Reparieren der Miniaturansichten fehlgeschlagen.",
       "combineLossless": "FFmpeg ist während der verlustfreien Kombination fehlgeschlagen.",
       "combine": "FFmpeg ist beim Kombinieren von Videos fehlgeschlagen.",
       "prepareSegment": "FFmpeg Fehler beim Vorbereiten des Segments.",

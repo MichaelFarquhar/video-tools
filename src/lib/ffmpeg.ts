@@ -367,6 +367,49 @@ export function rotateVideo(
   });
 }
 
+export interface ThumbnailAnalysis {
+  hasMarkOfTheWeb: boolean;
+  hasCoverArt: boolean;
+  willApplyFaststart: boolean;
+  explorerSoftWarning: boolean;
+  posterDataUrl: string | null;
+  posterTimestampSecs: number;
+  extension: string;
+  durationSecs: number | null;
+}
+
+export interface FixThumbnailsRequest {
+  inputPath: string;
+  outputPath?: string | null;
+  overwrite: boolean;
+}
+
+export interface FixThumbnailsResult {
+  outputPath: string;
+  outputSizeBytes: number;
+  overwritten: boolean;
+  strippedMarkOfTheWeb: boolean;
+  appliedFaststart: boolean;
+  replacedCoverArt: boolean;
+  elapsedMs: number;
+}
+
+export function analyzeThumbnails(
+  inputPath: string,
+): Promise<ThumbnailAnalysis> {
+  return invoke<ThumbnailAnalysis>("analyze_thumbnails", { inputPath });
+}
+
+export function fixThumbnails(
+  request: FixThumbnailsRequest,
+  onProgress?: (update: ProgressUpdate) => void,
+): Promise<FixThumbnailsResult> {
+  return invoke<FixThumbnailsResult>("fix_thumbnails", {
+    request,
+    onProgress: makeProgressChannel(onProgress),
+  });
+}
+
 export function isVideoPath(path: string): boolean {
   const ext = path.split(".").pop()?.toLowerCase() ?? "";
   return (VIDEO_EXTENSIONS as readonly string[]).includes(ext);

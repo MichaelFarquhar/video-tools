@@ -16,7 +16,8 @@ export type ToolId =
   | "extract-frames"
   | "preview-creator"
   | "metadata"
-  | "rotate";
+  | "rotate"
+  | "fix-thumbnails";
 
 export interface ToolDefinition {
   id: ToolId;

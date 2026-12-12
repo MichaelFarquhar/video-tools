@@ -237,6 +237,16 @@
         "2": "Option sans perte"
       }
     },
+    "fix-thumbnails": {
+      "name": "Réparer les miniatures",
+      "tagline": "Restaurer les aperçus Explorer",
+      "description": "Remuxe une vidéo sans perte avec une pochette intégrée et faststart pour que l'Explorateur Windows puisse afficher une vraie miniature.",
+      "highlights": {
+        "0": "Copie de flux",
+        "1": "Intégrer le poster",
+        "2": "Remux faststart"
+      }
+    },
     "combine": {
       "title": "Combiner des vidéos",
       "subtitle": "Fusionnez plusieurs clips dans l'ordre sans aucune perte de qualité lorsque les formats correspondent.",
@@ -597,6 +607,43 @@
       "progressLossless": "Rotation de la vidéo (sans perte)...",
       "progressCropRotate": "Recadrage des barres noires et rotation de la vidéo...",
       "progressRotate": "Rotation de la vidéo..."
+    },
+    "fixThumbnailsUi": {
+      "title": "Réparer les miniatures",
+      "subtitle": "Restaurez les aperçus de l'Explorateur Windows avec un remux sans perte — qualité et codecs inchangés.",
+      "dialogSelect": "Sélectionnez une vidéo pour réparer les miniatures",
+      "dialogSave": "Enregistrer la vidéo réparée",
+      "dropzoneTitle": "Glissez-déposez une vidéo ici, ou cliquez pour parcourir",
+      "dropzoneActive": "Déposez la vidéo pour la charger",
+      "posterAlt": "Image poster qui sera intégrée comme pochette",
+      "posterLoading": "Extraction de l'image poster...",
+      "posterUnavailable": "Aperçu du poster indisponible",
+      "posterTime": "Image à {{time}}",
+      "planTitle": "Ce qui sera réparé",
+      "planEmbedCover": "Intégrer la pochette poster",
+      "planReplaceCover": "Remplacer la pochette existante",
+      "planEmbedCoverHint": "L'Explorateur peut utiliser un JPEG intégré comme miniature du fichier.",
+      "planFaststart": "Appliquer la disposition faststart",
+      "planFaststartHint": "Déplace l'index MP4 au début du fichier pour des aperçus shell fiables.",
+      "planFaststartSkip": "Faststart non applicable",
+      "planFaststartSkipHint": "Ce conteneur n'utilise pas le faststart MP4 ; la pochette sera quand même intégrée.",
+      "planStripMotw": "Supprimer le Mark of the Web",
+      "planStripMotwHint": "Efface le flux Zone.Identifier qui peut bloquer des fonctions du shell.",
+      "planMotwClean": "Pas de Mark of the Web",
+      "planMotwCleanHint": "Ce fichier n'est pas marqué comme téléchargé depuis Internet.",
+      "planSoftWarning": "Le conteneur peut nécessiter un gestionnaire shell",
+      "planSoftWarningHint": "Les fichiers .{{ext}} s'appuient parfois sur des gestionnaires de miniatures tiers dans l'Explorateur. Le remux reste sans perte.",
+      "losslessNote": "La vidéo et l'audio sont copiés en flux sans réencodage. La taille peut légèrement augmenter à cause du JPEG du poster.",
+      "resultOverwritten": "Fichier d'origine mis à jour",
+      "resultSaved": "Vidéo réparée enregistrée",
+      "resultDetails": "({{parts}})",
+      "resultFaststart": "faststart",
+      "resultMotw": "MOTW effacé",
+      "resultCoverAdded": "pochette ajoutée",
+      "resultCoverReplaced": "pochette remplacée",
+      "bottomBarAria": "Réparer les miniatures et enregistrer la vidéo",
+      "fixing": "Réparation...",
+      "metaLossless": "· Copie de flux sans perte"
     }
   },
   "progress": {
@@ -631,6 +678,12 @@
       "lossless": "Rotation de la vidéo (sans perte)...",
       "cropAndRotate": "Recadrage des barres noires et rotation de la vidéo...",
       "rotate": "Rotation de la vidéo..."
+    },
+    "thumbnails": {
+      "inspecting": "Inspection de la vidéo source...",
+      "strippingMotw": "Suppression du Mark of the Web...",
+      "extractingPoster": "Extraction de l'image poster...",
+      "remuxing": "Remux avec pochette (sans perte)..."
     },
     "common": {
       "replacingOriginal": "Remplacement du fichier d'origine..."
@@ -720,6 +773,13 @@
       "noHeight": "Impossible de déterminer la hauteur de la vidéo.",
       "previewFailed": "Impossible de générer le image d'aperçu pivoté."
     },
+    "thumbnails": {
+      "ffprobeFailed": "ffprobe n'a pas réussi à inspecter la vidéo pour la réparation des miniatures.",
+      "noStreams": "Aucun flux trouvé dans le fichier vidéo.",
+      "noVideoStream": "Aucun flux vidéo trouvé dans le fichier.",
+      "posterFailed": "Impossible d'extraire une image poster pour la pochette.",
+      "containerMismatch": "Le conteneur de sortie (.{{output}}) doit correspondre à la source (.{{input}}) pour un remux sans perte."
+    },
     "ffmpeg": {
       "extractFrame": "FFmpeg a échoué lors de l'extraction de la trame.",
       "extractInterval": "FFmpeg a échoué lors de l'extraction des images d'intervalle.",
@@ -727,6 +787,7 @@
       "createPreview": "FFmpeg a échoué lors de la création de l'aperçu.",
       "writeMetadata": "FFmpeg a échoué lors de l'écriture des métadonnées.",
       "rotate": "FFmpeg a échoué lors de la rotation de la vidéo.",
+      "fixThumbnails": "FFmpeg a échoué lors de la réparation des miniatures.",
       "combineLossless": "FFmpeg a échoué pendant la combinaison sans perte.",
       "combine": "FFmpeg a échoué lors de la combinaison de vidéos.",
       "prepareSegment": "Erreur FFmpeg lors de la préparation du segment.",

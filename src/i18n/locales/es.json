@@ -237,6 +237,16 @@
         "2": "Opción sin pérdidas"
       }
     },
+    "fix-thumbnails": {
+      "name": "Reparar miniaturas",
+      "tagline": "Restaurar vistas previas del Explorador",
+      "description": "Remuxe un vídeo sin pérdida con portada incrustada y faststart para que el Explorador de Windows pueda mostrar una miniatura real.",
+      "highlights": {
+        "0": "Copia de flujo",
+        "1": "Incrustar póster",
+        "2": "Remux faststart"
+      }
+    },
     "combine": {
       "title": "Combinar vídeos",
       "subtitle": "Combine varios clips en orden sin pérdida de calidad cuando los formatos coincidan.",
@@ -597,6 +607,43 @@
       "progressLossless": "Girando vídeo (sin pérdida)...",
       "progressCropRotate": "Recortando barras negras y rotando vídeo...",
       "progressRotate": "Girando vídeo..."
+    },
+    "fixThumbnailsUi": {
+      "title": "Reparar miniaturas",
+      "subtitle": "Restaure las vistas previas del Explorador de Windows con un remux sin pérdida: la calidad y los códecs se mantienen idénticos.",
+      "dialogSelect": "Seleccione un vídeo para reparar las miniaturas",
+      "dialogSave": "Guardar vídeo reparado",
+      "dropzoneTitle": "Arrastre y suelte un vídeo aquí, o haga clic para explorar",
+      "dropzoneActive": "Suelte el vídeo para cargarlo",
+      "posterAlt": "Fotograma póster que se incrustará como portada",
+      "posterLoading": "Extrayendo fotograma póster...",
+      "posterUnavailable": "Vista previa del póster no disponible",
+      "posterTime": "Fotograma en {{time}}",
+      "planTitle": "Qué se reparará",
+      "planEmbedCover": "Incrustar portada póster",
+      "planReplaceCover": "Reemplazar portada existente",
+      "planEmbedCoverHint": "El Explorador puede usar un JPEG incrustado como miniatura del archivo.",
+      "planFaststart": "Aplicar diseño faststart",
+      "planFaststartHint": "Mueve el índice MP4 al inicio del archivo para vistas previas fiables del shell.",
+      "planFaststartSkip": "Faststart no aplicable",
+      "planFaststartSkipHint": "Este contenedor no usa faststart estilo MP4; la portada se incrustará de todos modos.",
+      "planStripMotw": "Quitar Mark of the Web",
+      "planStripMotwHint": "Elimina el flujo Zone.Identifier que puede bloquear funciones del shell.",
+      "planMotwClean": "Sin Mark of the Web",
+      "planMotwCleanHint": "Este archivo no está marcado como descargado de Internet.",
+      "planSoftWarning": "El contenedor puede necesitar un controlador del shell",
+      "planSoftWarningHint": "Los archivos .{{ext}} a veces dependen de controladores de miniaturas de terceros en el Explorador. El remux sigue siendo sin pérdida.",
+      "losslessNote": "El vídeo y el audio se copian por flujo sin recodificar. El tamaño puede aumentar ligeramente por el JPEG del póster.",
+      "resultOverwritten": "Archivo original actualizado",
+      "resultSaved": "Vídeo reparado guardado",
+      "resultDetails": "({{parts}})",
+      "resultFaststart": "faststart",
+      "resultMotw": "MOTW eliminado",
+      "resultCoverAdded": "portada añadida",
+      "resultCoverReplaced": "portada reemplazada",
+      "bottomBarAria": "Reparar miniaturas y guardar vídeo",
+      "fixing": "Reparando...",
+      "metaLossless": "· Copia de flujo sin pérdida"
     }
   },
   "progress": {
@@ -631,6 +678,12 @@
       "lossless": "Girando vídeo (sin pérdida)...",
       "cropAndRotate": "Recortando barras negras y rotando vídeo...",
       "rotate": "Girando vídeo..."
+    },
+    "thumbnails": {
+      "inspecting": "Inspeccionando el vídeo fuente...",
+      "strippingMotw": "Eliminando Mark of the Web...",
+      "extractingPoster": "Extrayendo fotograma póster...",
+      "remuxing": "Remuxeando con portada (sin pérdida)..."
     },
     "common": {
       "replacingOriginal": "Reemplazando archivo original..."
@@ -720,6 +773,13 @@
       "noHeight": "No se pudo determinar la altura del vídeo.",
       "previewFailed": "No se pudo generar el fotograma de vista previa girado."
     },
+    "thumbnails": {
+      "ffprobeFailed": "ffprobe no pudo inspeccionar el vídeo para reparar miniaturas.",
+      "noStreams": "No se encontraron flujos en el archivo de vídeo.",
+      "noVideoStream": "No se encontró ninguna flujo de vídeo en el archivo.",
+      "posterFailed": "No se pudo extraer un fotograma póster para la portada.",
+      "containerMismatch": "El contenedor de salida (.{{output}}) debe coincidir con el de origen (.{{input}}) para un remux sin pérdida."
+    },
     "ffmpeg": {
       "extractFrame": "FFmpeg falló al extraer el fotograma.",
       "extractInterval": "FFmpeg falló al extraer fotogramas de intervalo.",
@@ -727,6 +787,7 @@
       "createPreview": "FFmpeg falló al crear la vista previa.",
       "writeMetadata": "FFmpeg falló al escribir metadatos.",
       "rotate": "FFmpeg falló al rotar el vídeo.",
+      "fixThumbnails": "FFmpeg falló al reparar las miniaturas.",
       "combineLossless": "FFmpeg falló durante la combinación sin pérdidas.",
       "combine": "FFmpeg falló al combinar vídeos.",
       "prepareSegment": "FFmpeg error al preparar el segmento.",
