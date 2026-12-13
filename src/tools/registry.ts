@@ -1,4 +1,4 @@
-import { Film, ImagePlus, Images, Layers, RotateCw, Tags } from "lucide-react";
+import { Film, ImagePlus, LayoutGrid, Layers, RotateCw, Tags } from "lucide-react";
 import { CombineVideosTool } from "./combine-videos/CombineVideosTool/CombineVideosTool";
 import { ExtractFramesTool } from "./extract-frames/ExtractFramesTool/ExtractFramesTool";
 import { FixThumbnailsTool } from "./fix-thumbnails/FixThumbnailsTool/FixThumbnailsTool";
@@ -16,7 +16,7 @@ export const TOOLS: ToolDefinition[] = [
   },
   {
     id: "extract-frames",
-    icon: Images,
+    icon: LayoutGrid,
     color: "orange",
     component: ExtractFramesTool,
   },

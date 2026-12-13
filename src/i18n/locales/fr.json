@@ -163,10 +163,10 @@
     },
     "tools": {
       "title": "Paramètres par défaut des outils",
-      "imageFormat": "Format par défaut de Capture d’image",
-      "imageFormatHint": "Format d'image sélectionné lors de la capture d'images fixes ou de séquences.",
+      "imageFormat": "Format par défaut de la planche contact",
+      "imageFormatHint": "Format d’image sélectionné lors de la génération de planches contact.",
       "imageQuality": "JPG / WebP Qualité d'exportation",
-      "imageQualityHint": "Qualité de compression pour les images fixes et les planches contact avec perte (60 à 100 %).",
+      "imageQualityHint": "Qualité de compression pour les exports lossy de planches contact (60–100 %).",
       "previewFormat": "Conteneur par défaut du Créateur d’aperçu",
       "previewFormatHint": "Conteneur de sortie sélectionné lors de la création des aperçus des surbrillance.",
       "preferLossless": "Préférez la rotation sans perte",
@@ -201,13 +201,13 @@
       }
     },
     "extract-frames": {
-      "name": "Capture d'image",
-      "tagline": "Images fixes et feuilles",
-      "description": "Capturez des images fixes en pleine résolution, des séquences d'intervalles ou des planches contact en mosaïque.",
+      "name": "Planche contact",
+      "tagline": "Aperçu en mosaïque",
+      "description": "Générez une planche contact en mosaïque avec des images échantillonnées uniformément dans une vidéo.",
       "highlights": {
-        "0": "Image unique",
-        "1": "Vidage à intervalles",
-        "2": "Planche contact"
+        "0": "Grilles prédéfinies",
+        "1": "Échantillonnage uniforme",
+        "2": "Tuiles personnalisées"
       }
     },
     "preview-creator": {
@@ -222,12 +222,12 @@
     },
     "metadata": {
       "name": "Métadonnées",
-      "tagline": "Tags, flux et illustrations",
-      "description": "Inspectez et modifiez les balises du conteneur, les métadonnées des flux, les chapitres et les pochettes intégrées.",
+      "tagline": "Balises, flux et chapitres",
+      "description": "Inspectez et modifiez les balises du conteneur, les métadonnées des flux et les chapitres.",
       "highlights": {
         "0": "Balises du conteneur",
-        "1": "Flux et chapitres",
-        "2": "Pochette"
+        "1": "Flux",
+        "2": "Chapitres"
       }
     },
     "rotate": {
@@ -279,31 +279,11 @@
       "progressStarting": "Démarrage de la combinaison vidéo..."
     },
     "frames": {
-      "title": "Capture d'image",
-      "subtitle": "Capturez des images fixes nettes, videz les images selon un intervalle ou générez une grille de planche contact.",
+      "title": "Planche contact",
+      "subtitle": "Générez un aperçu en mosaïque avec des images échantillonnées uniformément dans la vidéo.",
       "dialogSelect": "Sélectionnez un fichier vidéo",
       "dropzoneTitle": "Faites glisser et déposez un fichier vidéo ici, ou cliquez pour parcourir",
       "dropzoneActive": "Déposez la vidéo pour la charger",
-      "modesAria": "Mode d'extraction",
-      "modeSingle": "Image unique",
-      "modeInterval": "Séquence d'intervalle",
-      "modeContactSheet": "Planche contact",
-      "previewAlt": "Image à {{timestamp}}",
-      "previewUnavailable": "Aperçu indisponible",
-      "timestamp": "Horodatage",
-      "timestampRange": "{{current}} / {{duration}}",
-      "jumpStart": "Commencer",
-      "jump25": "25%",
-      "jump50": "50%",
-      "jump75": "75%",
-      "jumpEnd": "Fin",
-      "secLabel": "Sec. :",
-      "intervalEvery": "Capturez 1 image toutes les (secondes)",
-      "intervalPreset": "{{n}}s",
-      "estimatedPrefix": "Production estimée :",
-      "estimatedCount_one": "~{{count}} image enregistrée sous",
-      "estimatedCount_other": "~{{count}} images enregistrées sous",
-      "largeExportHint": "(grande exportation – envisagez un intervalle plus grand)",
       "gridLayout": "Disposition de la grille",
       "preset3x3": "3×3",
       "preset4x4": "4×4",
@@ -313,28 +293,15 @@
       "rows": "Lignes :",
       "sheetSummary": "Carreaux {{tiles}} échantillonnés uniformément sur {{duration}} · ~{{width}}px de large",
       "resultSheet": "Planche contact créée ({{count}} tuiles)",
-      "resultInterval_one": "Image {{count}} extrait",
-      "resultInterval_other": "Images {{count}} extraites",
-      "resultSingle": "Image exporté",
-      "bottomBarAria": "Exporter des images",
-      "exportFrame": "Exporter le image",
-      "exportToFolder": "Exporter vers un dossier",
+      "bottomBarAria": "Générer une planche contact",
       "generateSheet": "Générer une planche contact",
       "formatPng": "PNG (sans perte)",
       "formatJpg": "JPG (Compact)",
       "formatWebp": "WebP (Moderne)",
       "tileWidth": "Largeur des carreaux",
       "tileWidthOption": "{{n}}px par tuile",
-      "maxWidth": "Largeur maximale",
-      "width1920": "1920px (1080p)",
-      "width1280": "1280px (720p)",
-      "width720": "720px",
-      "dialogFolder": "Choisir le dossier pour les images extraites",
       "dialogSheet": "Enregistrer la planche contact",
-      "dialogFrame": "Enregistrer l'image extraite",
-      "progressSheet": "Démarrage de la génération de planches contact...",
-      "progressInterval": "Démarrage de l'extraction d'image...",
-      "progressSingle": "Extraction du image..."
+      "progressSheet": "Démarrage de la génération de planches contact..."
     },
     "preview": {
       "title": "Créateur d'aperçu",
@@ -369,7 +336,7 @@
     },
     "metadataUi": {
       "title": "Métadonnées",
-      "subtitle": "Inspectez et modifiez les balises du conteneur, les propriétés de flux, les chapitres et les pochettes intégrées sans réencodage.",
+      "subtitle": "Inspectez et modifiez les balises du conteneur, les propriétés des flux et les chapitres sans réencodage.",
       "resetTitle": "Ignorer les modifications de métadonnées non enregistrées",
       "dialogSelect": "Sélectionnez un fichier vidéo",
       "dropzoneDialog": "Sélectionnez un fichier vidéo pour modifier les métadonnées",
@@ -379,33 +346,12 @@
       "tabContainer": "Conteneur",
       "tabStreams": "Flux",
       "tabChapters": "Chapitres",
-      "tabCover": "Pochette",
       "resultOverwritten": "Fichier d'origine mis à jour",
       "resultNewFile": "Métadonnées enregistrées dans un nouveau fichier",
       "bottomBarAria": "Enregistrer les métadonnées",
       "dialogSave": "Enregistrer la vidéo avec les métadonnées mises à jour",
       "progressOverwrite": "Écriture des métadonnées (écrasement de l'original)...",
       "progressNewFile": "Écriture des métadonnées dans un nouveau fichier...",
-      "cover": {
-        "title": "Pochette et affiche intégrée",
-        "subtitle": "Attachez, remplacez ou supprimez l'image miniature intégrée (pris en charge par les conteneurs MP4, M4V, MOV et MKV).",
-        "previewAlt": "Aperçu de la pochette",
-        "emptyRemoved": "Pochette supprimée",
-        "emptyNone": "Pas de pochette",
-        "statusLabel": "Statut",
-        "statusReplace": "Intégrera : {{path}}",
-        "statusRemove": "La pochette existante sera supprimée lors de l’enregistrement.",
-        "statusKeep": "Pochette intégrée",
-        "statusKeepDims": "Pochette intégrée ({{w}}×{{h}})",
-        "statusCodec": "· {{codec}}",
-        "statusNone": "Aucune pochette intégrée dans ce fichier.",
-        "replace": "Remplacer l'image",
-        "attach": "Joindre une image",
-        "remove": "Supprimer la pochette",
-        "revert": "Revenir",
-        "dialogSelect": "Sélectionnez l'image de la pochette",
-        "tauriRequired": "Exécutez via `pnpm tauri dev` pour choisir une image de pochette."
-      },
       "chapters": {
         "title": "Chapitres",
         "subtitle": "Définissez des marqueurs de chapitre nommés intégrés dans le conteneur vidéo.",
@@ -661,9 +607,6 @@
       "encoding": "Encodage et combinaison de clips {{count}}..."
     },
     "frames": {
-      "extracting": "Extraction du image...",
-      "extracted": "Image extrait",
-      "extractingInterval": "Extraction des images d'intervalle...",
       "generatingSheet": "Génération de la planche contact {{cols}}x{{rows}}..."
     },
     "preview": {
@@ -735,14 +678,9 @@
       "manifest": "Échec de l'écriture du manifeste de concat : {{error}}"
     },
     "frames": {
-      "intervalInvalid": "L'intervalle doit être supérieur à 0 seconde.",
-      "noneExtracted": "Aucune image n'a été extraite. Essayez un intervalle plus petit.",
-      "previewFailed": "Impossible de capturer une image d'aperçu à cet horodatage.",
       "noDurationSheet": "Impossible de déterminer la durée de la vidéo pour la génération de la planche contact.",
       "gridBounds": "Les colonnes et les lignes de la grille doivent chacune être comprises entre 1 et 10.",
       "tileWidthBounds": "La largeur des tuiles doit être comprise entre 80 et 1 920 pixels.",
-      "createFolder": "Échec de la création du dossier de sortie « {{path}} » : {{error}}",
-      "outputMissing": "L'image de sortie n'a pas été créée : {{error}}",
       "sheetMissing": "L'image de la planche contact n'a pas été créée : {{error}}"
     },
     "preview": {
@@ -756,10 +694,6 @@
       "outputMissing": "Le fichier d'aperçu n'a pas été créé : {{error}}"
     },
     "metadata": {
-      "coverMissing": "Image de pochette introuvable : « {{path}} »",
-      "imageMissing": "Fichier image introuvable : '{{path}}'",
-      "imagePreview": "Échec de la lecture de l'aperçu de l'image : {{error}}",
-      "imageRead": "Échec de la lecture de l'image : {{error}}",
       "ffprobeFailed": "ffprobe n'a pas réussi à lire les métadonnées vidéo.",
       "chapterFile": "Échec de l'écriture du fichier de métadonnées du chapitre : {{error}}"
     },
@@ -784,8 +718,6 @@
       "containerMismatch": "Le conteneur de sortie (.{{output}}) doit correspondre à la source (.{{input}}) pour un remux sans perte."
     },
     "ffmpeg": {
-      "extractFrame": "FFmpeg a échoué lors de l'extraction de la trame.",
-      "extractInterval": "FFmpeg a échoué lors de l'extraction des images d'intervalle.",
       "contactSheet": "FFmpeg a échoué lors de la génération de la planche contact.",
       "createPreview": "FFmpeg a échoué lors de la création de l'aperçu.",
       "writeMetadata": "FFmpeg a échoué lors de l'écriture des métadonnées.",

@@ -35,10 +35,13 @@ export function VideoDropzone({
 }: VideoDropzoneProps) {
   const { t } = useTranslation();
   const [isFileHovering, setIsFileHovering] = useState(false);
+  const [isResolving, setIsResolving] = useState(false);
+
+  const busy = disabled || isProbing || isResolving;
 
   const handlePaths = useCallback(
     async (rawPaths: string[]) => {
-      if (disabled) return;
+      if (busy) return;
       const valid = rawPaths.filter(isVideoPath);
       if (valid.length === 0) {
         if (rawPaths.length > 0) {
@@ -46,9 +49,14 @@ export function VideoDropzone({
         }
         return;
       }
-      await onFilesSelected(multiple ? valid : [valid[0]]);
+      setIsResolving(true);
+      try {
+        await onFilesSelected(multiple ? valid : [valid[0]]);
+      } finally {
+        setIsResolving(false);
+      }
     },
-    [disabled, multiple, onError, onFilesSelected, t],
+    [busy, multiple, onError, onFilesSelected, t],
   );
 
   // Listen to native OS file drag-and-drop via Tauri webview
@@ -59,7 +67,7 @@ export function VideoDropzone({
 
     getCurrentWebview()
       .onDragDropEvent((event) => {
-        if (!active || disabled) return;
+        if (!active || busy) return;
         const { type } = event.payload;
         if (type === "enter" || type === "over") {
           setIsFileHovering(true);
@@ -82,10 +90,10 @@ export function VideoDropzone({
       active = false;
       unlisten?.();
     };
-  }, [disabled, handlePaths]);
+  }, [busy, handlePaths]);
 
   const handleBrowse = useCallback(async () => {
-    if (disabled) return;
+    if (busy) return;
     if (!isTauri()) {
       onError?.(t("errors.tauriRequired"));
       return;
@@ -105,21 +113,25 @@ export function VideoDropzone({
     if (!selected) return;
     const paths = Array.isArray(selected) ? selected : [selected];
     await handlePaths(paths);
-  }, [dialogTitle, disabled, handlePaths, multiple, onError, t]);
+  }, [busy, dialogTitle, handlePaths, multiple, onError, t]);
 
-  const clickable = !compact && !disabled;
-  const resolvedTitle = isFileHovering
-    ? (activeTitle ??
-      (multiple ? t("dropzone.activeMulti") : t("dropzone.activeSingle")))
-    : (title ??
-      (multiple ? t("dropzone.titleMulti") : t("dropzone.titleSingle")));
+  const clickable = !compact && !busy;
+  const showLoading = isProbing || isResolving;
+  const resolvedTitle = showLoading
+    ? t("dropzone.probing")
+    : isFileHovering
+      ? (activeTitle ??
+        (multiple ? t("dropzone.activeMulti") : t("dropzone.activeSingle")))
+      : (title ??
+        (multiple ? t("dropzone.titleMulti") : t("dropzone.titleSingle")));
 
   return (
     <div
-      className={`${styles.dropzone} ${isFileHovering ? styles.active : ""} ${compact ? styles.compact : ""} ${disabled ? styles.disabled : ""}`}
+      className={`${styles.dropzone} ${isFileHovering && !showLoading ? styles.active : ""} ${compact ? styles.compact : ""} ${busy ? styles.disabled : ""} ${showLoading ? styles.loading : ""}`}
       onClick={clickable ? () => void handleBrowse() : undefined}
       role={clickable ? "button" : undefined}
       tabIndex={clickable ? 0 : undefined}
+      aria-busy={showLoading || undefined}
       onKeyDown={
         clickable
           ? (e) => {
@@ -132,7 +144,7 @@ export function VideoDropzone({
       }
     >
       <div className={styles.icon}>
-        {isProbing ? (
+        {showLoading ? (
           <Loader2 size={compact ? 16 : 22} className={styles.spin} />
         ) : (
           <Upload size={compact ? 16 : 22} />
@@ -140,11 +152,9 @@ export function VideoDropzone({
       </div>
       <div>
         <div className={styles.title}>{resolvedTitle}</div>
-        <div className={styles.sub}>
-          {isProbing
-            ? t("dropzone.probing")
-            : (subtitle ?? t("dropzone.subtitle"))}
-        </div>
+        {!showLoading && (
+          <div className={styles.sub}>{subtitle ?? t("dropzone.subtitle")}</div>
+        )}
       </div>
     </div>
   );

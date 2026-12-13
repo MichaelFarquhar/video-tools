@@ -1,6 +1,6 @@
 use crate::ffmpeg::{
-    ProgressUpdate, TempPathsGuard, encode_base64, ensure_ffmpeg_available, ffmpeg_command,
-    ffprobe_command, paths_match, run_ffmpeg_with_progress, unique_stamp,
+    ProgressUpdate, TempPathsGuard, ensure_ffmpeg_available, ffmpeg_command, ffprobe_command,
+    paths_match, run_ffmpeg_with_progress, unique_stamp,
 };
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -53,16 +53,6 @@ pub struct ChapterMetadata {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct CoverArtInfo {
-    pub stream_index: usize,
-    pub codec_name: Option<String>,
-    pub width: Option<u32>,
-    pub height: Option<u32>,
-    pub data_url: Option<String>,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
 pub struct VideoMetadata {
     pub path: String,
     pub format_name: String,
@@ -72,15 +62,6 @@ pub struct VideoMetadata {
     pub format_tags: Vec<MetadataEntry>,
     pub streams: Vec<StreamMetadata>,
     pub chapters: Vec<ChapterMetadata>,
-    pub cover_art: Option<CoverArtInfo>,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(tag = "type", rename_all = "snake_case", rename_all_fields = "camelCase")]
-pub enum CoverArtAction {
-    Keep,
-    Remove,
-    Replace { image_path: String },
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -100,7 +81,6 @@ pub struct SaveMetadataRequest {
     pub format_tags: Vec<MetadataEntry>,
     pub streams: Vec<StreamEdit>,
     pub chapters: Vec<ChapterMetadata>,
-    pub cover_art: CoverArtAction,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -201,96 +181,6 @@ fn format_stream_summary(stream: &Value, codec_type: &str, codec_name: Option<&s
     }
 }
 
-fn extract_attached_pic_data_url(path_str: &str, stream_index: usize) -> Option<String> {
-    let out = ffmpeg_command()
-        .args([
-            "-hide_banner",
-            "-loglevel",
-            "error",
-            "-i",
-            path_str,
-            "-map",
-            &format!("0:{stream_index}"),
-            "-frames:v",
-            "1",
-            "-vf",
-            "scale='min(480,iw)':-2",
-            "-q:v",
-            "4",
-            "-f",
-            "image2pipe",
-            "-vcodec",
-            "mjpeg",
-            "pipe:1",
-        ])
-        .output()
-        .ok()?;
-
-    if out.status.success() && !out.stdout.is_empty() {
-        Some(format!(
-            "data:image/jpeg;base64,{}",
-            encode_base64(&out.stdout)
-        ))
-    } else {
-        None
-    }
-}
-
-pub fn read_image_preview(image_path: &str) -> Result<String, String> {
-    let path = Path::new(image_path);
-    if !path.is_file() {
-        return Err(crate::i18n::err_with(
-            "errors.metadata.imageMissing",
-            crate::i18n::params([crate::i18n::param_str("path", image_path)]),
-        ));
-    }
-
-    // Use FFmpeg to scale down large cover art for a fast, lightweight UI preview
-    let out = ffmpeg_command()
-        .args([
-            "-hide_banner",
-            "-loglevel",
-            "error",
-            "-i",
-            image_path,
-            "-frames:v",
-            "1",
-            "-vf",
-            "scale='min(480,iw)':-2",
-            "-q:v",
-            "4",
-            "-f",
-            "image2pipe",
-            "-vcodec",
-            "mjpeg",
-            "pipe:1",
-        ])
-        .output()
-        .map_err(|e| crate::i18n::err_error("errors.metadata.imagePreview", e))?;
-
-    if out.status.success() && !out.stdout.is_empty() {
-        return Ok(format!(
-            "data:image/jpeg;base64,{}",
-            encode_base64(&out.stdout)
-        ));
-    }
-
-    // Fallback to raw base64 if small enough
-    let bytes = fs::read(path)
-        .map_err(|e| crate::i18n::err_error("errors.metadata.imageRead", e))?;
-    let mime = match path
-        .extension()
-        .and_then(|e| e.to_str())
-        .map(str::to_lowercase)
-        .as_deref()
-    {
-        Some("png") => "image/png",
-        Some("webp") => "image/webp",
-        _ => "image/jpeg",
-    };
-    Ok(format!("data:{mime};base64,{}", encode_base64(&bytes)))
-}
-
 pub fn read_video_metadata(path_str: &str) -> Result<VideoMetadata, String> {
     let path = Path::new(path_str);
     if !path.is_file() {
@@ -349,7 +239,6 @@ pub fn read_video_metadata(path_str: &str) -> Result<VideoMetadata, String> {
     let format_tags = parse_tags_object(format.and_then(|f| f.get("tags")));
 
     let mut streams: Vec<StreamMetadata> = Vec::new();
-    let mut cover_art: Option<CoverArtInfo> = None;
 
     if let Some(raw_streams) = json.get("streams").and_then(Value::as_array) {
         for (fallback_idx, stream) in raw_streams.iter().enumerate() {
@@ -370,25 +259,6 @@ pub fn read_video_metadata(path_str: &str) -> Result<VideoMetadata, String> {
             let (dispositions, is_attached_pic) = parse_dispositions(stream);
             let tags = parse_tags_object(stream.get("tags"));
             let summary = format_stream_summary(stream, &codec_type, codec_name.as_deref());
-
-            if is_attached_pic && cover_art.is_none() {
-                let width = stream
-                    .get("width")
-                    .and_then(Value::as_u64)
-                    .and_then(|v| u32::try_from(v).ok());
-                let height = stream
-                    .get("height")
-                    .and_then(Value::as_u64)
-                    .and_then(|v| u32::try_from(v).ok());
-                let data_url = extract_attached_pic_data_url(path_str, index);
-                cover_art = Some(CoverArtInfo {
-                    stream_index: index,
-                    codec_name: codec_name.clone(),
-                    width,
-                    height,
-                    data_url,
-                });
-            }
 
             streams.push(StreamMetadata {
                 index,
@@ -445,7 +315,6 @@ pub fn read_video_metadata(path_str: &str) -> Result<VideoMetadata, String> {
         format_tags,
         streams,
         chapters,
-        cover_art,
     })
 }
 
@@ -578,15 +447,6 @@ where
             .ok_or_else(|| crate::i18n::err("errors.outputPathRequired"))?
     };
 
-    if let CoverArtAction::Replace { image_path } = &request.cover_art
-        && !Path::new(image_path).is_file()
-    {
-        return Err(crate::i18n::err_with(
-            "errors.metadata.coverMissing",
-            crate::i18n::params([crate::i18n::param_str("path", image_path.as_str())]),
-        ));
-    }
-
     on_progress(ProgressUpdate::new(Some(0.0), "progress.metadata.inspecting"));
 
     let current = read_video_metadata(&request.input_path)?;
@@ -614,18 +474,6 @@ where
         &request.input_path,
     ]);
 
-    let mut next_input_idx: usize = 1;
-
-    let cover_input_idx = match &request.cover_art {
-        CoverArtAction::Replace { image_path } => {
-            cmd.args(["-i", image_path]);
-            let idx = next_input_idx;
-            next_input_idx += 1;
-            Some((idx, image_path.as_str()))
-        }
-        _ => None,
-    };
-
     let chapters_input_idx = if !request.chapters.is_empty() {
         let meta_path = std::env::temp_dir().join(format!(
             "video-tools-ffmeta-{}-{}.txt",
@@ -637,51 +485,25 @@ where
             .map_err(|e| crate::i18n::err_error("errors.metadata.chapterFile", e))?;
         temp_files.push(meta_path.clone());
         cmd.args(["-f", "ffmetadata", "-i"]).arg(&meta_path);
-        let idx = next_input_idx;
-        Some(idx)
+        Some(1usize)
     } else {
         None
     };
 
     let mut guard = TempPathsGuard(temp_files);
 
-    // Map streams deterministically so output stream indices are exact
-    let drop_old_cover = !matches!(request.cover_art, CoverArtAction::Keep);
+    // Map streams deterministically so output stream indices are exact.
+    // Attached-picture / cover streams are preserved as-is.
     let mut out_idx_by_input_idx: HashMap<usize, usize> = HashMap::new();
-    let mut next_out_idx: usize = 0;
 
     for stream in &current.streams {
-        if drop_old_cover && stream.is_attached_pic {
-            continue;
-        }
+        let out_idx = out_idx_by_input_idx.len();
         cmd.args(["-map", &format!("0:{}", stream.index)]);
-        out_idx_by_input_idx.insert(stream.index, next_out_idx);
-        next_out_idx += 1;
+        out_idx_by_input_idx.insert(stream.index, out_idx);
     }
-
-    let new_cover_out_idx = if let Some((cover_in, _)) = cover_input_idx {
-        cmd.args(["-map", &format!("{cover_in}:v:0")]);
-        let idx = next_out_idx;
-        Some(idx)
-    } else {
-        None
-    };
 
     // Lossless stream copy for all streams
     cmd.args(["-c", "copy"]);
-
-    // Configure replacement cover art stream codec & disposition
-    if let (Some((_, image_path)), Some(out_idx)) = (cover_input_idx, new_cover_out_idx) {
-        let img_ext = Path::new(image_path)
-            .extension()
-            .and_then(|e| e.to_str())
-            .map(str::to_lowercase)
-            .unwrap_or_default();
-        if !matches!(img_ext.as_str(), "jpg" | "jpeg" | "png") {
-            cmd.args([&format!("-c:{out_idx}"), "mjpeg"]);
-        }
-        cmd.args([&format!("-disposition:{out_idx}"), "attached_pic"]);
-    }
 
     // Clear and apply container/global metadata
     cmd.args(["-map_metadata", "-1"]);

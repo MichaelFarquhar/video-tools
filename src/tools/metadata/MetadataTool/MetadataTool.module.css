@@ -105,7 +105,7 @@
 
 .modeTabs {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 6px;
   padding: 4px;
   background: var(--color-surface);
@@ -156,13 +156,6 @@
 .modeTabActive .tabCount {
   background: var(--tool-soft);
   color: var(--tool-color);
-}
-
-.tabDot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--tool-color);
 }
 
 .panelCard {

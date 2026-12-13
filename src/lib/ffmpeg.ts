@@ -80,16 +80,12 @@ export interface CombineResult {
   elapsedMs: number;
 }
 
-export type FrameExtractMode = "single" | "interval" | "contact_sheet";
 export type ImageFormat = "png" | "jpg" | "webp";
 
 export interface FrameExtractRequest {
   inputPath: string;
-  mode: FrameExtractMode;
   outputPath: string;
   format: ImageFormat;
-  timestampSecs?: number;
-  intervalSecs?: number;
   columns?: number;
   rows?: number;
   maxWidth?: number;
@@ -101,7 +97,6 @@ export interface FrameExtractResult {
   frameCount: number;
   totalSizeBytes: number;
   elapsedMs: number;
-  mode: FrameExtractMode;
 }
 
 export interface PreviewSegment {
@@ -163,14 +158,6 @@ export interface ChapterMetadata {
   tags: MetadataEntry[];
 }
 
-export interface CoverArtInfo {
-  streamIndex: number;
-  codecName: string | null;
-  width: number | null;
-  height: number | null;
-  dataUrl: string | null;
-}
-
 export interface VideoMetadata {
   path: string;
   formatName: string;
@@ -180,13 +167,7 @@ export interface VideoMetadata {
   formatTags: MetadataEntry[];
   streams: StreamMetadata[];
   chapters: ChapterMetadata[];
-  coverArt: CoverArtInfo | null;
 }
-
-export type CoverArtAction =
-  | { type: "keep" }
-  | { type: "remove" }
-  | { type: "replace"; imagePath: string };
 
 export interface StreamEdit {
   index: number;
@@ -201,7 +182,6 @@ export interface SaveMetadataRequest {
   formatTags: MetadataEntry[];
   streams: StreamEdit[];
   chapters: ChapterMetadata[];
-  coverArt: CoverArtAction;
 }
 
 export interface SaveMetadataResult {
@@ -290,13 +270,6 @@ export function combineVideos(
   });
 }
 
-export function previewFrame(
-  inputPath: string,
-  timestampSecs: number,
-): Promise<string> {
-  return invoke<string>("preview_frame", { inputPath, timestampSecs });
-}
-
 export function extractFrames(
   request: FrameExtractRequest,
   onProgress?: (update: ProgressUpdate) => void,
@@ -341,10 +314,6 @@ export function saveVideoMetadata(
     request,
     onProgress: makeProgressChannel(onProgress),
   });
-}
-
-export function readImagePreview(path: string): Promise<string> {
-  return invoke<string>("read_image_preview", { path });
 }
 
 export function analyzeRotation(inputPath: string): Promise<RotateAnalysis> {

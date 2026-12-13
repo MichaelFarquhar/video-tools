@@ -17,12 +17,11 @@ Merge multiple video files into a single output file in any order:
 - **Lossless stream copy** (`-c copy`) whenever inputs share compatible codecs, preserving original quality and keeping the output size equal to the sum of the inputs.
 - **Automatic format/codec handling**: Keeps the existing container/codec standard when inputs match; automatically selects a compatible container (or re-encodes to a unified standard when codecs differ) for mixed inputs.
 
-### 2. Frame Grabber
-Capture still images and visual summaries from a video:
-- **Single Frame**: Scrub with a live frame preview, quick jump presets, or exact timestamps.
-- **Interval Sequence**: Extract frames every _N_ seconds into a destination folder.
-- **Contact Sheet**: Generate a tiled grid (preset or custom columns × rows) evenly sampled across the video.
-- **Flexible output**: Export as **PNG**, **JPG**, or **WebP** with configurable max width or tile width.
+### 2. Contact Sheet
+Generate a tiled overview from evenly sampled video frames:
+- **Grid presets**: Quick layouts like 3×3, 4×4, 5×4, and 6×5, or custom columns × rows.
+- **Even sampling**: Frames are distributed across the full video duration.
+- **Flexible output**: Export as **PNG**, **JPG**, or **WebP** with configurable tile width.
 
 ### 3. Preview Creator
 Automatically stitch evenly distributed segments across a video into a compact highlight preview:
@@ -35,7 +34,6 @@ Inspect and edit video metadata without re-encoding:
 - **Container tags**: View, edit, add, or remove format-level metadata tags.
 - **Streams**: Edit per-stream metadata tags and dispositions.
 - **Chapters**: Create, edit, and remove chapter markers.
-- **Cover Art**: Inspect, replace, or remove embedded artwork.
 - **Lossless save**: Write changes via stream copy either to a new file or by safely overwriting the original.
 
 ### 5. Rotate

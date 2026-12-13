@@ -163,10 +163,10 @@
     },
     "tools": {
       "title": "Tool Defaults",
-      "imageFormat": "Frame Grabber Default Format",
-      "imageFormatHint": "Image format selected when capturing still frames or sequences.",
+      "imageFormat": "Contact Sheet Default Format",
+      "imageFormatHint": "Image format selected when generating contact sheets.",
       "imageQuality": "JPG / WebP Export Quality",
-      "imageQualityHint": "Compression quality for lossy still frames and contact sheets (60–100%).",
+      "imageQualityHint": "Compression quality for lossy contact sheet exports (60–100%).",
       "previewFormat": "Preview Creator Default Container",
       "previewFormatHint": "Output container selected when creating highlight previews.",
       "preferLossless": "Prefer Lossless Rotation",
@@ -201,13 +201,13 @@
       }
     },
     "extract-frames": {
-      "name": "Frame Grabber",
-      "tagline": "Stills & sheets",
-      "description": "Capture full-resolution still frames, interval sequences, or tiled contact sheets.",
+      "name": "Contact Sheet",
+      "tagline": "Tiled overview",
+      "description": "Generate a tiled contact sheet with evenly sampled frames from a video.",
       "highlights": {
-        "0": "Single Frame",
-        "1": "Interval Dump",
-        "2": "Contact Sheet"
+        "0": "Grid Presets",
+        "1": "Even Sampling",
+        "2": "Custom Tiles"
       }
     },
     "preview-creator": {
@@ -222,12 +222,12 @@
     },
     "metadata": {
       "name": "Metadata",
-      "tagline": "Tags, streams & art",
-      "description": "Inspect and edit container tags, stream metadata, chapters, and embedded cover art.",
+      "tagline": "Tags, streams & chapters",
+      "description": "Inspect and edit container tags, stream metadata, and chapters.",
       "highlights": {
         "0": "Container Tags",
-        "1": "Streams & Chapters",
-        "2": "Cover Art"
+        "1": "Streams",
+        "2": "Chapters"
       }
     },
     "rotate": {
@@ -279,31 +279,11 @@
       "progressStarting": "Starting video combine..."
     },
     "frames": {
-      "title": "Frame Grabber",
-      "subtitle": "Capture crisp still frames, dump frames on an interval, or generate a contact sheet grid.",
+      "title": "Contact Sheet",
+      "subtitle": "Generate a tiled overview with frames sampled evenly across the video.",
       "dialogSelect": "Select a video file",
       "dropzoneTitle": "Drag & drop a video file here, or click to browse",
       "dropzoneActive": "Drop video to load",
-      "modesAria": "Extraction mode",
-      "modeSingle": "Single Frame",
-      "modeInterval": "Interval Sequence",
-      "modeContactSheet": "Contact Sheet",
-      "previewAlt": "Frame at {{timestamp}}",
-      "previewUnavailable": "Preview unavailable",
-      "timestamp": "Timestamp",
-      "timestampRange": "{{current}} / {{duration}}",
-      "jumpStart": "Start",
-      "jump25": "25%",
-      "jump50": "50%",
-      "jump75": "75%",
-      "jumpEnd": "End",
-      "secLabel": "Sec:",
-      "intervalEvery": "Capture 1 frame every (seconds)",
-      "intervalPreset": "{{n}}s",
-      "estimatedPrefix": "Estimated output:",
-      "estimatedCount_one": "~{{count}} image saved as",
-      "estimatedCount_other": "~{{count}} images saved as",
-      "largeExportHint": "(large export—consider a bigger interval)",
       "gridLayout": "Grid Layout",
       "preset3x3": "3×3",
       "preset4x4": "4×4",
@@ -313,28 +293,15 @@
       "rows": "Rows:",
       "sheetSummary": "{{tiles}} tiles evenly sampled across {{duration}} · ~{{width}}px wide",
       "resultSheet": "Contact sheet created ({{count}} tiles)",
-      "resultInterval_one": "Extracted {{count}} frame",
-      "resultInterval_other": "Extracted {{count}} frames",
-      "resultSingle": "Frame exported",
-      "bottomBarAria": "Export frames",
-      "exportFrame": "Export Frame",
-      "exportToFolder": "Export to Folder",
+      "bottomBarAria": "Generate contact sheet",
       "generateSheet": "Generate Contact Sheet",
       "formatPng": "PNG (Lossless)",
       "formatJpg": "JPG (Compact)",
       "formatWebp": "WebP (Modern)",
       "tileWidth": "Tile Width",
       "tileWidthOption": "{{n}}px per tile",
-      "maxWidth": "Max Width",
-      "width1920": "1920px (1080p)",
-      "width1280": "1280px (720p)",
-      "width720": "720px",
-      "dialogFolder": "Choose folder for extracted frames",
       "dialogSheet": "Save contact sheet",
-      "dialogFrame": "Save extracted frame",
-      "progressSheet": "Starting contact sheet generation...",
-      "progressInterval": "Starting frame extraction...",
-      "progressSingle": "Extracting frame..."
+      "progressSheet": "Starting contact sheet generation..."
     },
     "preview": {
       "title": "Preview Creator",
@@ -369,7 +336,7 @@
     },
     "metadataUi": {
       "title": "Metadata",
-      "subtitle": "Inspect and edit container tags, stream properties, chapters, and embedded cover art without re-encoding.",
+      "subtitle": "Inspect and edit container tags, stream properties, and chapters without re-encoding.",
       "resetTitle": "Discard unsaved metadata changes",
       "dialogSelect": "Select a video file",
       "dropzoneDialog": "Select a video file to edit metadata",
@@ -379,33 +346,12 @@
       "tabContainer": "Container",
       "tabStreams": "Streams",
       "tabChapters": "Chapters",
-      "tabCover": "Cover Art",
       "resultOverwritten": "Original file updated",
       "resultNewFile": "Metadata saved to new file",
       "bottomBarAria": "Save metadata",
       "dialogSave": "Save video with updated metadata",
       "progressOverwrite": "Writing metadata (overwriting original)...",
       "progressNewFile": "Writing metadata to new file...",
-      "cover": {
-        "title": "Cover Art & Embedded Poster",
-        "subtitle": "Attach, replace, or remove the embedded thumbnail image (supported by MP4, M4V, MOV, and MKV containers).",
-        "previewAlt": "Cover art preview",
-        "emptyRemoved": "Cover removed",
-        "emptyNone": "No cover art",
-        "statusLabel": "Status",
-        "statusReplace": "Will embed: {{path}}",
-        "statusRemove": "Existing cover art will be removed on save.",
-        "statusKeep": "Embedded cover art",
-        "statusKeepDims": "Embedded cover art ({{w}}×{{h}})",
-        "statusCodec": "· {{codec}}",
-        "statusNone": "No embedded cover art in this file.",
-        "replace": "Replace Image",
-        "attach": "Attach Image",
-        "remove": "Remove Cover",
-        "revert": "Revert",
-        "dialogSelect": "Select cover art image",
-        "tauriRequired": "Run via `pnpm tauri dev` to pick a cover art image."
-      },
       "chapters": {
         "title": "Chapters",
         "subtitle": "Define named chapter markers embedded in the video container.",
@@ -595,9 +541,6 @@
       "encoding": "Encoding & combining {{count}} clips..."
     },
     "frames": {
-      "extracting": "Extracting frame...",
-      "extracted": "Frame extracted",
-      "extractingInterval": "Extracting interval frames...",
       "generatingSheet": "Generating {{cols}}x{{rows}} contact sheet..."
     },
     "preview": {
@@ -669,14 +612,9 @@
       "manifest": "Failed to write concat manifest: {{error}}"
     },
     "frames": {
-      "intervalInvalid": "Interval must be greater than 0 seconds.",
-      "noneExtracted": "No frames were extracted. Try a smaller interval.",
-      "previewFailed": "Could not capture a preview frame at that timestamp.",
       "noDurationSheet": "Could not determine video duration for contact sheet generation.",
       "gridBounds": "Grid columns and rows must each be between 1 and 10.",
       "tileWidthBounds": "Tile width must be between 80 and 1920 pixels.",
-      "createFolder": "Failed to create output folder '{{path}}': {{error}}",
-      "outputMissing": "Output image was not created: {{error}}",
       "sheetMissing": "Contact sheet image was not created: {{error}}"
     },
     "preview": {
@@ -690,10 +628,6 @@
       "outputMissing": "Preview file was not created: {{error}}"
     },
     "metadata": {
-      "coverMissing": "Cover art image not found: '{{path}}'",
-      "imageMissing": "Image file not found: '{{path}}'",
-      "imagePreview": "Failed to read image preview: {{error}}",
-      "imageRead": "Failed to read image: {{error}}",
       "ffprobeFailed": "ffprobe failed to read video metadata.",
       "chapterFile": "Failed to write chapter metadata file: {{error}}"
     },
@@ -718,8 +652,6 @@
       "containerMismatch": "Output container (.{{output}}) must match the source (.{{input}}) for a lossless remux."
     },
     "ffmpeg": {
-      "extractFrame": "FFmpeg failed while extracting frame.",
-      "extractInterval": "FFmpeg failed while extracting interval frames.",
       "contactSheet": "FFmpeg failed while generating contact sheet.",
       "createPreview": "FFmpeg failed while creating preview.",
       "writeMetadata": "FFmpeg failed while writing metadata.",

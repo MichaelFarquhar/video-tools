@@ -163,10 +163,10 @@
     },
     "tools": {
       "title": "ツールのデフォルト",
-      "imageFormat": "フレームグラバーのデフォルトフォーマット",
-      "imageFormatHint": "静止フレームまたはシーケンスをキャプチャするときに選択される画像形式。",
+      "imageFormat": "コンタクトシートのデフォルト形式",
+      "imageFormatHint": "コンタクトシート生成時に選択される画像形式。",
       "imageQuality": "JPG / WebP エクスポート品質",
-      "imageQualityHint": "損失のある静止画フレームおよびコンタクトシートの圧縮品質 (60 ～ 100%)。",
+      "imageQualityHint": "非可逆コンタクトシート書き出しの圧縮品質（60～100%）。",
       "previewFormat": "プレビュー作成者のデフォルトコンテナ",
       "previewFormatHint": "ハイライト プレビューの作成時に選択された出力コンテナー。",
       "preferLossless": "ロスレス回転を優先する",
@@ -201,13 +201,13 @@
       }
     },
     "extract-frames": {
-      "name": "フレームグラバー",
-      "tagline": "静止画とシート",
-      "description": "フル解像度の静止フレーム、インターバル シーケンス、またはタイル状のコンタクトシートをキャプチャします。",
+      "name": "コンタクトシート",
+      "tagline": "タイル概要",
+      "description": "動画から均等にサンプリングしたフレームでタイル状のコンタクトシートを生成します。",
       "highlights": {
-        "0": "シングルフレーム",
-        "1": "インターバルダンプ",
-        "2": "コンタクトシート"
+        "0": "グリッドプリセット",
+        "1": "均等サンプリング",
+        "2": "カスタムタイル"
       }
     },
     "preview-creator": {
@@ -222,12 +222,12 @@
     },
     "metadata": {
       "name": "メタデータ",
-      "tagline": "タグ、ストリーム、アート",
-      "description": "コンテナタグ、ストリームメタデータ、チャプター、埋め込まれたカバーアートを検査および編集します。",
+      "tagline": "タグ・ストリーム・チャプター",
+      "description": "コンテナタグ、ストリームメタデータ、チャプターを確認・編集します。",
       "highlights": {
         "0": "コンテナタグ",
-        "1": "ストリームとチャプター",
-        "2": "カバーアート"
+        "1": "ストリーム",
+        "2": "チャプター"
       }
     },
     "rotate": {
@@ -279,31 +279,11 @@
       "progressStarting": "ビデオ結合を開始しています..."
     },
     "frames": {
-      "title": "フレームグラバー",
-      "subtitle": "鮮明な静止フレームをキャプチャしたり、一定間隔でフレームをダンプしたり、コンタクトシート グリッドを生成したりできます。",
+      "title": "コンタクトシート",
+      "subtitle": "動画全体から均等にサンプリングしたフレームでタイル状の概要を生成します。",
       "dialogSelect": "ビデオファイルを選択してください",
       "dropzoneTitle": "ここにビデオ ファイルをドラッグ アンド ドロップするか、クリックして参照します",
       "dropzoneActive": "ビデオをドロップしてロードする",
-      "modesAria": "抽出モード",
-      "modeSingle": "シングルフレーム",
-      "modeInterval": "インターバルシーケンス",
-      "modeContactSheet": "コンタクトシート",
-      "previewAlt": "{{timestamp}} のフレーム",
-      "previewUnavailable": "プレビューは利用できません",
-      "timestamp": "タイムスタンプ",
-      "timestampRange": "{{current}} / {{duration}}",
-      "jumpStart": "スタート",
-      "jump25": "25%",
-      "jump50": "50%",
-      "jump75": "75%",
-      "jumpEnd": "終了",
-      "secLabel": "秒:",
-      "intervalEvery": "指定秒数ごとに1フレームをキャプチャ",
-      "intervalPreset": "{{n}}s",
-      "estimatedPrefix": "推定出力:",
-      "estimatedCount_one": "約{{count}}枚の画像を次の形式で保存",
-      "estimatedCount_other": "約{{count}}枚の画像を次の形式で保存",
-      "largeExportHint": "(大規模なエクスポート - より長い間隔を検討してください)",
       "gridLayout": "グリッドレイアウト",
       "preset3x3": "3×3",
       "preset4x4": "4×4",
@@ -313,28 +293,15 @@
       "rows": "行:",
       "sheetSummary": "{{duration}} 全体から均等に抽出した {{tiles}} タイル · 幅約 {{width}}px",
       "resultSheet": "コンタクトシートが作成されました ({{count}} タイル)",
-      "resultInterval_one": "{{count}} フレームを抽出しました",
-      "resultInterval_other": "{{count}} フレームを抽出しました",
-      "resultSingle": "フレームをエクスポートしました",
-      "bottomBarAria": "フレームのエクスポート",
-      "exportFrame": "エクスポートフレーム",
-      "exportToFolder": "フォルダーにエクスポート",
+      "bottomBarAria": "コンタクトシートを生成",
       "generateSheet": "コンタクトシートの生成",
       "formatPng": "PNG (ロスレス)",
       "formatJpg": "JPG (コンパクト)",
       "formatWebp": "WebP (モダン)",
       "tileWidth": "タイルの幅",
       "tileWidthOption": "タイルあたり {{n}}px",
-      "maxWidth": "最大幅",
-      "width1920": "1920ピクセル(1080p)",
-      "width1280": "1280ピクセル（720p）",
-      "width720": "720ピクセル",
-      "dialogFolder": "抽出したフレームのフォルダーを選択してください",
       "dialogSheet": "コンタクトシートを保存する",
-      "dialogFrame": "抽出したフレームを保存する",
-      "progressSheet": "コンタクトシートの生成を開始しています...",
-      "progressInterval": "フレーム抽出を開始しています...",
-      "progressSingle": "フレームを抽出中..."
+      "progressSheet": "コンタクトシートの生成を開始しています..."
     },
     "preview": {
       "title": "プレビュークリエーター",
@@ -369,7 +336,7 @@
     },
     "metadataUi": {
       "title": "メタデータ",
-      "subtitle": "コンテナタグ、ストリームプロパティ、チャプター、埋め込まれたカバーアートを再エンコードせずに検査および編集します。",
+      "subtitle": "再エンコードせずにコンテナタグ、ストリームプロパティ、チャプターを確認・編集します。",
       "resetTitle": "保存されていないメタデータの変更を破棄する",
       "dialogSelect": "ビデオファイルを選択してください",
       "dropzoneDialog": "メタデータを編集するビデオ ファイルを選択してください",
@@ -379,33 +346,12 @@
       "tabContainer": "コンテナ",
       "tabStreams": "ストリーム",
       "tabChapters": "チャプター",
-      "tabCover": "カバーアート",
       "resultOverwritten": "元のファイルが更新されました",
       "resultNewFile": "新しいファイルに保存されたメタデータ",
       "bottomBarAria": "メタデータの保存",
       "dialogSave": "更新されたメタデータを含むビデオを保存する",
       "progressOverwrite": "メタデータを書き込んでいます（元のものを上書きします）...",
       "progressNewFile": "新しいファイルにメタデータを書き込んでいます...",
-      "cover": {
-        "title": "カバーアートと埋め込みポスター",
-        "subtitle": "埋め込みサムネイル画像を添付、置換、または削除します (MP4、M4V、MOV、および MKV コンテナーでサポートされています)。",
-        "previewAlt": "カバーアートのプレビュー",
-        "emptyRemoved": "カバーを外した状態",
-        "emptyNone": "カバーアートなし",
-        "statusLabel": "ステータス",
-        "statusReplace": "埋め込みます: {{path}}",
-        "statusRemove": "既存のカバーアートは保存時に削除されます。",
-        "statusKeep": "埋め込まれたカバーアート",
-        "statusKeepDims": "埋め込みカバーアート ({{w}}×{{h}})",
-        "statusCodec": "· {{codec}}",
-        "statusNone": "このファイルにはカバーアートが埋め込まれていません。",
-        "replace": "画像を置き換える",
-        "attach": "画像を添付",
-        "remove": "カバーを外す",
-        "revert": "元に戻す",
-        "dialogSelect": "カバーアート画像を選択してください",
-        "tauriRequired": "`pnpm tauri dev` 経由で実行して、カバーアート画像を選択します。"
-      },
       "chapters": {
         "title": "チャプター",
         "subtitle": "ビデオコンテナに埋め込まれた名前付きチャプターマーカーを定義します。",
@@ -661,9 +607,6 @@
       "encoding": "{{count}} クリップをエンコードして結合しています..."
     },
     "frames": {
-      "extracting": "フレームを抽出中...",
-      "extracted": "抽出されたフレーム",
-      "extractingInterval": "インターバルフレームを抽出中...",
       "generatingSheet": "{{cols}}x{{rows}} コンタクトシートを生成しています..."
     },
     "preview": {
@@ -735,14 +678,9 @@
       "manifest": "concat マニフェストの書き込みに失敗しました: {{error}}"
     },
     "frames": {
-      "intervalInvalid": "間隔は 0 秒より大きくなければなりません。",
-      "noneExtracted": "フレームは抽出されませんでした。間隔を短くしてみてください。",
-      "previewFailed": "そのタイムスタンプでプレビュー フレームをキャプチャできませんでした。",
       "noDurationSheet": "コンタクトシート生成のビデオ時間を決定できませんでした。",
       "gridBounds": "グリッドの列と行はそれぞれ 1 ～ 10 の範囲にする必要があります。",
       "tileWidthBounds": "タイルの幅は 80 ～ 1920 ピクセルである必要があります。",
-      "createFolder": "出力フォルダー '{{path}}' の作成に失敗しました: {{error}}",
-      "outputMissing": "出力イメージが作成されませんでした: {{error}}",
       "sheetMissing": "コンタクトシートの画像が作成されませんでした: {{error}}"
     },
     "preview": {
@@ -756,10 +694,6 @@
       "outputMissing": "プレビュー ファイルが作成されませんでした: {{error}}"
     },
     "metadata": {
-      "coverMissing": "カバーアート画像が見つかりません: '{{path}}'",
-      "imageMissing": "画像ファイルが見つかりません: '{{path}}'",
-      "imagePreview": "画像プレビューの読み取りに失敗しました: {{error}}",
-      "imageRead": "イメージの読み取りに失敗しました: {{error}}",
       "ffprobeFailed": "ffprobe はビデオのメタデータを読み取ることができませんでした。",
       "chapterFile": "チャプターメタデータファイルの書き込みに失敗しました: {{error}}"
     },
@@ -784,8 +718,6 @@
       "containerMismatch": "ロスレスリマックスでは、出力コンテナ (.{{output}}) をソース (.{{input}}) と一致させる必要があります。"
     },
     "ffmpeg": {
-      "extractFrame": "FFmpeg はフレームの抽出中に失敗しました。",
-      "extractInterval": "FFmpeg はインターバル フレームの抽出中に失敗しました。",
       "contactSheet": "FFmpeg はコンタクトシートの生成中に失敗しました。",
       "createPreview": "プレビューの作成中に FFmpeg が失敗しました。",
       "writeMetadata": "メタデータの書き込み中に FFmpeg が失敗しました。",

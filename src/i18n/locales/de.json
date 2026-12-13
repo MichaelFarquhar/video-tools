@@ -163,10 +163,10 @@
     },
     "tools": {
       "title": "Werkzeugstandards",
-      "imageFormat": "Framegrabber-Standardformat",
-      "imageFormatHint": "Beim Aufnehmen von Standbildern oder Sequenzen ausgewähltes Bildformat.",
+      "imageFormat": "Kontaktbogen-Standardformat",
+      "imageFormatHint": "Bildformat, das beim Erstellen von Kontaktbögen ausgewählt wird.",
       "imageQuality": "JPG / WebP Exportqualität",
-      "imageQualityHint": "Komprimierungsqualität für verlustbehaftete Standbilder und Kontaktbögen (60–100 %).",
+      "imageQualityHint": "Komprimierungsqualität für verlustbehaftete Kontaktbogen-Exporte (60–100 %).",
       "previewFormat": "Standardcontainer des Vorschau-Erstellers",
       "previewFormatHint": "Beim Erstellen von Hervorhebungsvorschauen ausgewählter Ausgabecontainer.",
       "preferLossless": "Bevorzugen Sie verlustfreie Rotation",
@@ -201,13 +201,13 @@
       }
     },
     "extract-frames": {
-      "name": "Framegrabber",
-      "tagline": "Standbilder und Blätter",
-      "description": "Erfassen Sie Standbilder in voller Auflösung, Intervallsequenzen oder gekachelte Kontaktbögen.",
+      "name": "Kontaktbogen",
+      "tagline": "Kachelübersicht",
+      "description": "Erstellen Sie einen gekachelten Kontaktbogen mit gleichmäßig gesampelten Frames aus einem Video.",
       "highlights": {
-        "0": "Einzelbild",
-        "1": "Intervall-Dump",
-        "2": "Kontaktbogen"
+        "0": "Rastervoreinstellungen",
+        "1": "Gleichmäßiges Sampling",
+        "2": "Benutzerdefinierte Kacheln"
       }
     },
     "preview-creator": {
@@ -222,12 +222,12 @@
     },
     "metadata": {
       "name": "Metadaten",
-      "tagline": "Tags, Streams und Cover",
-      "description": "Überprüfen und bearbeiten Sie Container-Tags, Stream-Metadaten, Kapitel und eingebettete Coverbilder.",
+      "tagline": "Tags, Streams & Kapitel",
+      "description": "Container-Tags, Stream-Metadaten und Kapitel prüfen und bearbeiten.",
       "highlights": {
         "0": "Container-Tags",
-        "1": "Streams und Kapitel",
-        "2": "Coverbild"
+        "1": "Streams",
+        "2": "Kapitel"
       }
     },
     "rotate": {
@@ -279,31 +279,11 @@
       "progressStarting": "Video-Kombination wird gestartet..."
     },
     "frames": {
-      "title": "Framegrabber",
-      "subtitle": "Scharfe Standbilder aufnehmen, Frames in Intervallen extrahieren oder einen Kontaktbogen erstellen.",
+      "title": "Kontaktbogen",
+      "subtitle": "Erstellen Sie eine gekachelte Übersicht mit gleichmäßig über das Video verteilten Frames.",
       "dialogSelect": "Wählen Sie eine Videodatei aus",
       "dropzoneTitle": "Ziehen Sie eine Videodatei per Drag & Drop hierher oder klicken Sie zum Durchsuchen",
       "dropzoneActive": "Video zum Laden ablegen",
-      "modesAria": "Extraktionsmodus",
-      "modeSingle": "Einzelbild",
-      "modeInterval": "Intervallsequenz",
-      "modeContactSheet": "Kontaktbogen",
-      "previewAlt": "Rahmen bei {{timestamp}}",
-      "previewUnavailable": "Vorschau nicht verfügbar",
-      "timestamp": "Zeitstempel",
-      "timestampRange": "{{current}} / {{duration}}",
-      "jumpStart": "Starten",
-      "jump25": "25 %",
-      "jump50": "50 %",
-      "jump75": "75 %",
-      "jumpEnd": "Ende",
-      "secLabel": "Sek.:",
-      "intervalEvery": "Erfassen Sie alle (Sekunden) 1 Bild.",
-      "intervalPreset": "{{n}}s",
-      "estimatedPrefix": "Geschätzte Ausgabe:",
-      "estimatedCount_one": "~{{count}} Bild gespeichert als",
-      "estimatedCount_other": "~{{count}} Bilder gespeichert als",
-      "largeExportHint": "(großer Export – erwägen Sie ein größeres Intervall)",
       "gridLayout": "Rasterlayout",
       "preset3x3": "3×3",
       "preset4x4": "4×4",
@@ -313,28 +293,15 @@
       "rows": "Zeilen:",
       "sheetSummary": "{{tiles}} Kacheln werden gleichmäßig über eine Breite von {{duration}} · ~{{width}}px verteilt",
       "resultSheet": "Kontaktbogen erstellt ({{count}} Kacheln)",
-      "resultInterval_one": "Extrahierter {{count}}-Frame",
-      "resultInterval_other": "Extrahierte {{count}} Frames",
-      "resultSingle": "Frame exportiert",
-      "bottomBarAria": "Frames exportieren",
-      "exportFrame": "Frame exportieren",
-      "exportToFolder": "In Ordner exportieren",
+      "bottomBarAria": "Kontaktbogen erstellen",
       "generateSheet": "Kontaktbogen erstellen",
       "formatPng": "PNG (verlustfrei)",
       "formatJpg": "JPG (Kompakt)",
       "formatWebp": "WebP (Modern)",
       "tileWidth": "Fliesenbreite",
       "tileWidthOption": "{{n}}px pro Kachel",
-      "maxWidth": "Maximale Breite",
-      "width1920": "1920px (1080p)",
-      "width1280": "1280px (720p)",
-      "width720": "720px",
-      "dialogFolder": "Wählen Sie einen Ordner für extrahierte Frames",
       "dialogSheet": "Kontaktbogen speichern",
-      "dialogFrame": "Extrahierten Frame speichern",
-      "progressSheet": "Die Erstellung des Kontaktbogens wird gestartet...",
-      "progressInterval": "Frame-Extraktion wird gestartet...",
-      "progressSingle": "Rahmen extrahieren..."
+      "progressSheet": "Die Erstellung des Kontaktbogens wird gestartet..."
     },
     "preview": {
       "title": "Vorschau-Ersteller",
@@ -369,7 +336,7 @@
     },
     "metadataUi": {
       "title": "Metadaten",
-      "subtitle": "Überprüfen und bearbeiten Sie Container-Tags, Stream-Eigenschaften, Kapitel und eingebettete Coverbilder ohne Neukodierung.",
+      "subtitle": "Container-Tags, Stream-Eigenschaften und Kapitel ohne Neukodierung prüfen und bearbeiten.",
       "resetTitle": "Nicht gespeicherte Metadatenänderungen verwerfen",
       "dialogSelect": "Wählen Sie eine Videodatei aus",
       "dropzoneDialog": "Wählen Sie eine Videodatei aus, um Metadaten zu bearbeiten",
@@ -379,33 +346,12 @@
       "tabContainer": "Container",
       "tabStreams": "Streams",
       "tabChapters": "Kapitel",
-      "tabCover": "Coverbild",
       "resultOverwritten": "Originaldatei aktualisiert",
       "resultNewFile": "Metadaten in neuer Datei gespeichert",
       "bottomBarAria": "Metadaten speichern",
       "dialogSave": "Speichern Sie das Video mit aktualisierten Metadaten",
       "progressOverwrite": "Metadaten werden geschrieben (Original überschrieben)...",
       "progressNewFile": "Metadaten in neue Datei schreiben...",
-      "cover": {
-        "title": "Coverbild und eingebettetes Poster",
-        "subtitle": "Hängen Sie das eingebettete Miniaturbild an, ersetzen oder entfernen Sie es (unterstützt von den Containern MP4, M4V, MOV und MKV).",
-        "previewAlt": "Vorschau des Coverbilder",
-        "emptyRemoved": "Abdeckung entfernt",
-        "emptyNone": "Kein Coverbild",
-        "statusLabel": "Status",
-        "statusReplace": "Wird einbetten: {{path}}",
-        "statusRemove": "Vorhandene Coverbilder werden beim Speichern entfernt.",
-        "statusKeep": "Eingebettetes Coverbild",
-        "statusKeepDims": "Eingebettetes Coverbild ({{w}}×{{h}})",
-        "statusCodec": "· {{codec}}",
-        "statusNone": "In dieser Datei ist kein Coverbild eingebettet.",
-        "replace": "Bild ersetzen",
-        "attach": "Bild anhängen",
-        "remove": "Abdeckung entfernen",
-        "revert": "Zurücksetzen",
-        "dialogSelect": "Wählen Sie das Coverbild aus",
-        "tauriRequired": "Führen Sie über `pnpm tauri dev` aus, um ein Coverbild auszuwählen."
-      },
       "chapters": {
         "title": "Kapitel",
         "subtitle": "Definieren Sie benannte Kapitelmarkierungen, die in den Videocontainer eingebettet sind.",
@@ -661,9 +607,6 @@
       "encoding": "Codieren und Kombinieren von {{count}}-Clips..."
     },
     "frames": {
-      "extracting": "Rahmen extrahieren...",
-      "extracted": "Frame extrahiert",
-      "extractingInterval": "Intervallbilder werden extrahiert...",
       "generatingSheet": "{{cols}}x{{rows}} Kontaktbogen wird erstellt..."
     },
     "preview": {
@@ -735,14 +678,9 @@
       "manifest": "Concat-Manifest konnte nicht geschrieben werden: {{error}}"
     },
     "frames": {
-      "intervalInvalid": "Das Intervall muss größer als 0 Sekunden sein.",
-      "noneExtracted": "Es wurden keine Frames extrahiert. Versuchen Sie es mit einem kleineren Intervall.",
-      "previewFailed": "Zu diesem Zeitstempel konnte kein Vorschaubild erfasst werden.",
       "noDurationSheet": "Die Videodauer für die Kontaktbogenerstellung konnte nicht ermittelt werden.",
       "gridBounds": "Rasterspalten und -zeilen müssen jeweils zwischen 1 und 10 liegen.",
       "tileWidthBounds": "Die Kachelbreite muss zwischen 80 und 1920 Pixel liegen.",
-      "createFolder": "Fehler beim Erstellen des Ausgabeordners „{{path}}“: {{error}}",
-      "outputMissing": "Ausgabebild wurde nicht erstellt: {{error}}",
       "sheetMissing": "Das Kontaktbogenbild wurde nicht erstellt: {{error}}"
     },
     "preview": {
@@ -756,10 +694,6 @@
       "outputMissing": "Vorschaudatei wurde nicht erstellt: {{error}}"
     },
     "metadata": {
-      "coverMissing": "Coverbild nicht gefunden: „{{path}}“",
-      "imageMissing": "Bilddatei nicht gefunden: „{{path}}“",
-      "imagePreview": "Bildvorschau konnte nicht gelesen werden: {{error}}",
-      "imageRead": "Bild konnte nicht gelesen werden: {{error}}",
       "ffprobeFailed": "ffprobe konnte die Videometadaten nicht lesen.",
       "chapterFile": "Kapitelmetadatendatei konnte nicht geschrieben werden: {{error}}"
     },
@@ -784,8 +718,6 @@
       "containerMismatch": "Der Ausgabecontainer (.{{output}}) muss dem Quellcontainer (.{{input}}) für einen verlustfreien Remux entsprechen."
     },
     "ffmpeg": {
-      "extractFrame": "FFmpeg ist beim Extrahieren des Frames fehlgeschlagen.",
-      "extractInterval": "FFmpeg ist beim Extrahieren von Intervallrahmen fehlgeschlagen.",
       "contactSheet": "FFmpeg ist beim Erstellen des Kontaktbogens fehlgeschlagen.",
       "createPreview": "FFmpeg ist beim Erstellen der Vorschau fehlgeschlagen.",
       "writeMetadata": "FFmpeg ist beim Schreiben von Metadaten fehlgeschlagen.",

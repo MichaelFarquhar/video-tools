@@ -58,13 +58,6 @@ async fn combine_videos(
 }
 
 #[tauri::command]
-async fn preview_frame(input_path: String, timestamp_secs: f64) -> Result<String, String> {
-    tauri::async_runtime::spawn_blocking(move || frames::preview_frame(&input_path, timestamp_secs))
-        .await
-        .map_err(|e| i18n::err_error("errors.taskFailed", e))?
-}
-
-#[tauri::command]
 async fn extract_frames(
     request: FrameExtractRequest,
     on_progress: Channel<ProgressUpdate>,
@@ -124,13 +117,6 @@ async fn save_video_metadata(
     })
     .await
     .map_err(|e| i18n::err_error("errors.taskFailed", e))?
-}
-
-#[tauri::command]
-async fn read_image_preview(path: String) -> Result<String, String> {
-    tauri::async_runtime::spawn_blocking(move || metadata::read_image_preview(&path))
-        .await
-        .map_err(|e| i18n::err_error("errors.taskFailed", e))?
 }
 
 #[tauri::command]
@@ -221,13 +207,11 @@ pub fn run() {
             probe_videos,
             plan_combine,
             combine_videos,
-            preview_frame,
             extract_frames,
             plan_preview,
             create_preview,
             read_video_metadata,
             save_video_metadata,
-            read_image_preview,
             analyze_rotation,
             preview_rotated_frame,
             rotate_video,

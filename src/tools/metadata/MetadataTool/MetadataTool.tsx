@@ -7,7 +7,6 @@ import {
   CheckCircle2,
   FilePlus2,
   FolderOpen,
-  Image as ImageIcon,
   Layers,
   Loader2,
   RefreshCw,
@@ -31,7 +30,6 @@ import {
 } from "../../../i18n/messages";
 import {
   type ChapterMetadata,
-  type CoverArtAction,
   type MetadataEntry,
   type ProgressUpdate,
   type SaveMetadataResult,
@@ -49,11 +47,10 @@ import { type SaveMode, resolveOutputDir } from "../../../lib/settings";
 import type { ToolProps } from "../../types";
 import { ChaptersPanel } from "../ChaptersPanel/ChaptersPanel";
 import { ContainerTagsPanel } from "../ContainerTagsPanel/ContainerTagsPanel";
-import { CoverArtPanel } from "../CoverArtPanel/CoverArtPanel";
 import { StreamsPanel } from "../StreamsPanel/StreamsPanel";
 import styles from "./MetadataTool.module.css";
 
-type MetadataTab = "container" | "streams" | "chapters" | "cover";
+type MetadataTab = "container" | "streams" | "chapters";
 
 function cloneMetadataState(meta: VideoMetadata) {
   return {
@@ -79,10 +76,6 @@ export function MetadataTool({ ffmpegStatus, settings }: ToolProps) {
   const [formatTags, setFormatTags] = useState<MetadataEntry[]>([]);
   const [streams, setStreams] = useState<StreamMetadata[]>([]);
   const [chapters, setChapters] = useState<ChapterMetadata[]>([]);
-  const [coverAction, setCoverAction] = useState<CoverArtAction>({
-    type: "keep",
-  });
-  const [coverPreviewUrl, setCoverPreviewUrl] = useState<string | null>(null);
 
   const [activeTab, setActiveTab] = useState<MetadataTab>("container");
   const [saveMode, setSaveMode] = useState<SaveMode>(settings.defaultSaveMode);
@@ -100,8 +93,6 @@ export function MetadataTool({ ffmpegStatus, settings }: ToolProps) {
     setFormatTags(cloned.formatTags);
     setStreams(cloned.streams);
     setChapters(cloned.chapters);
-    setCoverAction({ type: "keep" });
-    setCoverPreviewUrl(null);
   }, []);
 
   const loadVideo = useCallback(
@@ -149,8 +140,6 @@ export function MetadataTool({ ffmpegStatus, settings }: ToolProps) {
     setFormatTags([]);
     setStreams([]);
     setChapters([]);
-    setCoverAction({ type: "keep" });
-    setCoverPreviewUrl(null);
     setResult(null);
     setError(null);
   };
@@ -164,7 +153,6 @@ export function MetadataTool({ ffmpegStatus, settings }: ToolProps) {
 
   const hasChanges = useMemo(() => {
     if (!sourceMeta) return false;
-    if (coverAction.type !== "keep") return true;
     if (JSON.stringify(formatTags) !== JSON.stringify(sourceMeta.formatTags)) {
       return true;
     }
@@ -175,7 +163,7 @@ export function MetadataTool({ ffmpegStatus, settings }: ToolProps) {
       return true;
     }
     return false;
-  }, [sourceMeta, formatTags, streams, chapters, coverAction]);
+  }, [sourceMeta, formatTags, streams, chapters]);
 
   const handleSave = async () => {
     if (!video || !sourceMeta) return;
@@ -235,7 +223,6 @@ export function MetadataTool({ ffmpegStatus, settings }: ToolProps) {
               dispositions: s.dispositions,
             })),
           chapters,
-          coverArt: coverAction,
         },
         (update) => setProgress(update),
       );
@@ -388,21 +375,6 @@ export function MetadataTool({ ffmpegStatus, settings }: ToolProps) {
               <span>{t("tools.metadataUi.tabChapters")}</span>
               <span className={styles.tabCount}>{chapters.length}</span>
             </button>
-
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === "cover"}
-              className={`${styles.modeTab} ${activeTab === "cover" ? styles.modeTabActive : ""}`}
-              onClick={() => setActiveTab("cover")}
-              disabled={isSaving}
-            >
-              <ImageIcon size={14} />
-              <span>{t("tools.metadataUi.tabCover")}</span>
-              {(sourceMeta?.coverArt || coverAction.type === "replace") && (
-                <span className={styles.tabDot} aria-hidden="true" />
-              )}
-            </button>
           </div>
 
           <div className={styles.panelCard}>
@@ -428,20 +400,6 @@ export function MetadataTool({ ffmpegStatus, settings }: ToolProps) {
                 durationSecs={video.durationSecs}
                 disabled={isSaving}
                 onChange={setChapters}
-              />
-            )}
-
-            {activeTab === "cover" && (
-              <CoverArtPanel
-                existingCover={sourceMeta?.coverArt ?? null}
-                action={coverAction}
-                replacementPreviewUrl={coverPreviewUrl}
-                disabled={isSaving}
-                onChange={(nextAction, nextPreview) => {
-                  setCoverAction(nextAction);
-                  setCoverPreviewUrl(nextPreview);
-                }}
-                onError={setError}
               />
             )}
           </div>

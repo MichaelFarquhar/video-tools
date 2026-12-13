@@ -163,10 +163,10 @@
     },
     "tools": {
       "title": "Valores predeterminados de la herramienta",
-      "imageFormat": "Formato predeterminado del capturador de fotogramas",
-      "imageFormatHint": "Formato de imagen seleccionado al capturar fotogramas fijos o secuencias.",
+      "imageFormat": "Formato predeterminado de hoja de contactos",
+      "imageFormatHint": "Formato de imagen seleccionado al generar hojas de contactos.",
       "imageQuality": "JPG / WebP Calidad de exportación",
-      "imageQualityHint": "Calidad de compresión para fotogramas fijos y hojas de contactos con pérdida (60–100%).",
+      "imageQualityHint": "Calidad de compresión para exportaciones con pérdida de hojas de contactos (60–100 %).",
       "previewFormat": "Contenedor predeterminado del Creador de vista previa",
       "previewFormatHint": "Contenedor de salida seleccionado al crear vistas previas destacadas.",
       "preferLossless": "Prefiere la rotación sin pérdidas",
@@ -201,13 +201,13 @@
       }
     },
     "extract-frames": {
-      "name": "Capturador de fotogramas",
-      "tagline": "Fotogramas y hojas",
-      "description": "Capture fotogramas fijos, secuencias de intervalos u hojas de contactos en mosaico en resolución completa.",
+      "name": "Hoja de contactos",
+      "tagline": "Vista en mosaico",
+      "description": "Genere una hoja de contactos en mosaico con fotogramas muestreados uniformemente de un vídeo.",
       "highlights": {
-        "0": "Fotograma único",
-        "1": "Volcado de intervalo",
-        "2": "hoja de contactos"
+        "0": "Cuadrículas",
+        "1": "Muestreo uniforme",
+        "2": "Baldosas personalizadas"
       }
     },
     "preview-creator": {
@@ -222,12 +222,12 @@
     },
     "metadata": {
       "name": "Metadatos",
-      "tagline": "Etiquetas, flujos y carátulas",
-      "description": "Inspeccione y edite etiquetas del contenedor, metadatos de flujo, capítulos y carátulas incrustadas.",
+      "tagline": "Etiquetas, flujos y capítulos",
+      "description": "Inspeccione y edite etiquetas del contenedor, metadatos de flujos y capítulos.",
       "highlights": {
         "0": "Etiquetas del contenedor",
-        "1": "Flujos y capítulos",
-        "2": "Carátula"
+        "1": "Flujos",
+        "2": "Capítulos"
       }
     },
     "rotate": {
@@ -279,31 +279,11 @@
       "progressStarting": "Iniciando combinación de vídeo..."
     },
     "frames": {
-      "title": "Capturador de fotogramas",
-      "subtitle": "Capture fotogramas fijos nítidos, volque fotogramas en un intervalo o genere una cuadrícula de hojas de contactos.",
+      "title": "Hoja de contactos",
+      "subtitle": "Genere una vista general en mosaico con fotogramas muestreados uniformemente a lo largo del vídeo.",
       "dialogSelect": "Seleccione un archivo de vídeo",
       "dropzoneTitle": "Arrastre y suelte un archivo de vídeo aquí o haga clic para explorar",
       "dropzoneActive": "Suelta el vídeo para cargar",
-      "modesAria": "Modo de extracción",
-      "modeSingle": "Fotograma único",
-      "modeInterval": "Secuencia de intervalos",
-      "modeContactSheet": "hoja de contactos",
-      "previewAlt": "Fotograma en {{timestamp}}",
-      "previewUnavailable": "Vista previa no disponible",
-      "timestamp": "Marca de tiempo",
-      "timestampRange": "{{current}} / {{duration}}",
-      "jumpStart": "Comenzar",
-      "jump25": "25%",
-      "jump50": "50%",
-      "jump75": "75%",
-      "jumpEnd": "Fin",
-      "secLabel": "Segundo:",
-      "intervalEvery": "Captura 1 fotograma cada (segundos)",
-      "intervalPreset": "{{n}}s",
-      "estimatedPrefix": "Producción estimada:",
-      "estimatedCount_one": "~{{count}} imagen guardada como",
-      "estimatedCount_other": "~{{count}} imágenes guardadas como",
-      "largeExportHint": "(exportación grande; considere un intervalo mayor)",
       "gridLayout": "Diseño de cuadrícula",
       "preset3x3": "3×3",
       "preset4x4": "4×4",
@@ -313,28 +293,15 @@
       "rows": "Filas:",
       "sheetSummary": "{{tiles}} mosaicos muestreados uniformemente en {{duration}} · ~{{width}}px de ancho",
       "resultSheet": "Hoja de contactos creada (mosaicos {{count}})",
-      "resultInterval_one": "Cuadro {{count}} extraído",
-      "resultInterval_other": "Fotogramas {{count}} extraídos",
-      "resultSingle": "Fotograma exportado",
-      "bottomBarAria": "Exportar fotogramas",
-      "exportFrame": "Exportar fotograma",
-      "exportToFolder": "Exportar a carpeta",
+      "bottomBarAria": "Generar hoja de contactos",
       "generateSheet": "Generar hoja de contactos",
       "formatPng": "PNG (sin pérdidas)",
       "formatJpg": "JPG (Compacto)",
       "formatWebp": "WebP (moderno)",
       "tileWidth": "Ancho del mosaico",
       "tileWidthOption": "{{n}}px por mosaico",
-      "maxWidth": "Ancho máximo",
-      "width1920": "1920 píxeles (1080p)",
-      "width1280": "1280 píxeles (720p)",
-      "width720": "720px",
-      "dialogFolder": "Elija la carpeta para los fotogramas extraídos",
       "dialogSheet": "Guardar hoja de contactos",
-      "dialogFrame": "Guardar fotograma extraído",
-      "progressSheet": "Iniciando generación de hoja de contactos...",
-      "progressInterval": "Extracción del cuadro inicial...",
-      "progressSingle": "Extrayendo fotograma..."
+      "progressSheet": "Iniciando generación de hoja de contactos..."
     },
     "preview": {
       "title": "Creador de vista previa",
@@ -369,7 +336,7 @@
     },
     "metadataUi": {
       "title": "Metadatos",
-      "subtitle": "Inspeccione y edite etiquetas del contenedor, propiedades de flujo, capítulos y carátulas incrustadas sin volver a codificar.",
+      "subtitle": "Inspeccione y edite etiquetas del contenedor, propiedades de flujos y capítulos sin reencodear.",
       "resetTitle": "Descartar cambios de metadatos no guardados",
       "dialogSelect": "Seleccione un archivo de vídeo",
       "dropzoneDialog": "Seleccione un archivo de vídeo para editar metadatos",
@@ -379,33 +346,12 @@
       "tabContainer": "Contenedor",
       "tabStreams": "Flujos",
       "tabChapters": "Capítulos",
-      "tabCover": "Carátula",
       "resultOverwritten": "Archivo original actualizado",
       "resultNewFile": "Metadatos guardados en un archivo nuevo",
       "bottomBarAria": "Guardar metadatos",
       "dialogSave": "Guardar vídeo con metadatos actualizados",
       "progressOverwrite": "Escribiendo metadatos (sobrescribiendo el original)...",
       "progressNewFile": "Escribiendo metadatos en un archivo nuevo...",
-      "cover": {
-        "title": "Carátula y póster incrustado",
-        "subtitle": "Adjunte, reemplace o elimine la imagen en miniatura incrustada (compatible con los contenedores MP4, M4V, MOV y MKV).",
-        "previewAlt": "Vista previa de la carátula",
-        "emptyRemoved": "Carátula retirada",
-        "emptyNone": "Sin carátula",
-        "statusLabel": "Estado",
-        "statusReplace": "Incrustará: {{path}}",
-        "statusRemove": "La carátula existente se eliminará al guardar.",
-        "statusKeep": "Carátula incrustado",
-        "statusKeepDims": "Carátula incrustado ({{w}}×{{h}})",
-        "statusCodec": "· {{codec}}",
-        "statusNone": "No hay carátula incrustada en este archivo.",
-        "replace": "Reemplazar imagen",
-        "attach": "Adjuntar imagen",
-        "remove": "Quitar la carátula",
-        "revert": "Revertir",
-        "dialogSelect": "Seleccionar imagen de carátula",
-        "tauriRequired": "Ejecute a través de `pnpm tauri dev` para elegir una imagen de carátula."
-      },
       "chapters": {
         "title": "Capítulos",
         "subtitle": "Defina marcadores de capítulos con nombre incrustados en el contenedor de vídeo.",
@@ -661,9 +607,6 @@
       "encoding": "Codificación y combinación de clips {{count}}..."
     },
     "frames": {
-      "extracting": "Extrayendo fotograma...",
-      "extracted": "Fotograma extraído",
-      "extractingInterval": "Extrayendo fotogramas de intervalo...",
       "generatingSheet": "Generando hoja de contactos {{cols}}x{{rows}}..."
     },
     "preview": {
@@ -735,14 +678,9 @@
       "manifest": "No se pudo escribir el manifiesto de concat: {{error}}"
     },
     "frames": {
-      "intervalInvalid": "El intervalo debe ser mayor que 0 segundos.",
-      "noneExtracted": "No se extrajeron fotogramas. Pruebe con un intervalo más pequeño.",
-      "previewFailed": "No se pudo capturar un fotograma de vista previa en esa marca de tiempo.",
       "noDurationSheet": "No se pudo determinar la duración del vídeo para la generación de la hoja de contactos.",
       "gridBounds": "Las columnas y filas de la cuadrícula deben tener entre 1 y 10.",
       "tileWidthBounds": "El ancho del mosaico debe estar entre 80 y 1920 píxeles.",
-      "createFolder": "No se pudo crear la carpeta de salida '{{path}}': {{error}}",
-      "outputMissing": "La imagen de salida no fue creada: {{error}}",
       "sheetMissing": "No se creó la imagen de la hoja de contactos: {{error}}"
     },
     "preview": {
@@ -756,10 +694,6 @@
       "outputMissing": "El archivo de vista previa no se creó: {{error}}"
     },
     "metadata": {
-      "coverMissing": "Imagen de carátula no encontrada: '{{path}}'",
-      "imageMissing": "Archivo de imagen no encontrado: '{{path}}'",
-      "imagePreview": "No se pudo leer la vista previa de la imagen: {{error}}",
-      "imageRead": "No se pudo leer la imagen: {{error}}",
       "ffprobeFailed": "ffprobe no pudo leer los metadatos del vídeo.",
       "chapterFile": "No se pudo escribir el archivo de metadatos del capítulo: {{error}}"
     },
@@ -784,8 +718,6 @@
       "containerMismatch": "El contenedor de salida (.{{output}}) debe coincidir con el de origen (.{{input}}) para un remux sin pérdida."
     },
     "ffmpeg": {
-      "extractFrame": "FFmpeg falló al extraer el fotograma.",
-      "extractInterval": "FFmpeg falló al extraer fotogramas de intervalo.",
       "contactSheet": "FFmpeg falló al generar la hoja de contactos.",
       "createPreview": "FFmpeg falló al crear la vista previa.",
       "writeMetadata": "FFmpeg falló al escribir metadatos.",
