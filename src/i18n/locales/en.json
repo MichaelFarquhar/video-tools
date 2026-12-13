@@ -85,7 +85,6 @@
     "resetDefaultsTitle": "Restore all settings to default values",
     "language": {
       "sectionTitle": "Language",
-      "sectionDesc": "Choose the interface language. System default follows your operating system.",
       "label": "Display Language",
       "hint": "Applies immediately across the entire app.",
       "systemDefault": "System default",
@@ -93,7 +92,6 @@
     },
     "modules": {
       "sectionTitle": "Modules",
-      "sectionDesc": "Choose which tools appear in the sidebar and dashboard, and set their order.",
       "moveUp": "Move module up",
       "moveDown": "Move module down",
       "drag": "Drag to reorder {{name}}",
@@ -101,7 +99,6 @@
     },
     "engine": {
       "title": "FFmpeg Engine",
-      "desc": "Override system PATH detection if FFmpeg or FFprobe live in a custom folder.",
       "browserPreview": "Browser Preview Mode",
       "checking": "Checking FFmpeg...",
       "ready": "FFmpeg Ready",
@@ -122,7 +119,6 @@
     },
     "output": {
       "title": "Output & Files",
-      "desc": "Control where exported files default to and what happens when a job finishes.",
       "defaultFolder": "Default Output Folder",
       "defaultFolderHint": "Starting folder for save dialogs across all tools. Leave empty to use each source video's folder.",
       "folderPlaceholder": "Same folder as source video",
@@ -140,7 +136,6 @@
     },
     "encoding": {
       "title": "Encoding & Quality",
-      "desc": "Applies whenever Combine, Preview Creator, or Rotate Vertical re-encodes video or audio streams.",
       "preset": "H.264 Encoding Preset",
       "presetHint": "Slower presets produce smaller files at the same quality but take longer to encode.",
       "presets": {
@@ -168,7 +163,6 @@
     },
     "tools": {
       "title": "Tool Defaults",
-      "desc": "Initial options pre-selected when opening Frame Grabber, Preview Creator, and Rotate Vertical.",
       "imageFormat": "Frame Grabber Default Format",
       "imageFormatHint": "Image format selected when capturing still frames or sequences.",
       "imageQuality": "JPG / WebP Export Quality",

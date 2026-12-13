@@ -1,4 +1,10 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { open } from "@tauri-apps/plugin-dialog";
 import {
   AlertTriangle,
@@ -6,6 +12,7 @@ import {
   ArrowUp,
   Check,
   CheckCircle2,
+  ChevronDown,
   Cpu,
   FolderOpen,
   GripVertical,
@@ -97,6 +104,41 @@ function isDefaultSettings(current: AppSettings): boolean {
     current.autoCropBlackBars === DEFAULT_SETTINGS.autoCropBlackBars &&
     sameStringList(current.moduleOrder, DEFAULT_SETTINGS.moduleOrder) &&
     sameStringList(current.hiddenModules, DEFAULT_SETTINGS.hiddenModules)
+  );
+}
+
+interface SettingsSectionProps {
+  title: string;
+  icon: ReactNode;
+  children: ReactNode;
+}
+
+function SettingsSection({ title, icon, children }: SettingsSectionProps) {
+  const [open, setOpen] = useState(true);
+
+  return (
+    <div
+      className={`${styles.sectionCard}${open ? "" : ` ${styles.sectionCardCollapsed}`}`}
+    >
+      <button
+        type="button"
+        className={styles.sectionHeader}
+        aria-expanded={open}
+        onClick={() => setOpen((prev) => !prev)}
+      >
+        <div className={styles.sectionTitleGroup}>
+          <span className={styles.sectionIcon}>{icon}</span>
+          <h2 className={styles.sectionTitle}>{title}</h2>
+        </div>
+        <span
+          className={`${styles.sectionChevron}${open ? ` ${styles.sectionChevronOpen}` : ""}`}
+          aria-hidden="true"
+        >
+          <ChevronDown size={16} />
+        </span>
+      </button>
+      {open && <div className={styles.sectionBody}>{children}</div>}
+    </div>
   );
 }
 
@@ -431,23 +473,10 @@ export function SettingsView({
       )}
 
       {/* Section 1: Language */}
-      <div className={styles.sectionCard}>
-        <div className={styles.sectionHeader}>
-          <div className={styles.sectionTitleGroup}>
-            <span className={styles.sectionIcon}>
-              <Languages size={14} />
-            </span>
-            <div>
-              <h2 className={styles.sectionTitle}>
-                {t("settings.language.sectionTitle")}
-              </h2>
-              <p className={styles.sectionDesc}>
-                {t("settings.language.sectionDesc")}
-              </p>
-            </div>
-          </div>
-        </div>
-
+      <SettingsSection
+        title={t("settings.language.sectionTitle")}
+        icon={<Languages size={14} />}
+      >
         <div className={styles.settingList}>
           <div className={styles.settingRow}>
             <div className={styles.settingCopy}>
@@ -476,26 +505,13 @@ export function SettingsView({
             </select>
           </div>
         </div>
-      </div>
+      </SettingsSection>
 
       {/* Section 2: Modules */}
-      <div className={styles.sectionCard}>
-        <div className={styles.sectionHeader}>
-          <div className={styles.sectionTitleGroup}>
-            <span className={styles.sectionIcon}>
-              <LayoutList size={14} />
-            </span>
-            <div>
-              <h2 className={styles.sectionTitle}>
-                {t("settings.modules.sectionTitle")}
-              </h2>
-              <p className={styles.sectionDesc}>
-                {t("settings.modules.sectionDesc")}
-              </p>
-            </div>
-          </div>
-        </div>
-
+      <SettingsSection
+        title={t("settings.modules.sectionTitle")}
+        icon={<LayoutList size={14} />}
+      >
         <ul
           className={`${styles.moduleList} ${
             moduleDragIndex !== null ? styles.moduleListReordering : ""
@@ -592,24 +608,13 @@ export function SettingsView({
             );
           })}
         </ul>
-      </div>
+      </SettingsSection>
 
       {/* Section 3: FFmpeg Engine */}
-      <div className={styles.sectionCard}>
-        <div className={styles.sectionHeader}>
-          <div className={styles.sectionTitleGroup}>
-            <span className={styles.sectionIcon}>
-              <Terminal size={14} />
-            </span>
-            <div>
-              <h2 className={styles.sectionTitle}>
-                {t("settings.engine.title")}
-              </h2>
-              <p className={styles.sectionDesc}>{t("settings.engine.desc")}</p>
-            </div>
-          </div>
-        </div>
-
+      <SettingsSection
+        title={t("settings.engine.title")}
+        icon={<Terminal size={14} />}
+      >
         <div
           className={`${styles.statusBox} ${
             !inTauri || ffmpegStatus === null
@@ -769,24 +774,13 @@ export function SettingsView({
             </div>
           </div>
         </div>
-      </div>
+      </SettingsSection>
 
-      {/* Section 3: Output & Files */}
-      <div className={styles.sectionCard}>
-        <div className={styles.sectionHeader}>
-          <div className={styles.sectionTitleGroup}>
-            <span className={styles.sectionIcon}>
-              <HardDrive size={14} />
-            </span>
-            <div>
-              <h2 className={styles.sectionTitle}>
-                {t("settings.output.title")}
-              </h2>
-              <p className={styles.sectionDesc}>{t("settings.output.desc")}</p>
-            </div>
-          </div>
-        </div>
-
+      {/* Section 4: Output & Files */}
+      <SettingsSection
+        title={t("settings.output.title")}
+        icon={<HardDrive size={14} />}
+      >
         <div className={styles.settingList}>
           <div className={styles.settingRowStacked}>
             <div className={styles.settingCopy}>
@@ -913,26 +907,13 @@ export function SettingsView({
             </button>
           </div>
         </div>
-      </div>
+      </SettingsSection>
 
-      {/* Section 4: Encoding & Quality */}
-      <div className={styles.sectionCard}>
-        <div className={styles.sectionHeader}>
-          <div className={styles.sectionTitleGroup}>
-            <span className={styles.sectionIcon}>
-              <Cpu size={14} />
-            </span>
-            <div>
-              <h2 className={styles.sectionTitle}>
-                {t("settings.encoding.title")}
-              </h2>
-              <p className={styles.sectionDesc}>
-                {t("settings.encoding.desc")}
-              </p>
-            </div>
-          </div>
-        </div>
-
+      {/* Section 5: Encoding & Quality */}
+      <SettingsSection
+        title={t("settings.encoding.title")}
+        icon={<Cpu size={14} />}
+      >
         <div className={styles.settingList}>
           <div className={styles.settingRow}>
             <div className={styles.settingCopy}>
@@ -1029,24 +1010,13 @@ export function SettingsView({
             </div>
           </div>
         </div>
-      </div>
+      </SettingsSection>
 
-      {/* Section 5: Tool Defaults */}
-      <div className={styles.sectionCard}>
-        <div className={styles.sectionHeader}>
-          <div className={styles.sectionTitleGroup}>
-            <span className={styles.sectionIcon}>
-              <Sliders size={14} />
-            </span>
-            <div>
-              <h2 className={styles.sectionTitle}>
-                {t("settings.tools.title")}
-              </h2>
-              <p className={styles.sectionDesc}>{t("settings.tools.desc")}</p>
-            </div>
-          </div>
-        </div>
-
+      {/* Section 6: Tool Defaults */}
+      <SettingsSection
+        title={t("settings.tools.title")}
+        icon={<Sliders size={14} />}
+      >
         <div className={styles.settingList}>
           <div className={styles.settingRow}>
             <div className={styles.settingCopy}>
@@ -1188,7 +1158,7 @@ export function SettingsView({
             </button>
           </div>
         </div>
-      </div>
+      </SettingsSection>
     </section>
   );
 }

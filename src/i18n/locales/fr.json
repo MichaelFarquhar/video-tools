@@ -85,7 +85,6 @@
     "resetDefaultsTitle": "Restaurer tous les paramètres aux valeurs par défaut",
     "language": {
       "sectionTitle": "Langue",
-      "sectionDesc": "Choisissez la langue de l'interface. La valeur par défaut du système suit votre système d'exploitation.",
       "label": "Langue d'affichage",
       "hint": "S'applique immédiatement à l'ensemble de l'application.",
       "systemDefault": "Valeur par défaut du système",
@@ -93,7 +92,6 @@
     },
     "modules": {
       "sectionTitle": "Modules",
-      "sectionDesc": "Choisissez les outils affichés dans la barre latérale et le tableau de bord, ainsi que leur ordre.",
       "moveUp": "Déplacer le module vers le haut",
       "moveDown": "Déplacer le module vers le bas",
       "drag": "Glisser pour réordonner {{name}}",
@@ -101,7 +99,6 @@
     },
     "engine": {
       "title": "Moteur FFmpeg",
-      "desc": "Remplacez la détection PATH du système si FFmpeg ou FFprobe se trouve dans un dossier personnalisé.",
       "browserPreview": "Mode aperçu du navigateur",
       "checking": "Vérification de FFmpeg...",
       "ready": "FFmpeg prêt",
@@ -122,7 +119,6 @@
     },
     "output": {
       "title": "Sortie et fichiers",
-      "desc": "Contrôlez l'emplacement par défaut des fichiers exportés et ce qui se passe une fois la tâche terminée.",
       "defaultFolder": "Dossier de sortie par défaut",
       "defaultFolderHint": "Dossier de démarrage pour enregistrer les boîtes de dialogue dans tous les outils. Laissez vide pour utiliser le dossier de chaque vidéo source.",
       "folderPlaceholder": "Même dossier que la vidéo source",
@@ -140,7 +136,6 @@
     },
     "encoding": {
       "title": "Encodage et qualité",
-      "desc": "S’applique lorsque Combiner, Créateur d’aperçu ou Rotation verticale réencode des flux vidéo ou audio.",
       "preset": "Préréglage d’encodage H.264",
       "presetHint": "Les préréglages plus lents produisent des fichiers plus petits avec la même qualité mais prennent plus de temps à encoder.",
       "presets": {
@@ -168,7 +163,6 @@
     },
     "tools": {
       "title": "Paramètres par défaut des outils",
-      "desc": "Options initiales présélectionnées à l’ouverture de Capture d’image, Créateur d’aperçu et Rotation verticale.",
       "imageFormat": "Format par défaut de Capture d’image",
       "imageFormatHint": "Format d'image sélectionné lors de la capture d'images fixes ou de séquences.",
       "imageQuality": "JPG / WebP Qualité d'exportation",

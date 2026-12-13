@@ -85,7 +85,6 @@
     "resetDefaultsTitle": "Restaurar todas las configuraciones a los valores predeterminados",
     "language": {
       "sectionTitle": "Idioma",
-      "sectionDesc": "Elija el idioma de la interfaz. La configuración predeterminada del sistema sigue su sistema operativo.",
       "label": "Idioma de visualización",
       "hint": "Se aplica inmediatamente en toda la aplicación.",
       "systemDefault": "Valor predeterminado del sistema",
@@ -93,7 +92,6 @@
     },
     "modules": {
       "sectionTitle": "Módulos",
-      "sectionDesc": "Elija qué herramientas aparecen en la barra lateral y el panel, y defina su orden.",
       "moveUp": "Mover módulo hacia arriba",
       "moveDown": "Mover módulo hacia abajo",
       "drag": "Arrastrar para reordenar {{name}}",
@@ -101,7 +99,6 @@
     },
     "engine": {
       "title": "Motor de FFmpeg",
-      "desc": "Anule la detección del sistema PATH si FFmpeg o FFprobe se encuentran en una carpeta personalizada.",
       "browserPreview": "Modo de vista previa del navegador",
       "checking": "Comprobando FFmpeg...",
       "ready": "FFmpeg listo",
@@ -122,7 +119,6 @@
     },
     "output": {
       "title": "Salida y archivos",
-      "desc": "Controle dónde están predeterminados los archivos exportados y qué sucede cuando finaliza un trabajo.",
       "defaultFolder": "Carpeta de salida predeterminada",
       "defaultFolderHint": "Carpeta de inicio para guardar cuadros de diálogo en todas las herramientas. Déjelo vacío para usar la carpeta de cada vídeo fuente.",
       "folderPlaceholder": "Misma carpeta que el vídeo fuente.",
@@ -140,7 +136,6 @@
     },
     "encoding": {
       "title": "Codificación y calidad",
-      "desc": "Se aplica cuando Combinar, Creador de vista previa o Girar vertical vuelve a codificar flujos de vídeo o audio.",
       "preset": "Preajuste de codificación H.264",
       "presetHint": "Los ajustes preestablecidos más lentos producen archivos más pequeños con la misma calidad, pero tardan más en codificarse.",
       "presets": {
@@ -168,7 +163,6 @@
     },
     "tools": {
       "title": "Valores predeterminados de la herramienta",
-      "desc": "Opciones iniciales preseleccionadas al abrir Capturador de fotogramas, Creador de vista previa y Girar vertical.",
       "imageFormat": "Formato predeterminado del capturador de fotogramas",
       "imageFormatHint": "Formato de imagen seleccionado al capturar fotogramas fijos o secuencias.",
       "imageQuality": "JPG / WebP Calidad de exportación",

@@ -85,7 +85,6 @@
     "resetDefaultsTitle": "Setzen Sie alle Einstellungen auf die Standardwerte zurück",
     "language": {
       "sectionTitle": "Sprache",
-      "sectionDesc": "Wählen Sie die Sprache der Benutzeroberfläche. Der Systemstandard richtet sich nach Ihrem Betriebssystem.",
       "label": "Anzeigesprache",
       "hint": "Gilt sofort für die gesamte App.",
       "systemDefault": "Systemstandard",
@@ -93,7 +92,6 @@
     },
     "modules": {
       "sectionTitle": "Module",
-      "sectionDesc": "Wählen Sie, welche Tools in der Seitenleiste und im Dashboard erscheinen, und legen Sie ihre Reihenfolge fest.",
       "moveUp": "Modul nach oben verschieben",
       "moveDown": "Modul nach unten verschieben",
       "drag": "{{name}} zum Neuordnen ziehen",
@@ -101,7 +99,6 @@
     },
     "engine": {
       "title": "FFmpeg-Engine",
-      "desc": "Überschreiben Sie die PATH-Erkennung des Systems, wenn FFmpeg oder FFprobe in einem benutzerdefinierten Ordner gespeichert sind.",
       "browserPreview": "Browser-Vorschaumodus",
       "checking": "FFmpeg wird überprüft...",
       "ready": "FFmpeg bereit",
@@ -122,7 +119,6 @@
     },
     "output": {
       "title": "Ausgabe und Dateien",
-      "desc": "Steuern Sie, wohin exportierte Dateien standardmäßig verschoben werden und was passiert, wenn ein Auftrag abgeschlossen ist.",
       "defaultFolder": "Standardausgabeordner",
       "defaultFolderHint": "Startordner für Speicherdialoge aller Tools. Lassen Sie das Feld leer, um den Ordner jedes Quellvideos zu verwenden.",
       "folderPlaceholder": "Gleicher Ordner wie Quellvideo",
@@ -140,7 +136,6 @@
     },
     "encoding": {
       "title": "Kodierung und Qualität",
-      "desc": "Wird immer dann angewendet, wenn „Kombinieren“, „Vorschau erstellen“ oder „Vertikal drehen“ Video- oder Audiostreams neu kodiert.",
       "preset": "H.264-Kodierungsvoreinstellung",
       "presetHint": "Langsamere Voreinstellungen erzeugen kleinere Dateien bei gleicher Qualität, die Kodierung dauert jedoch länger.",
       "presets": {
@@ -168,7 +163,6 @@
     },
     "tools": {
       "title": "Werkzeugstandards",
-      "desc": "Vorausgewählte Optionen beim Öffnen von Framegrabber, Vorschau-Ersteller und Vertikal drehen.",
       "imageFormat": "Framegrabber-Standardformat",
       "imageFormatHint": "Beim Aufnehmen von Standbildern oder Sequenzen ausgewähltes Bildformat.",
       "imageQuality": "JPG / WebP Exportqualität",

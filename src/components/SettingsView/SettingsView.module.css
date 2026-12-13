@@ -3,7 +3,7 @@
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 28px;
   padding-bottom: 24px;
 }
 
@@ -79,24 +79,42 @@
 .sectionCard {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  padding: 18px;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
+  overflow: hidden;
 }
 
 .sectionHeader {
   display: flex;
+  width: 100%;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  margin: 0;
+  padding: 16px 18px;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--transition-base);
+}
+
+.sectionHeader:hover {
+  background: var(--color-surface-elevated);
+}
+
+.sectionCard:not(.sectionCardCollapsed) .sectionHeader {
+  border-bottom: 1px solid var(--color-border);
 }
 
 .sectionTitleGroup {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 10px;
+  min-width: 0;
 }
 
 .sectionIcon {
@@ -109,20 +127,33 @@
   background: var(--color-surface-elevated);
   border: 1px solid var(--color-border);
   color: var(--color-accent-hover);
-  margin-top: 1px;
 }
 
 .sectionTitle {
-  margin: 0 0 2px;
+  margin: 0;
   font-size: var(--font-size-lg);
   font-weight: var(--font-weight-semibold);
   color: var(--color-text);
 }
 
-.sectionDesc {
-  margin: 0;
-  font-size: var(--font-size-sm);
+.sectionChevron {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
   color: var(--color-text-muted);
+  transform: rotate(-90deg);
+  transition: transform var(--transition-base);
+}
+
+.sectionChevronOpen {
+  transform: rotate(0deg);
+}
+
+.sectionBody {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px 18px 18px;
 }
 
 .statusBox {
