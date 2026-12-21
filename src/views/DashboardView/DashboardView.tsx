@@ -2,20 +2,20 @@ import { LayoutGrid, Sparkles } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { FfmpegStatus } from "../../lib/ffmpeg";
 import type { ToolDefinition } from "../../tools/types";
-import { FfmpegBanner } from "../FfmpegBanner/FfmpegBanner";
-import styles from "./HomeDashboard.module.css";
+import { FfmpegBanner } from "../../components/FfmpegBanner/FfmpegBanner";
+import styles from "./DashboardView.module.css";
 
-interface HomeDashboardProps {
+interface DashboardViewProps {
   tools: ToolDefinition[];
   ffmpegStatus: FfmpegStatus | null;
   onSelectTool: (toolId: string) => void;
 }
 
-export function HomeDashboard({
+export function DashboardView({
   tools,
   ffmpegStatus,
   onSelectTool,
-}: HomeDashboardProps) {
+}: DashboardViewProps) {
   const { t } = useTranslation();
 
   return (

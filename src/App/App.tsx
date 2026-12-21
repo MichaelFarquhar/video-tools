@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { isTauri } from "@tauri-apps/api/core";
-import { ActivityView } from "../components/ActivityView/ActivityView";
-import { HomeDashboard } from "../components/HomeDashboard/HomeDashboard";
-import { SettingsView } from "../components/SettingsView/SettingsView";
+import { ActivityView } from "@views/ActivityView/ActivityView";
+import { DashboardView } from "@views/DashboardView/DashboardView";
+import { SettingsView } from "@views/SettingsView/SettingsView";
 import { Sidebar } from "../components/layout/Sidebar/Sidebar";
 import { type FfmpegStatus, checkFfmpeg } from "../lib/ffmpeg";
 import {
@@ -140,7 +140,7 @@ function App() {
             onRetryFfmpeg={() => void refreshFfmpeg()}
           />
         ) : (
-          <HomeDashboard
+          <DashboardView
             tools={visibleTools}
             ffmpegStatus={ffmpegStatus}
             onSelectTool={setActiveId}

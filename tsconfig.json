@@ -22,7 +22,8 @@
 
     /* Path aliases */
     "paths": {
-      "@hooks/*": ["./src/hooks/*"]
+      "@hooks/*": ["./src/hooks/*"],
+      "@views/*": ["./src/views/*"]
     }
   },
   "include": ["src"],
