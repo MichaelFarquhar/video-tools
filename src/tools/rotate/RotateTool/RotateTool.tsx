@@ -14,7 +14,6 @@ import {
   RotateCw,
   Save,
   Sparkles,
-  Trash2,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useCancellableAsync } from "@hooks/useCancellableAsync";
@@ -23,8 +22,10 @@ import { useVideoJob } from "@hooks/useVideoJob";
 import { FfmpegBanner } from "../../../components/FfmpegBanner/FfmpegBanner";
 import { BottomBar } from "../../../components/layout/BottomBar/BottomBar";
 import { ProgressBar } from "../../../components/ProgressBar/ProgressBar";
+import { SaveModeToggle } from "../../../components/SaveModeToggle/SaveModeToggle";
 import { VideoCard } from "../../../components/VideoCard/VideoCard";
 import { VideoDropzone } from "../../../components/VideoDropzone/VideoDropzone";
+import { VideoHeaderActions } from "../../../components/VideoHeaderActions/VideoHeaderActions";
 import {
   type RotateAnalysis,
   type RotateVideoResult,
@@ -233,26 +234,11 @@ export function RotateTool({ ffmpegStatus, settings }: ToolProps) {
         </div>
 
         {video && (
-          <div className={styles.headerActions}>
-            <button
-              type="button"
-              className={`${styles.btn} ${styles.btnSecondary}`}
-              onClick={() => void handleChangeVideo()}
-              disabled={isRotating || isLoading}
-            >
-              <RefreshCw size={15} />
-              <span>{t("common.changeVideo")}</span>
-            </button>
-            <button
-              type="button"
-              className={`${styles.btn} ${styles.btnGhost}`}
-              onClick={handleClear}
-              disabled={isRotating || isLoading}
-            >
-              <Trash2 size={15} />
-              <span>{t("common.clear")}</span>
-            </button>
-          </div>
+          <VideoHeaderActions
+            onChangeVideo={() => void handleChangeVideo()}
+            onClear={handleClear}
+            disabled={isRotating || isLoading}
+          />
         )}
       </header>
 
@@ -571,34 +557,11 @@ export function RotateTool({ ffmpegStatus, settings }: ToolProps) {
             </button>
           }
         >
-          <div
-            className={styles.saveModeToggle}
-            role="radiogroup"
-            aria-label={t("common.outputDestination")}
-          >
-            <button
-              type="button"
-              role="radio"
-              aria-checked={saveMode === "new_file"}
-              className={`${styles.saveModeBtn} ${saveMode === "new_file" ? styles.saveModeBtnActive : ""}`}
-              onClick={() => setSaveMode("new_file")}
-              disabled={isRotating}
-            >
-              <FilePlus2 size={14} />
-              <span>{t("common.saveAsNewFile")}</span>
-            </button>
-            <button
-              type="button"
-              role="radio"
-              aria-checked={saveMode === "overwrite"}
-              className={`${styles.saveModeBtn} ${saveMode === "overwrite" ? styles.saveModeBtnDanger : ""}`}
-              onClick={() => setSaveMode("overwrite")}
-              disabled={isRotating}
-            >
-              <Save size={14} />
-              <span>{t("common.overwriteOriginal")}</span>
-            </button>
-          </div>
+          <SaveModeToggle
+            value={saveMode}
+            onChange={setSaveMode}
+            disabled={isRotating}
+          />
 
           <span className={styles.bottomMeta}>
             {outputWidth}×{outputHeight}

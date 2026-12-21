@@ -1,0 +1,43 @@
+.saveModeToggle {
+  display: inline-flex;
+  gap: 4px;
+  padding: 3px;
+  border-radius: var(--radius);
+  background: var(--color-surface-recessed);
+  border: 1px solid var(--color-border);
+}
+
+.saveModeBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+  transition:
+    background var(--transition-base),
+    color var(--transition-base),
+    border-color var(--transition-base);
+}
+
+.saveModeBtn:hover:not(:disabled) {
+  color: var(--color-text);
+}
+
+.saveModeBtnActive {
+  background: var(--tool-soft-strong);
+  border-color: var(--tool-border);
+  color: var(--color-text);
+}
+
+.saveModeBtnDanger {
+  background: var(--color-warning-soft-md);
+  border-color: var(--color-warning-border);
+  color: var(--color-warning-text);
+}

@@ -20,6 +20,7 @@ import { useVideoJob } from "@hooks/useVideoJob";
 import { FfmpegBanner } from "../../../components/FfmpegBanner/FfmpegBanner";
 import { BottomBar } from "../../../components/layout/BottomBar/BottomBar";
 import { ProgressBar } from "../../../components/ProgressBar/ProgressBar";
+import { SaveModeToggle } from "../../../components/SaveModeToggle/SaveModeToggle";
 import { VideoCard } from "../../../components/VideoCard/VideoCard";
 import { VideoDropzone } from "../../../components/VideoDropzone/VideoDropzone";
 import {
@@ -423,34 +424,11 @@ export function MetadataTool({ ffmpegStatus, settings }: ToolProps) {
             </button>
           }
         >
-          <div
-            className={styles.saveModeToggle}
-            role="radiogroup"
-            aria-label={t("common.outputDestination")}
-          >
-            <button
-              type="button"
-              role="radio"
-              aria-checked={saveMode === "new_file"}
-              className={`${styles.saveModeBtn} ${saveMode === "new_file" ? styles.saveModeBtnActive : ""}`}
-              onClick={() => setSaveMode("new_file")}
-              disabled={isSaving}
-            >
-              <FilePlus2 size={14} />
-              <span>{t("common.saveAsNewFile")}</span>
-            </button>
-            <button
-              type="button"
-              role="radio"
-              aria-checked={saveMode === "overwrite"}
-              className={`${styles.saveModeBtn} ${saveMode === "overwrite" ? styles.saveModeBtnDanger : ""}`}
-              onClick={() => setSaveMode("overwrite")}
-              disabled={isSaving}
-            >
-              <Save size={14} />
-              <span>{t("common.overwriteOriginal")}</span>
-            </button>
-          </div>
+          <SaveModeToggle
+            value={saveMode}
+            onChange={setSaveMode}
+            disabled={isSaving}
+          />
         </BottomBar>
       )}
     </section>

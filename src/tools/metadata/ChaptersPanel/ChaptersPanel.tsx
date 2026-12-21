@@ -167,7 +167,7 @@ export function ChaptersPanel({
                   step={0.5}
                   value={chapter.startSecs}
                   onChange={(e) => {
-                    const v = Number(e.target.value);
+                    const v = e.currentTarget.valueAsNumber;
                     if (Number.isFinite(v) && v >= 0) {
                       handleUpdate(index, {
                         startSecs: v,
@@ -194,7 +194,7 @@ export function ChaptersPanel({
                   step={0.5}
                   value={chapter.endSecs}
                   onChange={(e) => {
-                    const v = Number(e.target.value);
+                    const v = e.currentTarget.valueAsNumber;
                     if (Number.isFinite(v) && v >= 0) {
                       handleUpdate(index, { endSecs: v });
                     }

@@ -6,8 +6,6 @@ import {
   Film,
   FolderOpen,
   Loader2,
-  RefreshCw,
-  Trash2,
   Volume2,
   VolumeX,
 } from "lucide-react";
@@ -20,6 +18,7 @@ import { BottomBar } from "../../../components/layout/BottomBar/BottomBar";
 import { ProgressBar } from "../../../components/ProgressBar/ProgressBar";
 import { VideoCard } from "../../../components/VideoCard/VideoCard";
 import { VideoDropzone } from "../../../components/VideoDropzone/VideoDropzone";
+import { VideoHeaderActions } from "../../../components/VideoHeaderActions/VideoHeaderActions";
 import { translateBackendError } from "../../../i18n/messages";
 import {
   type CreatePreviewResult,
@@ -177,26 +176,11 @@ export function PreviewCreatorTool({ ffmpegStatus, settings }: ToolProps) {
           <p className={styles.muted}>{t("tools.preview.subtitle")}</p>
         </div>
         {video && (
-          <div className={styles.headerActions}>
-            <button
-              type="button"
-              className={`${styles.btn} ${styles.btnSecondary}`}
-              onClick={() => void handleChangeVideo()}
-              disabled={isCreating}
-            >
-              <RefreshCw size={15} />
-              <span>{t("common.changeVideo")}</span>
-            </button>
-            <button
-              type="button"
-              className={`${styles.btn} ${styles.btnGhost}`}
-              onClick={handleClear}
-              disabled={isCreating}
-            >
-              <Trash2 size={15} />
-              <span>{t("common.clear")}</span>
-            </button>
-          </div>
+          <VideoHeaderActions
+            onChangeVideo={() => void handleChangeVideo()}
+            onClear={handleClear}
+            disabled={isCreating}
+          />
         )}
       </header>
 
@@ -236,7 +220,7 @@ export function PreviewCreatorTool({ ffmpegStatus, settings }: ToolProps) {
                     step={1}
                     value={totalDurationSecs}
                     onChange={(e) => {
-                      const v = Number(e.target.value);
+                      const v = e.currentTarget.valueAsNumber;
                       if (Number.isFinite(v) && v > 0) {
                         setTotalDurationSecs(v);
                         clearResult();
@@ -283,7 +267,7 @@ export function PreviewCreatorTool({ ffmpegStatus, settings }: ToolProps) {
                     step={0.5}
                     value={segmentDurationSecs}
                     onChange={(e) => {
-                      const v = Number(e.target.value);
+                      const v = e.currentTarget.valueAsNumber;
                       if (Number.isFinite(v) && v > 0) {
                         setSegmentDurationSecs(v);
                         clearResult();

@@ -7,8 +7,6 @@ import {
   FolderOpen,
   LayoutGrid,
   Loader2,
-  RefreshCw,
-  Trash2,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useSingleVideo } from "@hooks/useSingleVideo";
@@ -18,6 +16,7 @@ import { BottomBar } from "../../../components/layout/BottomBar/BottomBar";
 import { ProgressBar } from "../../../components/ProgressBar/ProgressBar";
 import { VideoCard } from "../../../components/VideoCard/VideoCard";
 import { VideoDropzone } from "../../../components/VideoDropzone/VideoDropzone";
+import { VideoHeaderActions } from "../../../components/VideoHeaderActions/VideoHeaderActions";
 import {
   type FrameExtractResult,
   type ImageFormat,
@@ -154,26 +153,11 @@ export function ExtractFramesTool({ ffmpegStatus, settings }: ToolProps) {
           <p className={styles.muted}>{t("tools.frames.subtitle")}</p>
         </div>
         {video && (
-          <div className={styles.headerActions}>
-            <button
-              type="button"
-              className={`${styles.btn} ${styles.btnSecondary}`}
-              onClick={() => void handleChangeVideo()}
-              disabled={isExtracting}
-            >
-              <RefreshCw size={15} />
-              <span>{t("common.changeVideo")}</span>
-            </button>
-            <button
-              type="button"
-              className={`${styles.btn} ${styles.btnGhost}`}
-              onClick={handleClear}
-              disabled={isExtracting}
-            >
-              <Trash2 size={15} />
-              <span>{t("common.clear")}</span>
-            </button>
-          </div>
+          <VideoHeaderActions
+            onChangeVideo={() => void handleChangeVideo()}
+            onClear={handleClear}
+            disabled={isExtracting}
+          />
         )}
       </header>
 
