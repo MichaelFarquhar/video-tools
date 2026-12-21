@@ -3,7 +3,6 @@ import {
   useLayoutEffect,
   useRef,
   useState,
-  type ReactNode,
 } from "react";
 import { open } from "@tauri-apps/plugin-dialog";
 import {
@@ -12,7 +11,6 @@ import {
   ArrowUp,
   Check,
   CheckCircle2,
-  ChevronDown,
   Cpu,
   FolderOpen,
   GripVertical,
@@ -28,6 +26,7 @@ import {
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
+import { usePointerReorder } from "@hooks/usePointerReorder";
 import {
   type LanguagePreference,
   getLanguagePreference,
@@ -48,6 +47,7 @@ import {
   getOrderedTools,
   normalizeModulePrefs,
 } from "../../tools/modulePrefs";
+import { SettingsSection } from "./SettingsSection";
 import styles from "./SettingsView.module.css";
 
 function sameStringList(a: string[], b: string[]): boolean {
@@ -107,41 +107,6 @@ function isDefaultSettings(current: AppSettings): boolean {
   );
 }
 
-interface SettingsSectionProps {
-  title: string;
-  icon: ReactNode;
-  children: ReactNode;
-}
-
-function SettingsSection({ title, icon, children }: SettingsSectionProps) {
-  const [open, setOpen] = useState(true);
-
-  return (
-    <div
-      className={`${styles.sectionCard}${open ? "" : ` ${styles.sectionCardCollapsed}`}`}
-    >
-      <button
-        type="button"
-        className={styles.sectionHeader}
-        aria-expanded={open}
-        onClick={() => setOpen((prev) => !prev)}
-      >
-        <div className={styles.sectionTitleGroup}>
-          <span className={styles.sectionIcon}>{icon}</span>
-          <h2 className={styles.sectionTitle}>{title}</h2>
-        </div>
-        <span
-          className={`${styles.sectionChevron}${open ? ` ${styles.sectionChevronOpen}` : ""}`}
-          aria-hidden="true"
-        >
-          <ChevronDown size={16} />
-        </span>
-      </button>
-      {open && <div className={styles.sectionBody}>{children}</div>}
-    </div>
-  );
-}
-
 export function SettingsView({
   settings,
   ffmpegStatus,
@@ -169,17 +134,9 @@ export function SettingsView({
 
   const savedTimerRef = useRef<number | null>(null);
   const sliderTimerRef = useRef<number | null>(null);
-  const moduleRowRefs = useRef<Map<string, HTMLLIElement>>(new Map());
   const modulePrevRectsRef = useRef<Map<string, DOMRect>>(new Map());
-  const moduleDragIndexRef = useRef<number | null>(null);
-  const moduleInsertIndexRef = useRef<number | null>(null);
   const moduleOrderRef = useRef<string[]>([]);
   const hiddenModulesRef = useRef<string[]>([]);
-  const [moduleDragIndex, setModuleDragIndex] = useState<number | null>(null);
-  /** Insertion slot 0..n (before item i, or after last when n). */
-  const [moduleInsertIndex, setModuleInsertIndex] = useState<number | null>(
-    null,
-  );
 
   useEffect(() => {
     setFfmpegDraft(settings.ffmpegPath);
@@ -334,16 +291,16 @@ export function SettingsView({
     });
   };
 
-  const resolveModuleInsertIndex = (clientY: number): number => {
-    const order = moduleOrderRef.current;
-    for (let i = 0; i < order.length; i++) {
-      const el = moduleRowRefs.current.get(order[i]);
-      if (!el) continue;
-      const rect = el.getBoundingClientRect();
-      if (clientY < rect.top + rect.height / 2) return i;
-    }
-    return order.length;
-  };
+  const {
+    dragIndex: moduleDragIndex,
+    targetIndex: moduleInsertIndex,
+    rowRefs: moduleRowRefs,
+    startReorder: startModuleReorder,
+  } = usePointerReorder<string>({
+    mode: "insert",
+    itemKeys: modulePrefs.moduleOrder,
+    onReorder: moveModuleToInsert,
+  });
 
   const toggleModuleVisibility = (toolId: string, visible: boolean) => {
     const hidden = new Set(hiddenModulesRef.current);
@@ -388,49 +345,7 @@ export function SettingsView({
     }
 
     modulePrevRectsRef.current = nextRects;
-  }, [moduleOrderKey]);
-
-  useEffect(() => {
-    if (moduleDragIndex === null) return;
-
-    const handlePointerMove = (e: PointerEvent) => {
-      const nextInsert = resolveModuleInsertIndex(e.clientY);
-      if (nextInsert !== moduleInsertIndexRef.current) {
-        moduleInsertIndexRef.current = nextInsert;
-        setModuleInsertIndex(nextInsert);
-      }
-    };
-
-    const handlePointerUp = () => {
-      const from = moduleDragIndexRef.current;
-      const insertAt = moduleInsertIndexRef.current;
-      moduleDragIndexRef.current = null;
-      moduleInsertIndexRef.current = null;
-      setModuleDragIndex(null);
-      setModuleInsertIndex(null);
-      if (from !== null && insertAt !== null) {
-        moveModuleToInsert(from, insertAt);
-      }
-    };
-
-    window.addEventListener("pointermove", handlePointerMove);
-    window.addEventListener("pointerup", handlePointerUp);
-    window.addEventListener("pointercancel", handlePointerUp);
-    return () => {
-      window.removeEventListener("pointermove", handlePointerMove);
-      window.removeEventListener("pointerup", handlePointerUp);
-      window.removeEventListener("pointercancel", handlePointerUp);
-    };
-  }, [moduleDragIndex]);
-
-  const startModuleReorder = (index: number, e: React.PointerEvent) => {
-    if (e.button !== 0) return;
-    e.preventDefault();
-    moduleDragIndexRef.current = index;
-    moduleInsertIndexRef.current = index;
-    setModuleDragIndex(index);
-    setModuleInsertIndex(index);
-  };
+  }, [moduleOrderKey, moduleRowRefs]);
 
   return (
     <section className={styles.view}>

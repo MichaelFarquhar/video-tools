@@ -1,5 +1,4 @@
 import { useCallback, useMemo, useState } from "react";
-import { isTauri } from "@tauri-apps/api/core";
 import { save } from "@tauri-apps/plugin-dialog";
 import { revealItemInDir } from "@tauri-apps/plugin-opener";
 import {
@@ -16,30 +15,22 @@ import {
   Trash2,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { useSingleVideo } from "@hooks/useSingleVideo";
+import { useVideoJob } from "@hooks/useVideoJob";
 import { FfmpegBanner } from "../../../components/FfmpegBanner/FfmpegBanner";
 import { BottomBar } from "../../../components/layout/BottomBar/BottomBar";
 import { ProgressBar } from "../../../components/ProgressBar/ProgressBar";
 import { VideoCard } from "../../../components/VideoCard/VideoCard";
-import {
-  VideoDropzone,
-  pickVideoFiles,
-} from "../../../components/VideoDropzone/VideoDropzone";
-import {
-  translateBackendError,
-  translateProgress,
-} from "../../../i18n/messages";
+import { VideoDropzone } from "../../../components/VideoDropzone/VideoDropzone";
 import {
   type ChapterMetadata,
   type MetadataEntry,
-  type ProgressUpdate,
   type SaveMetadataResult,
   type StreamMetadata,
-  type VideoInfo,
   type VideoMetadata,
   VIDEO_EXTENSIONS,
   fileStem,
   formatBytes,
-  probeVideos,
   readVideoMetadata,
   saveVideoMetadata,
 } from "../../../lib/ffmpeg";
@@ -69,8 +60,6 @@ function cloneMetadataState(meta: VideoMetadata) {
 
 export function MetadataTool({ ffmpegStatus, settings }: ToolProps) {
   const { t, i18n } = useTranslation();
-  const [video, setVideo] = useState<VideoInfo | null>(null);
-  const [sourceMeta, setSourceMeta] = useState<VideoMetadata | null>(null);
 
   // Editable draft state
   const [formatTags, setFormatTags] = useState<MetadataEntry[]>([]);
@@ -80,75 +69,45 @@ export function MetadataTool({ ffmpegStatus, settings }: ToolProps) {
   const [activeTab, setActiveTab] = useState<MetadataTab>("container");
   const [saveMode, setSaveMode] = useState<SaveMode>(settings.defaultSaveMode);
 
-  // Status state
-  const [isLoading, setIsLoading] = useState(false);
-  const [isSaving, setIsSaving] = useState(false);
-  const [progress, setProgress] = useState<ProgressUpdate | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [result, setResult] = useState<SaveMetadataResult | null>(null);
+  const job = useVideoJob<SaveMetadataResult>({
+    autoRevealOutput: settings.autoRevealOutput,
+  });
 
   const applyLoadedMetadata = useCallback((meta: VideoMetadata) => {
-    setSourceMeta(meta);
     const cloned = cloneMetadataState(meta);
     setFormatTags(cloned.formatTags);
     setStreams(cloned.streams);
     setChapters(cloned.chapters);
   }, []);
 
-  const loadVideo = useCallback(
-    async (paths: string[]) => {
-      const first = paths[0];
-      if (!first) return;
-      setError(null);
-      setResult(null);
-      setIsLoading(true);
-      try {
-        const [[probed], meta] = await Promise.all([
-          probeVideos([first]),
-          readVideoMetadata(first),
-        ]);
-        if (probed) {
-          setVideo(probed);
-        }
-        applyLoadedMetadata(meta);
-      } catch (err) {
-        setError(translateBackendError(t, err));
-      } finally {
-        setIsLoading(false);
-      }
+  const {
+    video,
+    extra: sourceMeta,
+    isLoading,
+    loadFromPaths: loadVideo,
+    pickNewVideo: handleChangeVideo,
+    refresh: refreshVideo,
+    clear: handleClear,
+  } = useSingleVideo<VideoMetadata>({
+    dialogTitle: t("tools.metadataUi.dialogSelect"),
+    analyze: readVideoMetadata,
+    onBeforeLoad: job.reset,
+    onLoaded: (_probed, meta) => {
+      applyLoadedMetadata(meta);
     },
-    [applyLoadedMetadata, t],
-  );
-
-  const handleChangeVideo = async () => {
-    if (!isTauri()) {
-      setError(t("errors.tauriRequired"));
-      return;
-    }
-    const paths = await pickVideoFiles({
-      multiple: false,
-      title: t("tools.metadataUi.dialogSelect"),
-    });
-    if (paths && paths.length > 0) {
-      await loadVideo(paths);
-    }
-  };
-
-  const handleClear = () => {
-    setVideo(null);
-    setSourceMeta(null);
-    setFormatTags([]);
-    setStreams([]);
-    setChapters([]);
-    setResult(null);
-    setError(null);
-  };
+    onClear: () => {
+      setFormatTags([]);
+      setStreams([]);
+      setChapters([]);
+      job.reset();
+    },
+    onError: job.setError,
+  });
 
   const handleReset = () => {
     if (!sourceMeta) return;
     applyLoadedMetadata(sourceMeta);
-    setResult(null);
-    setError(null);
+    job.reset();
   };
 
   const hasChanges = useMemo(() => {
@@ -167,8 +126,7 @@ export function MetadataTool({ ffmpegStatus, settings }: ToolProps) {
 
   const handleSave = async () => {
     if (!video || !sourceMeta) return;
-    setError(null);
-    setResult(null);
+    job.reset();
 
     let outputPath: string | null = null;
     const overwrite = saveMode === "overwrite";
@@ -200,58 +158,48 @@ export function MetadataTool({ ffmpegStatus, settings }: ToolProps) {
       if (!outputPath) return;
     }
 
-    setIsSaving(true);
-    setProgress({
-      percent: 0,
-      code: overwrite
-        ? "tools.metadataUi.progressOverwrite"
-        : "tools.metadataUi.progressNewFile",
-    });
-
-    try {
-      const res = await saveVideoMetadata(
-        {
-          inputPath: video.path,
-          outputPath,
-          overwrite,
-          formatTags: formatTags.filter((tag) => tag.key.trim() !== ""),
-          streams: streams
-            .filter((s) => !s.isAttachedPic)
-            .map((s) => ({
-              index: s.index,
-              tags: s.tags.filter((tag) => tag.key.trim() !== ""),
-              dispositions: s.dispositions,
-            })),
-          chapters,
-        },
-        (update) => setProgress(update),
-      );
-
-      setResult(res);
-      if (settings.autoRevealOutput) {
-        void revealItemInDir(res.outputPath);
-      }
-
-      // Refresh metadata from disk after overwriting so the editor stays in sync
-      if (res.overwritten) {
-        try {
-          const [[probed], refreshedMeta] = await Promise.all([
-            probeVideos([res.outputPath]),
-            readVideoMetadata(res.outputPath),
-          ]);
-          if (probed) setVideo(probed);
-          applyLoadedMetadata(refreshedMeta);
-        } catch {
-          // Keep result banner even if refresh fails
+    await job.run({
+      initialProgress: {
+        percent: 0,
+        code: overwrite
+          ? "tools.metadataUi.progressOverwrite"
+          : "tools.metadataUi.progressNewFile",
+      },
+      task: (onProgress) =>
+        saveVideoMetadata(
+          {
+            inputPath: video.path,
+            outputPath,
+            overwrite,
+            formatTags: formatTags.filter((tag) => tag.key.trim() !== ""),
+            streams: streams
+              .filter((s) => !s.isAttachedPic)
+              .map((s) => ({
+                index: s.index,
+                tags: s.tags.filter((tag) => tag.key.trim() !== ""),
+                dispositions: s.dispositions,
+              })),
+            chapters,
+          },
+          onProgress,
+        ),
+      onSuccess: async (res) => {
+        // Refresh metadata from disk after overwriting so the editor stays in sync
+        if (res.overwritten) {
+          await refreshVideo(res.outputPath);
         }
-      }
-    } catch (err) {
-      setError(translateBackendError(t, err));
-    } finally {
-      setIsSaving(false);
-      setProgress(null);
-    }
+      },
+    });
   };
+
+  const {
+    isRunning: isSaving,
+    progress,
+    progressText,
+    error,
+    result,
+    setError,
+  } = job;
 
   const editableStreamCount = streams.filter((s) => !s.isAttachedPic).length;
   const populatedTagCount = formatTags.filter(
@@ -263,8 +211,6 @@ export function MetadataTool({ ffmpegStatus, settings }: ToolProps) {
     !isLoading &&
     !isSaving &&
     ffmpegStatus?.available !== false;
-
-  const progressText = progress ? translateProgress(t, progress) : null;
 
   return (
     <section className={styles.toolView}>

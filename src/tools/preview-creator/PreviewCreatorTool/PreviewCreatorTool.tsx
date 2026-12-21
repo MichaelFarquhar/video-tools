@@ -1,5 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
-import { isTauri } from "@tauri-apps/api/core";
+import { useState } from "react";
 import { save } from "@tauri-apps/plugin-dialog";
 import { revealItemInDir } from "@tauri-apps/plugin-opener";
 import {
@@ -13,30 +12,24 @@ import {
   VolumeX,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { useCancellableAsync } from "@hooks/useCancellableAsync";
+import { useSingleVideo } from "@hooks/useSingleVideo";
+import { useVideoJob } from "@hooks/useVideoJob";
 import { FfmpegBanner } from "../../../components/FfmpegBanner/FfmpegBanner";
 import { BottomBar } from "../../../components/layout/BottomBar/BottomBar";
 import { ProgressBar } from "../../../components/ProgressBar/ProgressBar";
 import { VideoCard } from "../../../components/VideoCard/VideoCard";
-import {
-  VideoDropzone,
-  pickVideoFiles,
-} from "../../../components/VideoDropzone/VideoDropzone";
-import {
-  translateBackendError,
-  translateProgress,
-} from "../../../i18n/messages";
+import { VideoDropzone } from "../../../components/VideoDropzone/VideoDropzone";
+import { translateBackendError } from "../../../i18n/messages";
 import {
   type CreatePreviewResult,
   type PreviewPlan,
-  type ProgressUpdate,
-  type VideoInfo,
   createPreview,
   fileStem,
   formatBytes,
   formatDuration,
   formatTimestamp,
   planPreview,
-  probeVideos,
 } from "../../../lib/ffmpeg";
 import { type PreviewFormat, resolveOutputDir } from "../../../lib/settings";
 import type { ToolProps } from "../../types";
@@ -53,7 +46,6 @@ const OUTPUT_FORMATS = [
 
 export function PreviewCreatorTool({ ffmpegStatus, settings }: ToolProps) {
   const { t, i18n } = useTranslation();
-  const [video, setVideo] = useState<VideoInfo | null>(null);
   const [totalDurationSecs, setTotalDurationSecs] = useState<number>(15);
   const [segmentDurationSecs, setSegmentDurationSecs] = useState<number>(3);
   const [outputFormat, setOutputFormat] = useState<PreviewFormat>(
@@ -61,98 +53,61 @@ export function PreviewCreatorTool({ ffmpegStatus, settings }: ToolProps) {
   );
   const [includeAudio, setIncludeAudio] = useState<boolean>(true);
 
-  const [plan, setPlan] = useState<PreviewPlan | null>(null);
-  const [planError, setPlanError] = useState<string | null>(null);
+  const job = useVideoJob<CreatePreviewResult>({
+    autoRevealOutput: settings.autoRevealOutput,
+  });
 
-  const [isProbing, setIsProbing] = useState(false);
-  const [isCreating, setIsCreating] = useState(false);
-  const [progress, setProgress] = useState<ProgressUpdate | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [result, setResult] = useState<CreatePreviewResult | null>(null);
-
-  const loadVideo = useCallback(async (paths: string[]) => {
-    const first = paths[0];
-    if (!first) return;
-    setError(null);
-    setResult(null);
-    setPlan(null);
-    setPlanError(null);
-    setIsProbing(true);
-    try {
-      const [probed] = await probeVideos([first]);
-      if (probed) {
-        setVideo(probed);
-        const dur = probed.durationSecs;
-        if (dur && dur > 0) {
-          const defaultTotal = dur >= 15 ? 15 : Math.max(1, Math.floor(dur));
-          const defaultSeg = defaultTotal >= 3 ? 3 : Math.max(0.5, Number((defaultTotal / 3).toFixed(1)));
-          setTotalDurationSecs(defaultTotal);
-          setSegmentDurationSecs(defaultSeg);
-        }
-        setIncludeAudio(probed.audioCodec !== null);
+  const {
+    video,
+    isLoading: isProbing,
+    loadFromPaths: loadVideo,
+    pickNewVideo: handleChangeVideo,
+    clear: handleClear,
+  } = useSingleVideo({
+    dialogTitle: t("tools.preview.dialogSelect"),
+    onBeforeLoad: job.reset,
+    onLoaded: (probed) => {
+      if (!probed) return;
+      const dur = probed.durationSecs;
+      if (dur && dur > 0) {
+        const defaultTotal = dur >= 15 ? 15 : Math.max(1, Math.floor(dur));
+        const defaultSeg =
+          defaultTotal >= 3
+            ? 3
+            : Math.max(0.5, Number((defaultTotal / 3).toFixed(1)));
+        setTotalDurationSecs(defaultTotal);
+        setSegmentDurationSecs(defaultSeg);
       }
-    } catch (err) {
-      setError(translateBackendError(t, err));
-    } finally {
-      setIsProbing(false);
-    }
-  }, [t]);
+      setIncludeAudio(probed.audioCodec !== null);
+    },
+    onClear: job.reset,
+    onError: job.setError,
+  });
+
+  const sourceDuration = video?.durationSecs ?? 0;
+  const hasValidDuration = Boolean(video && sourceDuration > 0);
 
   // Recompute preview segment plan in Rust whenever video or durations change
-  useEffect(() => {
-    const dur = video?.durationSecs;
-    if (!video || !dur || dur <= 0) {
-      setPlan(null);
-      setPlanError(video ? t("tools.preview.noDuration") : null);
-      return;
-    }
+  const { data: plan, error: rawPlanError } = useCancellableAsync<PreviewPlan>(
+    {
+      enabled: hasValidDuration,
+      fetcher: () =>
+        planPreview(sourceDuration, totalDurationSecs, segmentDurationSecs),
+    },
+    [video, sourceDuration, totalDurationSecs, segmentDurationSecs],
+  );
 
-    let cancelled = false;
-    planPreview(dur, totalDurationSecs, segmentDurationSecs)
-      .then((nextPlan) => {
-        if (!cancelled) {
-          setPlan(nextPlan);
-          setPlanError(null);
-        }
-      })
-      .catch((err) => {
-        if (!cancelled) {
-          setPlan(null);
-          setPlanError(translateBackendError(t, err));
-        }
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [video, totalDurationSecs, segmentDurationSecs, t]);
-
-  const handleChangeVideo = async () => {
-    if (!isTauri()) {
-      setError(t("errors.tauriRequired"));
-      return;
-    }
-    const paths = await pickVideoFiles({
-      multiple: false,
-      title: t("tools.preview.dialogSelect"),
-    });
-    if (paths && paths.length > 0) {
-      await loadVideo(paths);
-    }
-  };
-
-  const handleClear = () => {
-    setVideo(null);
-    setPlan(null);
-    setPlanError(null);
-    setResult(null);
-    setError(null);
-  };
+  const planError = !video
+    ? null
+    : !hasValidDuration
+      ? t("tools.preview.noDuration")
+      : rawPlanError
+        ? translateBackendError(t, rawPlanError)
+        : null;
 
   const handleCreatePreview = async () => {
     if (!video || !plan) return;
-    setError(null);
-    setResult(null);
+    job.reset();
 
     const baseDir = resolveOutputDir(settings, video.path);
     const stem = fileStem(video.path);
@@ -173,32 +128,32 @@ export function PreviewCreatorTool({ ffmpegStatus, settings }: ToolProps) {
     });
     if (!outputPath) return;
 
-    setIsCreating(true);
-    setProgress({ percent: 0, code: "tools.preview.progressStarting" });
-    try {
-      const res = await createPreview(
-        {
-          inputPath: video.path,
-          outputPath,
-          totalDurationSecs,
-          segmentDurationSecs,
-          includeAudio: hasAudio && includeAudio,
-        },
-        (update) => setProgress(update),
-      );
-      setResult(res);
-      if (settings.autoRevealOutput) {
-        void revealItemInDir(res.outputPath);
-      }
-    } catch (err) {
-      setError(translateBackendError(t, err));
-    } finally {
-      setIsCreating(false);
-      setProgress(null);
-    }
+    await job.run({
+      initialProgress: { percent: 0, code: "tools.preview.progressStarting" },
+      task: (onProgress) =>
+        createPreview(
+          {
+            inputPath: video.path,
+            outputPath,
+            totalDurationSecs,
+            segmentDurationSecs,
+            includeAudio: hasAudio && includeAudio,
+          },
+          onProgress,
+        ),
+    });
   };
 
-  const sourceDuration = video?.durationSecs ?? 0;
+  const {
+    isRunning: isCreating,
+    progress,
+    progressText,
+    error,
+    result,
+    setError,
+    clearResult,
+  } = job;
+
   const hasAudio = video?.audioCodec !== null;
 
   const canCreate =
@@ -208,8 +163,6 @@ export function PreviewCreatorTool({ ffmpegStatus, settings }: ToolProps) {
     !isCreating &&
     !isProbing &&
     ffmpegStatus?.available !== false;
-
-  const progressText = progress ? translateProgress(t, progress) : null;
 
   return (
     <section className={styles.toolView}>
@@ -286,7 +239,7 @@ export function PreviewCreatorTool({ ffmpegStatus, settings }: ToolProps) {
                       const v = Number(e.target.value);
                       if (Number.isFinite(v) && v > 0) {
                         setTotalDurationSecs(v);
-                        setResult(null);
+                        clearResult();
                       }
                     }}
                     disabled={isCreating}
@@ -299,7 +252,7 @@ export function PreviewCreatorTool({ ffmpegStatus, settings }: ToolProps) {
                         className={`${styles.chipBtn} ${totalDurationSecs === sec ? styles.chipBtnActive : ""}`}
                         onClick={() => {
                           setTotalDurationSecs(sec);
-                          setResult(null);
+                          clearResult();
                         }}
                         disabled={
                           isCreating ||
@@ -333,7 +286,7 @@ export function PreviewCreatorTool({ ffmpegStatus, settings }: ToolProps) {
                       const v = Number(e.target.value);
                       if (Number.isFinite(v) && v > 0) {
                         setSegmentDurationSecs(v);
-                        setResult(null);
+                        clearResult();
                       }
                     }}
                     disabled={isCreating}
@@ -346,7 +299,7 @@ export function PreviewCreatorTool({ ffmpegStatus, settings }: ToolProps) {
                         className={`${styles.chipBtn} ${segmentDurationSecs === sec ? styles.chipBtnActive : ""}`}
                         onClick={() => {
                           setSegmentDurationSecs(sec);
-                          setResult(null);
+                          clearResult();
                         }}
                         disabled={isCreating || sec > totalDurationSecs}
                       >

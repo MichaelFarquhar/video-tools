@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 import { isTauri } from "@tauri-apps/api/core";
 import { save } from "@tauri-apps/plugin-dialog";
 import { revealItemInDir } from "@tauri-apps/plugin-opener";
@@ -17,30 +17,23 @@ import {
   Trash2,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { useCancellableAsync } from "@hooks/useCancellableAsync";
+import { useSingleVideo } from "@hooks/useSingleVideo";
+import { useVideoJob } from "@hooks/useVideoJob";
 import { FfmpegBanner } from "../../../components/FfmpegBanner/FfmpegBanner";
 import { BottomBar } from "../../../components/layout/BottomBar/BottomBar";
 import { ProgressBar } from "../../../components/ProgressBar/ProgressBar";
 import { VideoCard } from "../../../components/VideoCard/VideoCard";
+import { VideoDropzone } from "../../../components/VideoDropzone/VideoDropzone";
 import {
-  VideoDropzone,
-  pickVideoFiles,
-} from "../../../components/VideoDropzone/VideoDropzone";
-import {
-  translateBackendError,
-  translateProgress,
-} from "../../../i18n/messages";
-import {
-  type ProgressUpdate,
   type RotateAnalysis,
   type RotateVideoResult,
   type RotationAngle,
-  type VideoInfo,
   VIDEO_EXTENSIONS,
   analyzeRotation,
   fileStem,
   formatBytes,
   previewRotatedFrame,
-  probeVideos,
   rotateVideo,
 } from "../../../lib/ffmpeg";
 import { type SaveMode, resolveOutputDir } from "../../../lib/settings";
@@ -71,8 +64,6 @@ const ROTATION_OPTIONS = [
 
 export function RotateTool({ ffmpegStatus, settings }: ToolProps) {
   const { t, i18n } = useTranslation();
-  const [video, setVideo] = useState<VideoInfo | null>(null);
-  const [analysis, setAnalysis] = useState<RotateAnalysis | null>(null);
 
   const [rotation, setRotation] = useState<RotationAngle>("cw90");
   const [removeBlackBars, setRemoveBlackBars] = useState(
@@ -81,32 +72,24 @@ export function RotateTool({ ffmpegStatus, settings }: ToolProps) {
   const [lossless, setLossless] = useState(settings.preferLosslessRotate);
   const [saveMode, setSaveMode] = useState<SaveMode>(settings.defaultSaveMode);
 
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
-  const [isPreviewLoading, setIsPreviewLoading] = useState(false);
+  const job = useVideoJob<RotateVideoResult>({
+    autoRevealOutput: settings.autoRevealOutput,
+  });
 
-  const [isLoading, setIsLoading] = useState(false);
-  const [isRotating, setIsRotating] = useState(false);
-  const [progress, setProgress] = useState<ProgressUpdate | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [result, setResult] = useState<RotateVideoResult | null>(null);
-
-  const loadVideo = useCallback(async (paths: string[]) => {
-    const first = paths[0];
-    if (!first) return;
-    setError(null);
-    setResult(null);
-    setPreviewUrl(null);
-    setIsLoading(true);
-    try {
-      const [[probed], nextAnalysis] = await Promise.all([
-        probeVideos([first]),
-        analyzeRotation(first),
-      ]);
-      if (probed) {
-        setVideo(probed);
-      }
+  const {
+    video,
+    extra: analysis,
+    isLoading,
+    loadFromPaths: loadVideo,
+    pickNewVideo: handleChangeVideo,
+    refresh: refreshVideo,
+    clear: handleClear,
+  } = useSingleVideo<RotateAnalysis>({
+    dialogTitle: t("tools.rotateUi.dialogSelect"),
+    analyze: analyzeRotation,
+    onBeforeLoad: job.reset,
+    onLoaded: (_probed, nextAnalysis) => {
       const shouldCrop = nextAnalysis.hasBlackBars && settings.autoCropBlackBars;
-      setAnalysis(nextAnalysis);
       setRotation("cw90");
       setRemoveBlackBars(shouldCrop);
       setLossless(
@@ -114,71 +97,34 @@ export function RotateTool({ ffmpegStatus, settings }: ToolProps) {
           nextAnalysis.losslessSupported &&
           !shouldCrop,
       );
-    } catch (err) {
-      setError(translateBackendError(t, err));
-    } finally {
-      setIsLoading(false);
-    }
-  }, [settings.autoCropBlackBars, settings.preferLosslessRotate, t]);
+    },
+    onClear: job.reset,
+    onError: job.setError,
+  });
 
   const activeCrop =
     removeBlackBars && analysis?.detectedCrop ? analysis.detectedCrop : null;
 
   // Render an exact FFmpeg preview frame whenever rotation or black-bar crop changes
-  useEffect(() => {
-    if (!video || !analysis || !isTauri()) return;
-    let cancelled = false;
-    setIsPreviewLoading(true);
-
-    const timer = window.setTimeout(() => {
-      previewRotatedFrame({
-        inputPath: video.path,
-        rotation,
-        crop: activeCrop,
-      })
-        .then((url) => {
-          if (!cancelled) setPreviewUrl(url);
-        })
-        .catch(() => {
-          // Keep last valid preview if frame capture fails
-        })
-        .finally(() => {
-          if (!cancelled) setIsPreviewLoading(false);
-        });
-    }, 80);
-
-    return () => {
-      cancelled = true;
-      window.clearTimeout(timer);
-    };
-  }, [video, analysis, rotation, activeCrop]);
-
-  const handleChangeVideo = async () => {
-    if (!isTauri()) {
-      setError(t("errors.tauriRequired"));
-      return;
-    }
-    const paths = await pickVideoFiles({
-      multiple: false,
-      title: t("tools.rotateUi.dialogSelect"),
-    });
-    if (paths && paths.length > 0) {
-      await loadVideo(paths);
-    }
-  };
-
-  const handleClear = () => {
-    setVideo(null);
-    setAnalysis(null);
-    setPreviewUrl(null);
-    setResult(null);
-    setError(null);
-  };
+  const { data: previewUrl, isLoading: isPreviewLoading } =
+    useCancellableAsync<string>(
+      {
+        enabled: Boolean(video && analysis && isTauri()),
+        debounceMs: 80,
+        keepPreviousOnError: true,
+        fetcher: () =>
+          previewRotatedFrame({
+            inputPath: video!.path,
+            rotation,
+            crop: activeCrop,
+          }),
+      },
+      [video, analysis, rotation, activeCrop],
+    );
 
   const handleRotate = async () => {
     if (!video || !analysis) return;
-    setError(null);
-    setResult(null);
+    job.reset();
 
     let outputPath: string | null = null;
     const overwrite = saveMode === "overwrite";
@@ -213,60 +159,44 @@ export function RotateTool({ ffmpegStatus, settings }: ToolProps) {
     const useLossless =
       lossless && activeCrop === null && analysis.losslessSupported;
 
-    setIsRotating(true);
-    setProgress({
-      percent: 0,
-      code: useLossless
-        ? "tools.rotateUi.progressLossless"
-        : activeCrop
-          ? "tools.rotateUi.progressCropRotate"
-          : "tools.rotateUi.progressRotate",
-    });
-
-    try {
-      const res = await rotateVideo(
-        {
-          inputPath: video.path,
-          outputPath,
-          overwrite,
-          rotation,
-          crop: activeCrop,
-          lossless: useLossless,
-        },
-        (update) => setProgress(update),
-      );
-      setResult(res);
-      if (settings.autoRevealOutput) {
-        void revealItemInDir(res.outputPath);
-      }
-
-      if (res.overwritten) {
-        try {
-          const [[probed], refreshed] = await Promise.all([
-            probeVideos([res.outputPath]),
-            analyzeRotation(res.outputPath),
-          ]);
-          const shouldCrop =
-            refreshed.hasBlackBars && settings.autoCropBlackBars;
-          if (probed) setVideo(probed);
-          setAnalysis(refreshed);
-          setRemoveBlackBars(shouldCrop);
-          setLossless(
-            settings.preferLosslessRotate &&
-              refreshed.losslessSupported &&
-              !shouldCrop,
-          );
-        } catch {
-          // Keep result banner even if refresh fails
+    await job.run({
+      initialProgress: {
+        percent: 0,
+        code: useLossless
+          ? "tools.rotateUi.progressLossless"
+          : activeCrop
+            ? "tools.rotateUi.progressCropRotate"
+            : "tools.rotateUi.progressRotate",
+      },
+      task: (onProgress) =>
+        rotateVideo(
+          {
+            inputPath: video.path,
+            outputPath,
+            overwrite,
+            rotation,
+            crop: activeCrop,
+            lossless: useLossless,
+          },
+          onProgress,
+        ),
+      onSuccess: async (res) => {
+        if (res.overwritten) {
+          await refreshVideo(res.outputPath);
         }
-      }
-    } catch (err) {
-      setError(translateBackendError(t, err));
-    } finally {
-      setIsRotating(false);
-      setProgress(null);
-    }
+      },
+    });
   };
+
+  const {
+    isRunning: isRotating,
+    progress,
+    progressText,
+    error,
+    result,
+    setError,
+    clearResult,
+  } = job;
 
   const baseWidth = activeCrop
     ? activeCrop.width
@@ -288,8 +218,6 @@ export function RotateTool({ ffmpegStatus, settings }: ToolProps) {
     !isRotating &&
     ffmpegStatus?.available !== false &&
     (rotation !== "none" || activeCrop !== null);
-
-  const progressText = progress ? translateProgress(t, progress) : null;
 
   return (
     <section className={styles.toolView}>
@@ -405,7 +333,7 @@ export function RotateTool({ ffmpegStatus, settings }: ToolProps) {
                       className={`${styles.rotationCard} ${active ? styles.rotationCardActive : ""}`}
                       onClick={() => {
                         setRotation(opt.value);
-                        setResult(null);
+                        clearResult();
                       }}
                       disabled={isRotating}
                     >
@@ -439,7 +367,7 @@ export function RotateTool({ ffmpegStatus, settings }: ToolProps) {
                     onClick={() => {
                       setRotation("none");
                       setRemoveBlackBars(true);
-                      setResult(null);
+                      clearResult();
                     }}
                     disabled={isRotating}
                   >
@@ -495,7 +423,7 @@ export function RotateTool({ ffmpegStatus, settings }: ToolProps) {
                           }
                           return next;
                         });
-                        setResult(null);
+                        clearResult();
                       }}
                       disabled={isRotating}
                       aria-pressed={removeBlackBars}

@@ -1,5 +1,4 @@
-import { useCallback, useState } from "react";
-import { isTauri } from "@tauri-apps/api/core";
+import { useState } from "react";
 import { save } from "@tauri-apps/plugin-dialog";
 import { revealItemInDir } from "@tauri-apps/plugin-opener";
 import {
@@ -12,28 +11,20 @@ import {
   Trash2,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { useSingleVideo } from "@hooks/useSingleVideo";
+import { useVideoJob } from "@hooks/useVideoJob";
 import { FfmpegBanner } from "../../../components/FfmpegBanner/FfmpegBanner";
 import { BottomBar } from "../../../components/layout/BottomBar/BottomBar";
 import { ProgressBar } from "../../../components/ProgressBar/ProgressBar";
 import { VideoCard } from "../../../components/VideoCard/VideoCard";
-import {
-  VideoDropzone,
-  pickVideoFiles,
-} from "../../../components/VideoDropzone/VideoDropzone";
-import {
-  translateBackendError,
-  translateProgress,
-} from "../../../i18n/messages";
+import { VideoDropzone } from "../../../components/VideoDropzone/VideoDropzone";
 import {
   type FrameExtractResult,
   type ImageFormat,
-  type ProgressUpdate,
-  type VideoInfo,
   extractFrames,
   fileStem,
   formatBytes,
   formatDuration,
-  probeVideos,
 } from "../../../lib/ffmpeg";
 import { resolveOutputDir } from "../../../lib/settings";
 import type { ToolProps } from "../../types";
@@ -56,7 +47,6 @@ const GRID_PRESETS = [
 
 export function ExtractFramesTool({ ffmpegStatus, settings }: ToolProps) {
   const { t, i18n } = useTranslation();
-  const [video, setVideo] = useState<VideoInfo | null>(null);
   const [format, setFormat] = useState<ImageFormat>(
     settings.defaultImageFormat === "png"
       ? "jpg"
@@ -65,57 +55,28 @@ export function ExtractFramesTool({ ffmpegStatus, settings }: ToolProps) {
   const [columns, setColumns] = useState<number>(4);
   const [rows, setRows] = useState<number>(4);
   const [tileWidth, setTileWidth] = useState<number>(320);
-  const [isProbing, setIsProbing] = useState(false);
-  const [isExtracting, setIsExtracting] = useState(false);
-  const [progress, setProgress] = useState<ProgressUpdate | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [result, setResult] = useState<FrameExtractResult | null>(null);
 
-  const loadVideo = useCallback(
-    async (paths: string[]) => {
-      const first = paths[0];
-      if (!first) return;
-      setError(null);
-      setResult(null);
-      setIsProbing(true);
-      try {
-        const [probed] = await probeVideos([first]);
-        if (probed) {
-          setVideo(probed);
-        }
-      } catch (err) {
-        setError(translateBackendError(t, err));
-      } finally {
-        setIsProbing(false);
-      }
-    },
-    [t],
-  );
+  const job = useVideoJob<FrameExtractResult>({
+    autoRevealOutput: settings.autoRevealOutput,
+    getRevealPath: (res) => res.revealPath,
+  });
 
-  const handleChangeVideo = async () => {
-    if (!isTauri()) {
-      setError(t("errors.tauriRequired"));
-      return;
-    }
-    const paths = await pickVideoFiles({
-      multiple: false,
-      title: t("tools.frames.dialogSelect"),
-    });
-    if (paths && paths.length > 0) {
-      await loadVideo(paths);
-    }
-  };
-
-  const handleClear = () => {
-    setVideo(null);
-    setResult(null);
-    setError(null);
-  };
+  const {
+    video,
+    isLoading: isProbing,
+    loadFromPaths: loadVideo,
+    pickNewVideo: handleChangeVideo,
+    clear: handleClear,
+  } = useSingleVideo({
+    dialogTitle: t("tools.frames.dialogSelect"),
+    onBeforeLoad: job.reset,
+    onClear: job.reset,
+    onError: job.setError,
+  });
 
   const handleExport = async () => {
     if (!video) return;
-    setError(null);
-    setResult(null);
+    job.reset();
 
     const baseDir = resolveOutputDir(settings, video.path);
     const stem = fileStem(video.path);
@@ -136,34 +97,34 @@ export function ExtractFramesTool({ ffmpegStatus, settings }: ToolProps) {
     });
     if (!outputPath) return;
 
-    setIsExtracting(true);
-    setProgress({
-      percent: 0,
-      code: "tools.frames.progressSheet",
+    await job.run({
+      initialProgress: {
+        percent: 0,
+        code: "tools.frames.progressSheet",
+      },
+      task: (onProgress) =>
+        extractFrames(
+          {
+            inputPath: video.path,
+            outputPath,
+            format,
+            columns,
+            rows,
+            maxWidth: tileWidth,
+          },
+          onProgress,
+        ),
     });
-    try {
-      const res = await extractFrames(
-        {
-          inputPath: video.path,
-          outputPath,
-          format,
-          columns,
-          rows,
-          maxWidth: tileWidth,
-        },
-        (update) => setProgress(update),
-      );
-      setResult(res);
-      if (settings.autoRevealOutput) {
-        void revealItemInDir(res.revealPath);
-      }
-    } catch (err) {
-      setError(translateBackendError(t, err));
-    } finally {
-      setIsExtracting(false);
-      setProgress(null);
-    }
   };
+
+  const {
+    isRunning: isExtracting,
+    progress,
+    progressText,
+    error,
+    result,
+    setError,
+  } = job;
 
   const duration = video?.durationSecs ?? 0;
   const totalTiles = columns * rows;
@@ -179,8 +140,6 @@ export function ExtractFramesTool({ ffmpegStatus, settings }: ToolProps) {
     columns <= 10 &&
     rows >= 1 &&
     rows <= 10;
-
-  const progressText = progress ? translateProgress(t, progress) : null;
 
   return (
     <section className={styles.toolView}>

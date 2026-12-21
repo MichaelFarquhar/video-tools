@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useState } from "react";
 import { isTauri } from "@tauri-apps/api/core";
 import { save } from "@tauri-apps/plugin-dialog";
 import { revealItemInDir } from "@tauri-apps/plugin-opener";
@@ -15,6 +15,9 @@ import {
   X,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { useCancellableAsync } from "@hooks/useCancellableAsync";
+import { usePointerReorder } from "@hooks/usePointerReorder";
+import { useVideoJob } from "@hooks/useVideoJob";
 import { FfmpegBanner } from "../../../components/FfmpegBanner/FfmpegBanner";
 import { BottomBar } from "../../../components/layout/BottomBar/BottomBar";
 import { ProgressBar } from "../../../components/ProgressBar/ProgressBar";
@@ -26,12 +29,10 @@ import {
 import {
   translateBackendError,
   translateCombineReason,
-  translateProgress,
 } from "../../../i18n/messages";
 import {
   type CombinePlan,
   type CombineResult,
-  type ProgressUpdate,
   type VideoInfo,
   combineVideos,
   formatBytes,
@@ -53,133 +54,86 @@ let nextItemId = 1;
 export function CombineVideosTool({ ffmpegStatus, settings }: ToolProps) {
   const { t, i18n } = useTranslation();
   const [items, setItems] = useState<QueueItem[]>([]);
-  const [plan, setPlan] = useState<CombinePlan | null>(null);
   const [isProbing, setIsProbing] = useState(false);
-  const [isCombining, setIsCombining] = useState(false);
-  const [progress, setProgress] = useState<ProgressUpdate | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [result, setResult] = useState<CombineResult | null>(null);
+
+  const job = useVideoJob<CombineResult>({
+    autoRevealOutput: settings.autoRevealOutput,
+  });
+
+  const {
+    isRunning: isCombining,
+    progress,
+    progressText,
+    error,
+    result,
+    setError,
+    clearResult,
+  } = job;
+
+  const moveItem = useCallback(
+    (from: number, to: number) => {
+      if (from === to) return;
+      setItems((prev) => {
+        if (to < 0 || to >= prev.length) return prev;
+        const next = [...prev];
+        const [moved] = next.splice(from, 1);
+        next.splice(to, 0, moved);
+        return next;
+      });
+      clearResult();
+    },
+    [clearResult],
+  );
 
   // Pointer-based drag-to-reorder state (avoids WebView2 HTML5 drag conflict)
-  const [dragIndex, setDragIndex] = useState<number | null>(null);
-  const [overIndex, setOverIndex] = useState<number | null>(null);
-  const dragIndexRef = useRef<number | null>(null);
-  const overIndexRef = useRef<number | null>(null);
-  const rowRefs = useRef<Map<number, HTMLLIElement>>(new Map());
+  const {
+    dragIndex,
+    targetIndex: overIndex,
+    startReorder,
+    registerRow,
+  } = usePointerReorder<number>({
+    mode: "index",
+    disabled: isCombining,
+    onReorder: moveItem,
+  });
 
-  const addPaths = useCallback(async (paths: string[]) => {
-    setError(null);
-    setResult(null);
-    setIsProbing(true);
-    try {
-      const probed = await probeVideos(paths);
-      setItems((prev) => [
-        ...prev,
-        ...probed.map((info) => ({ id: `clip-${nextItemId++}`, info })),
-      ]);
-    } catch (err) {
-      setError(translateBackendError(t, err));
-    } finally {
-      setIsProbing(false);
-    }
-  }, [t]);
+  const addPaths = useCallback(
+    async (paths: string[]) => {
+      job.reset();
+      setIsProbing(true);
+      try {
+        const probed = await probeVideos(paths);
+        setItems((prev) => [
+          ...prev,
+          ...probed.map((info) => ({ id: `clip-${nextItemId++}`, info })),
+        ]);
+      } catch (err) {
+        setError(translateBackendError(t, err));
+      } finally {
+        setIsProbing(false);
+      }
+    },
+    [job, setError, t],
+  );
 
   // Recompute Rust combine plan whenever queue changes
-  useEffect(() => {
-    if (items.length === 0) {
-      setPlan(null);
-      return;
-    }
-    let cancelled = false;
-    planCombine(items.map((item) => item.info))
-      .then((nextPlan) => {
-        if (!cancelled) setPlan(nextPlan);
-      })
-      .catch((err) => {
-        if (!cancelled) setError(translateBackendError(t, err));
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [items, t]);
-
-  // Global pointer tracking for smooth drag-and-drop list reordering
-  useEffect(() => {
-    if (dragIndex === null) return;
-
-    const handlePointerMove = (e: PointerEvent) => {
-      let target = dragIndexRef.current;
-      for (const [idx, el] of rowRefs.current.entries()) {
-        const rect = el.getBoundingClientRect();
-        if (e.clientY >= rect.top && e.clientY <= rect.bottom) {
-          target = idx;
-          break;
-        }
-      }
-      if (target !== null && target !== overIndexRef.current) {
-        overIndexRef.current = target;
-        setOverIndex(target);
-      }
-    };
-
-    const handlePointerUp = () => {
-      const from = dragIndexRef.current;
-      const to = overIndexRef.current;
-      if (from !== null && to !== null && from !== to) {
-        setItems((prev) => {
-          const next = [...prev];
-          const [moved] = next.splice(from, 1);
-          next.splice(to, 0, moved);
-          return next;
-        });
-        setResult(null);
-      }
-      dragIndexRef.current = null;
-      overIndexRef.current = null;
-      setDragIndex(null);
-      setOverIndex(null);
-    };
-
-    window.addEventListener("pointermove", handlePointerMove);
-    window.addEventListener("pointerup", handlePointerUp);
-    window.addEventListener("pointercancel", handlePointerUp);
-    return () => {
-      window.removeEventListener("pointermove", handlePointerMove);
-      window.removeEventListener("pointerup", handlePointerUp);
-      window.removeEventListener("pointercancel", handlePointerUp);
-    };
-  }, [dragIndex]);
-
-  const startReorder = (index: number, e: React.PointerEvent) => {
-    if (e.button !== 0 || isCombining) return;
-    e.preventDefault();
-    dragIndexRef.current = index;
-    overIndexRef.current = index;
-    setDragIndex(index);
-    setOverIndex(index);
-  };
-
-  const moveItem = (from: number, to: number) => {
-    if (to < 0 || to >= items.length) return;
-    setItems((prev) => {
-      const next = [...prev];
-      const [moved] = next.splice(from, 1);
-      next.splice(to, 0, moved);
-      return next;
-    });
-    setResult(null);
-  };
+  const { data: plan } = useCancellableAsync<CombinePlan>(
+    {
+      enabled: items.length > 0,
+      fetcher: () => planCombine(items.map((item) => item.info)),
+      onError: (err) => setError(translateBackendError(t, err)),
+    },
+    [items],
+  );
 
   const removeItem = (id: string) => {
     setItems((prev) => prev.filter((item) => item.id !== id));
-    setResult(null);
+    clearResult();
   };
 
   const clearQueue = () => {
     setItems([]);
-    setPlan(null);
-    setResult(null);
-    setError(null);
+    job.reset();
   };
 
   const handleBrowse = async () => {
@@ -198,8 +152,7 @@ export function CombineVideosTool({ ffmpegStatus, settings }: ToolProps) {
 
   const handleCombine = async () => {
     if (items.length < 2 || !plan) return;
-    setError(null);
-    setResult(null);
+    job.reset();
 
     const ext = plan.outputExtension || "mp4";
     const baseDir = resolveOutputDir(settings, items[0].info.path);
@@ -217,24 +170,15 @@ export function CombineVideosTool({ ffmpegStatus, settings }: ToolProps) {
     });
     if (!outputPath) return;
 
-    setIsCombining(true);
-    setProgress({ percent: 0, code: "tools.combine.progressStarting" });
-    try {
-      const res = await combineVideos(
-        items.map((item) => item.info.path),
-        outputPath,
-        (update) => setProgress(update),
-      );
-      setResult(res);
-      if (settings.autoRevealOutput) {
-        void revealItemInDir(res.outputPath);
-      }
-    } catch (err) {
-      setError(translateBackendError(t, err));
-    } finally {
-      setIsCombining(false);
-      setProgress(null);
-    }
+    await job.run({
+      initialProgress: { percent: 0, code: "tools.combine.progressStarting" },
+      task: (onProgress) =>
+        combineVideos(
+          items.map((item) => item.info.path),
+          outputPath,
+          onProgress,
+        ),
+    });
   };
 
   const canCombine =
@@ -242,8 +186,6 @@ export function CombineVideosTool({ ffmpegStatus, settings }: ToolProps) {
     !isCombining &&
     !isProbing &&
     ffmpegStatus?.available !== false;
-
-  const progressText = progress ? translateProgress(t, progress) : null;
 
   return (
     <section className={styles.toolView}>
@@ -321,10 +263,7 @@ export function CombineVideosTool({ ffmpegStatus, settings }: ToolProps) {
               return (
                 <li
                   key={item.id}
-                  ref={(el) => {
-                    if (el) rowRefs.current.set(idx, el);
-                    else rowRefs.current.delete(idx);
-                  }}
+                  ref={(el) => registerRow(idx, el)}
                 >
                   <VideoCard
                     info={item.info}

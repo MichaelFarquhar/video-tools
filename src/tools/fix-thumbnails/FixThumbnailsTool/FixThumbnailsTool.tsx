@@ -1,5 +1,4 @@
-import { useCallback, useState } from "react";
-import { isTauri } from "@tauri-apps/api/core";
+import { useState } from "react";
 import { save } from "@tauri-apps/plugin-dialog";
 import { revealItemInDir } from "@tauri-apps/plugin-opener";
 import {
@@ -18,30 +17,22 @@ import {
   Trash2,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { useSingleVideo } from "@hooks/useSingleVideo";
+import { useVideoJob } from "@hooks/useVideoJob";
 import { FfmpegBanner } from "../../../components/FfmpegBanner/FfmpegBanner";
 import { BottomBar } from "../../../components/layout/BottomBar/BottomBar";
 import { ProgressBar } from "../../../components/ProgressBar/ProgressBar";
 import { VideoCard } from "../../../components/VideoCard/VideoCard";
-import {
-  VideoDropzone,
-  pickVideoFiles,
-} from "../../../components/VideoDropzone/VideoDropzone";
-import {
-  translateBackendError,
-  translateProgress,
-} from "../../../i18n/messages";
+import { VideoDropzone } from "../../../components/VideoDropzone/VideoDropzone";
 import {
   type FixThumbnailsResult,
-  type ProgressUpdate,
   type ThumbnailAnalysis,
-  type VideoInfo,
   VIDEO_EXTENSIONS,
   analyzeThumbnails,
   fileStem,
   fixThumbnails,
   formatBytes,
   formatTimestamp,
-  probeVideos,
 } from "../../../lib/ffmpeg";
 import { type SaveMode, resolveOutputDir } from "../../../lib/settings";
 import type { ToolProps } from "../../types";
@@ -49,67 +40,31 @@ import styles from "./FixThumbnailsTool.module.css";
 
 export function FixThumbnailsTool({ ffmpegStatus, settings }: ToolProps) {
   const { t, i18n } = useTranslation();
-  const [video, setVideo] = useState<VideoInfo | null>(null);
-  const [analysis, setAnalysis] = useState<ThumbnailAnalysis | null>(null);
-
   const [saveMode, setSaveMode] = useState<SaveMode>(settings.defaultSaveMode);
 
-  const [isLoading, setIsLoading] = useState(false);
-  const [isFixing, setIsFixing] = useState(false);
-  const [progress, setProgress] = useState<ProgressUpdate | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [result, setResult] = useState<FixThumbnailsResult | null>(null);
+  const job = useVideoJob<FixThumbnailsResult>({
+    autoRevealOutput: settings.autoRevealOutput,
+  });
 
-  const loadVideo = useCallback(
-    async (paths: string[]) => {
-      const first = paths[0];
-      if (!first) return;
-      setError(null);
-      setResult(null);
-      setIsLoading(true);
-      try {
-        const [[probed], nextAnalysis] = await Promise.all([
-          probeVideos([first]),
-          analyzeThumbnails(first),
-        ]);
-        if (probed) {
-          setVideo(probed);
-        }
-        setAnalysis(nextAnalysis);
-      } catch (err) {
-        setError(translateBackendError(t, err));
-      } finally {
-        setIsLoading(false);
-      }
-    },
-    [t],
-  );
-
-  const handleChangeVideo = async () => {
-    if (!isTauri()) {
-      setError(t("errors.tauriRequired"));
-      return;
-    }
-    const paths = await pickVideoFiles({
-      multiple: false,
-      title: t("tools.fixThumbnailsUi.dialogSelect"),
-    });
-    if (paths && paths.length > 0) {
-      await loadVideo(paths);
-    }
-  };
-
-  const handleClear = () => {
-    setVideo(null);
-    setAnalysis(null);
-    setResult(null);
-    setError(null);
-  };
+  const {
+    video,
+    extra: analysis,
+    isLoading,
+    loadFromPaths: loadVideo,
+    pickNewVideo: handleChangeVideo,
+    refresh: refreshVideo,
+    clear: handleClear,
+  } = useSingleVideo<ThumbnailAnalysis>({
+    dialogTitle: t("tools.fixThumbnailsUi.dialogSelect"),
+    analyze: analyzeThumbnails,
+    onBeforeLoad: job.reset,
+    onClear: job.reset,
+    onError: job.setError,
+  });
 
   const handleFix = async () => {
     if (!video || !analysis) return;
-    setError(null);
-    setResult(null);
+    job.reset();
 
     let outputPath: string | null = null;
     const overwrite = saveMode === "overwrite";
@@ -141,45 +96,36 @@ export function FixThumbnailsTool({ ffmpegStatus, settings }: ToolProps) {
       if (!outputPath) return;
     }
 
-    setIsFixing(true);
-    setProgress({
-      percent: 0,
-      code: "progress.thumbnails.inspecting",
-    });
-
-    try {
-      const res = await fixThumbnails(
-        {
-          inputPath: video.path,
-          outputPath,
-          overwrite,
-        },
-        (update) => setProgress(update),
-      );
-      setResult(res);
-      if (settings.autoRevealOutput) {
-        void revealItemInDir(res.outputPath);
-      }
-
-      if (res.overwritten) {
-        try {
-          const [[probed], refreshed] = await Promise.all([
-            probeVideos([res.outputPath]),
-            analyzeThumbnails(res.outputPath),
-          ]);
-          if (probed) setVideo(probed);
-          setAnalysis(refreshed);
-        } catch {
-          // Keep result banner even if refresh fails
+    await job.run({
+      initialProgress: {
+        percent: 0,
+        code: "progress.thumbnails.inspecting",
+      },
+      task: (onProgress) =>
+        fixThumbnails(
+          {
+            inputPath: video.path,
+            outputPath,
+            overwrite,
+          },
+          onProgress,
+        ),
+      onSuccess: async (res) => {
+        if (res.overwritten) {
+          await refreshVideo(res.outputPath);
         }
-      }
-    } catch (err) {
-      setError(translateBackendError(t, err));
-    } finally {
-      setIsFixing(false);
-      setProgress(null);
-    }
+      },
+    });
   };
+
+  const {
+    isRunning: isFixing,
+    progress,
+    progressText,
+    error,
+    result,
+    setError,
+  } = job;
 
   const canFix =
     video !== null &&
@@ -187,8 +133,6 @@ export function FixThumbnailsTool({ ffmpegStatus, settings }: ToolProps) {
     !isLoading &&
     !isFixing &&
     ffmpegStatus?.available !== false;
-
-  const progressText = progress ? translateProgress(t, progress) : null;
 
   return (
     <section className={styles.toolView}>

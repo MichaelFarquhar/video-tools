@@ -13,3 +13,30 @@ React + TypeScript + Tauri v2 + Rust desktop app.
 - **React**: Functional components and hooks only; keep components small and focused.
 - **TypeScript**: Strict types, explicit IPC interfaces, low dependencies.
 - **Rust**: Edition 2024, `Result<T, String>` from Tauri commands, `tauri::async_runtime::spawn_blocking` for blocking IO/FFmpeg.
+
+## Modern JavaScript
+
+- Use `const` by default and `let` only when reassignment is needed; never use `var`.
+- Use ES modules (`import`/`export`) and named exports.
+- Prefer optional chaining (`?.`) and nullish coalescing (`??`) over manual null checks or `||` for defaults that can be falsy-but-valid.
+- Use destructuring, spread, and template literals where they improve clarity.
+- Prefer `async`/`await` over `.then()` chains; run independent async work in parallel with `Promise.all` (or `Promise.allSettled` when partial failure is acceptable).
+- Prefer array methods (`map`, `filter`, `find`, `some`, `every`, `flatMap`, `Object.entries`/`Object.fromEntries`) over manual loops when they stay readable.
+- Write immutable updates: use spread, `toSorted`, `toReversed`, `toSpliced`, and `with` instead of mutating arrays or objects in place.
+- Use `structuredClone` for deep copies instead of `JSON` round-trips or extra dependencies.
+
+## React Best Practices
+
+- **Derive, don't sync**: Compute values during render instead of storing derived data in state or syncing it with `useEffect`.
+- **Minimal effects**: Use `useEffect` only to synchronize with external systems (Tauri IPC/events, timers, DOM APIs, subscriptions). Always return a cleanup function when subscribing or starting timers, and list every dependency accurately.
+- **Events over effects**: Put logic triggered by user actions in event handlers, not in effects.
+- **State placement**: Keep state as local as possible and lift it only when siblings need it. Prefer `useReducer` when state transitions are complex or interdependent.
+- **Stable keys**: Use stable IDs as `key` props. Do not use array indexes for lists that can reorder, filter, or change.
+- **Memoization on demand**: Use `useMemo`, `useCallback`, and `React.memo` only for measured performance problems or when a stable reference is required by a dependency array or memoized child. Do not wrap everything by default.
+- **No nested component definitions**: Never define components inside other components; it resets state and hurts performance.
+- **Async UI states**: Every IPC or FFmpeg-backed action should model loading, success, and error states explicitly, and surface errors through translated UI messages.
+- **Code splitting**: Use `React.lazy` with `Suspense` for heavy, tool-level views so the initial bundle stays small.
+- **Accessibility**: Use semantic HTML first, then ARIA attributes only where needed. Use `useId` for generated element IDs instead of random values or module counters.
+- **Typed props**: Define explicit prop interfaces or `type` aliases for every component. Avoid `any` and avoid `React.FC`; type children and return values directly.
+- **Non-blocking updates**: Use `useTransition` or `useDeferredValue` for expensive, non-urgent re-renders such as filtering large lists.
+- **Hooks rules**: Call hooks only at the top level of function components or custom hooks, and name custom hooks with a `use` prefix.
