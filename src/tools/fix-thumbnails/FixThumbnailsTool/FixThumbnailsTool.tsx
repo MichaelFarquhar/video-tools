@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { save } from "@tauri-apps/plugin-dialog";
 import { revealItemInDir } from "@tauri-apps/plugin-opener";
 import {
@@ -7,7 +6,6 @@ import {
   FilePlus2,
   FolderOpen,
   Image as ImageIcon,
-  ImagePlus,
   Info,
   Loader2,
   Save,
@@ -17,7 +15,7 @@ import {
 import { useTranslation } from "react-i18next";
 import { useSingleVideo } from "@hooks/useSingleVideo";
 import { useVideoJob } from "@hooks/useVideoJob";
-import { FfmpegBanner } from "../../../components/FfmpegBanner/FfmpegBanner";
+import { ModuleHeaderActions } from "@views/ModuleView/ModuleView";
 import { BottomBar } from "../../../components/layout/BottomBar/BottomBar";
 import { ProgressBar } from "../../../components/ProgressBar/ProgressBar";
 import { SaveModeToggle } from "../../../components/SaveModeToggle/SaveModeToggle";
@@ -35,12 +33,26 @@ import {
   formatTimestamp,
 } from "../../../lib/ffmpeg";
 import { type SaveMode, resolveOutputDir } from "../../../lib/settings";
+import { useAppDispatch, useAppSelector } from "../../../store/hooks";
+import {
+  clearFixThumbnails,
+  setFixThumbnailsAnalysis,
+  setFixThumbnailsSaveMode,
+  setFixThumbnailsVideo,
+} from "../../../store/slices/fixThumbnailsSlice";
 import type { ToolProps } from "../../types";
 import styles from "./FixThumbnailsTool.module.css";
 
 export function FixThumbnailsTool({ ffmpegStatus, settings }: ToolProps) {
   const { t, i18n } = useTranslation();
-  const [saveMode, setSaveMode] = useState<SaveMode>(settings.defaultSaveMode);
+  const dispatch = useAppDispatch();
+  const {
+    video: storedVideo,
+    analysis: storedAnalysis,
+    saveMode: storedSaveMode,
+  } = useAppSelector((state) => state.fixThumbnails);
+
+  const saveMode: SaveMode = storedSaveMode ?? settings.defaultSaveMode;
 
   const job = useVideoJob<FixThumbnailsResult>({
     autoRevealOutput: settings.autoRevealOutput,
@@ -56,9 +68,16 @@ export function FixThumbnailsTool({ ffmpegStatus, settings }: ToolProps) {
     clear: handleClear,
   } = useSingleVideo<ThumbnailAnalysis>({
     dialogTitle: t("tools.fixThumbnailsUi.dialogSelect"),
+    video: storedVideo,
+    extra: storedAnalysis,
+    onVideoChange: (next) => dispatch(setFixThumbnailsVideo(next)),
+    onExtraChange: (next) => dispatch(setFixThumbnailsAnalysis(next)),
     analyze: analyzeThumbnails,
     onBeforeLoad: job.reset,
-    onClear: job.reset,
+    onClear: () => {
+      dispatch(clearFixThumbnails());
+      job.reset();
+    },
     onError: job.setError,
   });
 
@@ -135,28 +154,16 @@ export function FixThumbnailsTool({ ffmpegStatus, settings }: ToolProps) {
     ffmpegStatus?.available !== false;
 
   return (
-    <section className={styles.toolView}>
-      <header className={styles.toolHeader}>
-        <div>
-          <div className={styles.titleRow}>
-            <span className={styles.titleIcon}>
-              <ImagePlus size={14} strokeWidth={2} />
-            </span>
-            <h1>{t("tools.fixThumbnailsUi.title")}</h1>
-          </div>
-          <p className={styles.muted}>{t("tools.fixThumbnailsUi.subtitle")}</p>
-        </div>
-
-        {video && (
+    <>
+      {video && (
+        <ModuleHeaderActions>
           <VideoHeaderActions
             onChangeVideo={() => void handleChangeVideo()}
             onClear={handleClear}
             disabled={isFixing || isLoading}
           />
-        )}
-      </header>
-
-      <FfmpegBanner ffmpegStatus={ffmpegStatus} />
+        </ModuleHeaderActions>
+      )}
 
       {!video ? (
         <VideoDropzone
@@ -382,7 +389,7 @@ export function FixThumbnailsTool({ ffmpegStatus, settings }: ToolProps) {
         >
           <SaveModeToggle
             value={saveMode}
-            onChange={setSaveMode}
+            onChange={(next) => dispatch(setFixThumbnailsSaveMode(next))}
             disabled={isFixing}
           />
 
@@ -391,6 +398,6 @@ export function FixThumbnailsTool({ ffmpegStatus, settings }: ToolProps) {
           </span>
         </BottomBar>
       )}
-    </section>
+    </>
   );
 }

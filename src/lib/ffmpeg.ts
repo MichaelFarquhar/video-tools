@@ -200,7 +200,7 @@ export interface CropRect {
   y: number;
 }
 
-export interface RotateAnalysis {
+export interface TransformAnalysis {
   displayWidth: number;
   displayHeight: number;
   existingRotation: number;
@@ -210,28 +210,34 @@ export interface RotateAnalysis {
   losslessSupported: boolean;
 }
 
-export interface RotatePreviewRequest {
+export interface TransformPreviewRequest {
   inputPath: string;
   rotation: RotationAngle;
+  flipHorizontal: boolean;
+  flipVertical: boolean;
   crop: CropRect | null;
 }
 
-export interface RotateVideoRequest {
+export interface TransformVideoRequest {
   inputPath: string;
   outputPath: string | null;
   overwrite: boolean;
   rotation: RotationAngle;
+  flipHorizontal: boolean;
+  flipVertical: boolean;
   crop: CropRect | null;
   lossless: boolean;
 }
 
-export interface RotateVideoResult {
+export interface TransformVideoResult {
   outputPath: string;
   outputSizeBytes: number;
   outputWidth: number;
   outputHeight: number;
   lossless: boolean;
-  blackBarsRemoved: boolean;
+  rotated: boolean;
+  flipped: boolean;
+  cropped: boolean;
   overwritten: boolean;
   elapsedMs: number;
 }
@@ -316,21 +322,23 @@ export function saveVideoMetadata(
   });
 }
 
-export function analyzeRotation(inputPath: string): Promise<RotateAnalysis> {
-  return invoke<RotateAnalysis>("analyze_rotation", { inputPath });
+export function analyzeTransform(
+  inputPath: string,
+): Promise<TransformAnalysis> {
+  return invoke<TransformAnalysis>("analyze_transform", { inputPath });
 }
 
-export function previewRotatedFrame(
-  request: RotatePreviewRequest,
+export function previewTransformFrame(
+  request: TransformPreviewRequest,
 ): Promise<string> {
-  return invoke<string>("preview_rotated_frame", { request });
+  return invoke<string>("preview_transform_frame", { request });
 }
 
-export function rotateVideo(
-  request: RotateVideoRequest,
+export function transformVideo(
+  request: TransformVideoRequest,
   onProgress?: (update: ProgressUpdate) => void,
-): Promise<RotateVideoResult> {
-  return invoke<RotateVideoResult>("rotate_video", {
+): Promise<TransformVideoResult> {
+  return invoke<TransformVideoResult>("transform_video", {
     request,
     onProgress: makeProgressChannel(onProgress),
   });

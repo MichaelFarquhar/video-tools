@@ -30,7 +30,7 @@ pub struct CropRect {
 
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
-pub struct RotateAnalysis {
+pub struct TransformAnalysis {
     pub display_width: u32,
     pub display_height: u32,
     pub existing_rotation: i32,
@@ -42,32 +42,38 @@ pub struct RotateAnalysis {
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct RotatePreviewRequest {
+pub struct TransformPreviewRequest {
     pub input_path: String,
     pub rotation: RotationAngle,
+    pub flip_horizontal: bool,
+    pub flip_vertical: bool,
     pub crop: Option<CropRect>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct RotateVideoRequest {
+pub struct TransformVideoRequest {
     pub input_path: String,
     pub output_path: Option<String>,
     pub overwrite: bool,
     pub rotation: RotationAngle,
+    pub flip_horizontal: bool,
+    pub flip_vertical: bool,
     pub crop: Option<CropRect>,
     pub lossless: bool,
 }
 
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
-pub struct RotateVideoResult {
+pub struct TransformVideoResult {
     pub output_path: String,
     pub output_size_bytes: u64,
     pub output_width: u32,
     pub output_height: u32,
     pub lossless: bool,
-    pub black_bars_removed: bool,
+    pub rotated: bool,
+    pub flipped: bool,
+    pub cropped: bool,
     pub overwritten: bool,
     pub elapsed_ms: u64,
 }
@@ -98,6 +104,29 @@ fn container_supports_display_rotation(ext: &str) -> bool {
     matches!(ext, "mp4" | "m4v" | "mov" | "mkv")
 }
 
+fn oriented_dimensions(width: u32, height: u32, rotation: RotationAngle) -> (u32, u32) {
+    match rotation {
+        RotationAngle::Cw90 | RotationAngle::Ccw90 => (height, width),
+        RotationAngle::None | RotationAngle::Deg180 => (width, height),
+    }
+}
+
+fn validate_crop(crop: CropRect, frame_width: u32, frame_height: u32) -> Result<CropRect, String> {
+    if crop.width < 16 || crop.height < 16 {
+        return Err(crate::i18n::err("errors.transform.invalidCrop"));
+    }
+    let Some(x2) = crop.x.checked_add(crop.width) else {
+        return Err(crate::i18n::err("errors.transform.invalidCrop"));
+    };
+    let Some(y2) = crop.y.checked_add(crop.height) else {
+        return Err(crate::i18n::err("errors.transform.invalidCrop"));
+    };
+    if x2 > frame_width || y2 > frame_height {
+        return Err(crate::i18n::err("errors.transform.invalidCrop"));
+    }
+    Ok(crop)
+}
+
 fn probe_stream_geometry(path_str: &str) -> Result<StreamGeometry, String> {
     let out = ffprobe_command()
         .args([
@@ -113,7 +142,7 @@ fn probe_stream_geometry(path_str: &str) -> Result<StreamGeometry, String> {
         .map_err(|e| format!("Failed to execute ffprobe: {e}"))?;
 
     if !out.status.success() {
-        return Err(crate::i18n::err("errors.rotate.ffprobeGeometry"));
+        return Err(crate::i18n::err("errors.transform.ffprobeGeometry"));
     }
 
     let json: Value = serde_json::from_slice(&out.stdout)
@@ -127,7 +156,7 @@ fn probe_stream_geometry(path_str: &str) -> Result<StreamGeometry, String> {
     let streams = json
         .get("streams")
         .and_then(Value::as_array)
-        .ok_or_else(|| crate::i18n::err("errors.rotate.noStreams"))?;
+        .ok_or_else(|| crate::i18n::err("errors.transform.noStreams"))?;
 
     let mut video_stream: Option<&Value> = None;
     let mut audio_codec: Option<String> = None;
@@ -157,18 +186,19 @@ fn probe_stream_geometry(path_str: &str) -> Result<StreamGeometry, String> {
         }
     }
 
-    let vstream = video_stream.ok_or_else(|| crate::i18n::err("errors.rotate.noVideoStream"))?;
+    let vstream =
+        video_stream.ok_or_else(|| crate::i18n::err("errors.transform.noVideoStream"))?;
 
     let coded_width = vstream
         .get("width")
         .and_then(Value::as_u64)
         .and_then(|v| u32::try_from(v).ok())
-        .ok_or_else(|| crate::i18n::err("errors.rotate.noWidth"))?;
+        .ok_or_else(|| crate::i18n::err("errors.transform.noWidth"))?;
     let coded_height = vstream
         .get("height")
         .and_then(Value::as_u64)
         .and_then(|v| u32::try_from(v).ok())
-        .ok_or_else(|| crate::i18n::err("errors.rotate.noHeight"))?;
+        .ok_or_else(|| crate::i18n::err("errors.transform.noHeight"))?;
 
     // Prefer side_data_list Display Matrix rotation (degrees CCW); fallback to legacy tags.rotate (CW)
     let side_data_rot = vstream
@@ -328,7 +358,7 @@ fn detect_black_bars(
     compute_crop_union(&samples, display_width, display_height)
 }
 
-pub fn analyze_rotation(input_path: &str) -> Result<RotateAnalysis, String> {
+pub fn analyze_transform(input_path: &str) -> Result<TransformAnalysis, String> {
     ensure_ffmpeg_available()?;
     let path = Path::new(input_path);
     if !path.is_file() {
@@ -355,7 +385,7 @@ pub fn analyze_rotation(input_path: &str) -> Result<RotateAnalysis, String> {
     let content_is_vertical = detected_crop.is_some_and(|c| c.height > c.width);
     let is_vertical = geom.display_height > geom.display_width || content_is_vertical;
 
-    Ok(RotateAnalysis {
+    Ok(TransformAnalysis {
         display_width: geom.display_width,
         display_height: geom.display_height,
         existing_rotation: geom.existing_rotation_ccw,
@@ -366,16 +396,19 @@ pub fn analyze_rotation(input_path: &str) -> Result<RotateAnalysis, String> {
     })
 }
 
+/// Builds the FFmpeg `-vf` chain in consistent visual order:
+/// 1. Rotate
+/// 2. Flip (horizontal / vertical)
+/// 3. Crop (in post-rotate+flip coordinates)
+/// 4. Preview downscale OR even-dimension guard for encoding
 fn build_video_filter(
-    crop: Option<CropRect>,
     rotation: RotationAngle,
+    flip_horizontal: bool,
+    flip_vertical: bool,
+    crop: Option<CropRect>,
     max_preview_width: Option<u32>,
 ) -> String {
     let mut filters: Vec<String> = Vec::new();
-
-    if let Some(c) = crop {
-        filters.push(format!("crop={}:{}:{}:{}", c.width, c.height, c.x, c.y));
-    }
 
     match rotation {
         RotationAngle::None => {}
@@ -385,6 +418,17 @@ fn build_video_filter(
             filters.push("hflip".to_owned());
             filters.push("vflip".to_owned());
         }
+    }
+
+    if flip_horizontal {
+        filters.push("hflip".to_owned());
+    }
+    if flip_vertical {
+        filters.push("vflip".to_owned());
+    }
+
+    if let Some(c) = crop {
+        filters.push(format!("crop={}:{}:{}:{}", c.width, c.height, c.x, c.y));
     }
 
     if let Some(max_w) = max_preview_width {
@@ -397,7 +441,7 @@ fn build_video_filter(
     filters.join(",")
 }
 
-pub fn preview_rotated_frame(req: &RotatePreviewRequest) -> Result<String, String> {
+pub fn preview_transform_frame(req: &TransformPreviewRequest) -> Result<String, String> {
     ensure_ffmpeg_available()?;
     if !Path::new(&req.input_path).is_file() {
         return Err(crate::i18n::err_with(
@@ -412,7 +456,13 @@ pub fn preview_rotated_frame(req: &RotatePreviewRequest) -> Result<String, Strin
         _ => 0.0,
     };
 
-    let vf = build_video_filter(req.crop, req.rotation, Some(720));
+    let vf = build_video_filter(
+        req.rotation,
+        req.flip_horizontal,
+        req.flip_vertical,
+        req.crop,
+        Some(720),
+    );
 
     let capture = |ts: f64| -> Option<Vec<u8>> {
         let out = ffmpeg_command()
@@ -448,7 +498,7 @@ pub fn preview_rotated_frame(req: &RotatePreviewRequest) -> Result<String, Strin
 
     let bytes = capture(seek_secs)
         .or_else(|| (seek_secs > 0.0).then(|| capture(0.0)).flatten())
-        .ok_or_else(|| crate::i18n::err("errors.rotate.previewFailed"))?;
+        .ok_or_else(|| crate::i18n::err("errors.transform.previewFailed"))?;
 
     Ok(format!("data:image/jpeg;base64,{}", encode_base64(&bytes)))
 }
@@ -471,7 +521,7 @@ fn temp_sibling_path(target: &Path, label: &str) -> PathBuf {
 }
 
 fn replace_file_safely(temp_file: &Path, destination: &Path) -> Result<(), String> {
-    let backup = temp_sibling_path(destination, "rot-bak");
+    let backup = temp_sibling_path(destination, "tfm-bak");
     fs::rename(destination, &backup)
         .map_err(|e| crate::i18n::err_error("errors.overwrite.prepare", e))?;
 
@@ -484,10 +534,10 @@ fn replace_file_safely(temp_file: &Path, destination: &Path) -> Result<(), Strin
     Ok(())
 }
 
-pub fn rotate_video<F>(
-    req: &RotateVideoRequest,
+pub fn transform_video<F>(
+    req: &TransformVideoRequest,
     mut on_progress: F,
-) -> Result<RotateVideoResult, String>
+) -> Result<TransformVideoResult, String>
 where
     F: FnMut(ProgressUpdate),
 {
@@ -501,8 +551,12 @@ where
         ));
     }
 
-    if req.rotation == RotationAngle::None && req.crop.is_none() {
-        return Err(crate::i18n::err("errors.rotate.needAction"));
+    let has_rotation = req.rotation != RotationAngle::None;
+    let has_flip = req.flip_horizontal || req.flip_vertical;
+    let has_crop = req.crop.is_some();
+
+    if !has_rotation && !has_flip && !has_crop {
+        return Err(crate::i18n::err("errors.transform.needAction"));
     }
 
     let is_overwrite = req.overwrite
@@ -521,7 +575,10 @@ where
     };
 
     let start = Instant::now();
-    on_progress(ProgressUpdate::new(Some(0.0), "progress.rotate.inspecting"));
+    on_progress(ProgressUpdate::new(
+        Some(0.0),
+        "progress.transform.inspecting",
+    ));
 
     let geom = probe_stream_geometry(&req.input_path)?;
 
@@ -531,16 +588,23 @@ where
         .map(str::to_lowercase)
         .unwrap_or_else(|| "mp4".to_owned());
 
-    let use_lossless =
-        req.lossless && req.crop.is_none() && container_supports_display_rotation(&out_ext);
+    let (oriented_w, oriented_h) =
+        oriented_dimensions(geom.display_width, geom.display_height, req.rotation);
 
-    let (base_w, base_h) = match req.crop {
-        Some(c) => (c.width, c.height),
-        None => (geom.display_width, geom.display_height),
+    let validated_crop = match req.crop {
+        Some(c) => Some(validate_crop(c, oriented_w, oriented_h)?),
+        None => None,
     };
-    let (raw_out_w, raw_out_h) = match req.rotation {
-        RotationAngle::Cw90 | RotationAngle::Ccw90 => (base_h, base_w),
-        RotationAngle::None | RotationAngle::Deg180 => (base_w, base_h),
+
+    let use_lossless = req.lossless
+        && has_rotation
+        && !has_flip
+        && validated_crop.is_none()
+        && container_supports_display_rotation(&out_ext);
+
+    let (raw_out_w, raw_out_h) = match validated_crop {
+        Some(c) => (c.width, c.height),
+        None => (oriented_w, oriented_h),
     };
     let (output_width, output_height) = if use_lossless {
         (raw_out_w, raw_out_h)
@@ -550,7 +614,7 @@ where
 
     let mut guard = TempPathsGuard(Vec::new());
     let ffmpeg_target_path = if is_overwrite {
-        let tmp = temp_sibling_path(Path::new(&final_output_path), "rot-tmp");
+        let tmp = temp_sibling_path(Path::new(&final_output_path), "tfm-tmp");
         guard.0.push(tmp.clone());
         tmp
     } else {
@@ -587,7 +651,13 @@ where
             "copy",
         ]);
     } else {
-        let vf = build_video_filter(req.crop, req.rotation, None);
+        let vf = build_video_filter(
+            req.rotation,
+            req.flip_horizontal,
+            req.flip_vertical,
+            validated_crop,
+            None,
+        );
         cmd.args([
             "-i",
             &req.input_path,
@@ -653,11 +723,9 @@ where
     cmd.arg(&ffmpeg_target_path);
 
     let status_code = if use_lossless {
-        "progress.rotate.lossless"
-    } else if req.crop.is_some() {
-        "progress.rotate.cropAndRotate"
+        "progress.transform.lossless"
     } else {
-        "progress.rotate.rotate"
+        "progress.transform.applying"
     };
 
     on_progress(ProgressUpdate::new(Some(5.0), status_code));
@@ -665,14 +733,17 @@ where
     run_ffmpeg_with_progress(
         &mut cmd,
         geom.duration_secs,
-        &crate::i18n::err("errors.ffmpeg.rotate"),
+        &crate::i18n::err("errors.ffmpeg.transform"),
         |percent, speed| {
             on_progress(ProgressUpdate::new(percent, status_code).with_speed(speed));
         },
     )?;
 
     if is_overwrite {
-        on_progress(ProgressUpdate::new(Some(99.0), "progress.common.replacingOriginal"));
+        on_progress(ProgressUpdate::new(
+            Some(99.0),
+            "progress.common.replacingOriginal",
+        ));
         replace_file_safely(&ffmpeg_target_path, Path::new(&final_output_path))?;
         guard.0.retain(|p| p != &ffmpeg_target_path);
     }
@@ -681,16 +752,17 @@ where
         .map(|m| m.len())
         .map_err(|e| crate::i18n::err_error("errors.outputMissing", e))?;
 
-    // Keep coded_width / coded_height referenced for clarity in debug builds
     let _ = (geom.coded_width, geom.coded_height);
 
-    Ok(RotateVideoResult {
+    Ok(TransformVideoResult {
         output_path: final_output_path,
         output_size_bytes,
         output_width,
         output_height,
         lossless: use_lossless,
-        black_bars_removed: req.crop.is_some(),
+        rotated: has_rotation,
+        flipped: has_flip,
+        cropped: validated_crop.is_some(),
         overwritten: is_overwrite,
         elapsed_ms: start.elapsed().as_millis() as u64,
     })
@@ -763,16 +835,63 @@ mod tests {
     }
 
     #[test]
-    fn builds_crop_and_transpose_filter_chain() {
+    fn builds_rotate_flip_crop_filter_chain_in_order() {
         let crop = Some(CropRect {
-            width: 608,
+            width: 1080,
             height: 1080,
-            x: 656,
-            y: 0,
+            x: 0,
+            y: 420,
         });
         assert_eq!(
-            build_video_filter(crop, RotationAngle::Cw90, None),
-            "crop=608:1080:656:0,transpose=1,crop=trunc(iw/2)*2:trunc(ih/2)*2"
+            build_video_filter(RotationAngle::Cw90, true, false, crop, None),
+            "transpose=1,hflip,crop=1080:1080:0:420,crop=trunc(iw/2)*2:trunc(ih/2)*2"
         );
+    }
+
+    #[test]
+    fn builds_flip_only_filter_chain() {
+        assert_eq!(
+            build_video_filter(RotationAngle::None, true, true, None, None),
+            "hflip,vflip,crop=trunc(iw/2)*2:trunc(ih/2)*2"
+        );
+    }
+
+    #[test]
+    fn validates_crop_bounds() {
+        assert!(validate_crop(
+            CropRect {
+                width: 100,
+                height: 100,
+                x: 10,
+                y: 10
+            },
+            200,
+            200
+        )
+        .is_ok());
+
+        assert!(validate_crop(
+            CropRect {
+                width: 100,
+                height: 100,
+                x: 150,
+                y: 10
+            },
+            200,
+            200
+        )
+        .is_err());
+
+        assert!(validate_crop(
+            CropRect {
+                width: 8,
+                height: 100,
+                x: 0,
+                y: 0
+            },
+            200,
+            200
+        )
+        .is_err());
     }
 }

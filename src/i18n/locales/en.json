@@ -49,15 +49,26 @@
     "browserPreview": "Browser Preview"
   },
   "home": {
-    "title": "Video Tools",
-    "eyebrow": "Local FFmpeg Studio",
-    "description": "Fast, lossless-first desktop utilities for organizing, inspecting, and processing your video files—everything runs locally on your machine.",
     "availableTools": "Available Tools ({{count}})",
-    "noModules": "No modules are visible. Show modules again in Settings."
+    "manageModules": "Manage modules",
+    "noModules": "No modules are visible. Show modules again in Settings.",
+    "announcement": {
+      "ariaLabel": "Announcements and changelog",
+      "badge": "v0.1.0",
+      "title": "Welcome to Video Tools",
+      "summary": "All video processing runs locally with FFmpeg using lossless stream copy whenever possible.",
+      "viewChangelog": "Changelog",
+      "hideChangelog": "Hide changelog",
+      "dismiss": "Dismiss announcement",
+      "changelog": {
+        "0": "Added Fix Thumbnails to restore Windows Explorer previews via lossless faststart remuxing and embedded cover art.",
+        "1": "Added drag-to-reorder and visibility toggles for modules in Settings.",
+        "2": "Added full multi-language support (English, Español, Français, Deutsch, 日本語)."
+      }
+    }
   },
   "activity": {
-    "title": "Activity",
-    "description": "Track recent jobs, exports, and FFmpeg tasks.",
+    "title": "Latest Activity",
     "emptyTitle": "No activity yet",
     "emptyDesc": "Completed renders and processing history will appear here."
   },
@@ -80,7 +91,6 @@
   },
   "settings": {
     "title": "Settings",
-    "description": "Configure modules, FFmpeg binaries, export behavior, encoding quality, language, and tool defaults.",
     "resetDefaults": "Reset Defaults",
     "resetDefaultsTitle": "Restore all settings to default values",
     "language": {
@@ -126,7 +136,7 @@
       "useSourceFolder": "Use source video folder",
       "selectFolder": "Select default output folder",
       "saveMode": "Default Save Mode",
-      "saveModeHint": "Pre-selected destination in Metadata and Rotate Vertical tools.",
+      "saveModeHint": "Pre-selected destination in Metadata, Transform, and Fix Thumbnails tools.",
       "saveModeAria": "Default save mode",
       "newFile": "New File",
       "overwrite": "Overwrite Original",
@@ -170,10 +180,10 @@
       "previewFormat": "Preview Creator Default Container",
       "previewFormatHint": "Output container selected when creating highlight previews.",
       "preferLossless": "Prefer Lossless Rotation",
-      "preferLosslessHint": "Use instant display-matrix rotation when supported and no black bars are cropped.",
+      "preferLosslessHint": "Use instant display-matrix rotation when supported and no flip or crop is applied.",
       "preferLosslessAria": "Prefer lossless rotation",
       "autoCrop": "Auto-Crop Detected Black Bars",
-      "autoCropHint": "Automatically enable black-bar removal in Rotate Vertical when pillarbox/letterbox bars are detected.",
+      "autoCropHint": "Automatically enable black-bar removal in Transform when pillarbox/letterbox bars are detected.",
       "autoCropAria": "Auto-crop detected black bars"
     },
     "formats": {
@@ -230,14 +240,14 @@
         "2": "Chapters"
       }
     },
-    "rotate": {
-      "name": "Rotate Vertical",
-      "tagline": "Fix orientation",
-      "description": "Rotate videos 90° or 180° and automatically remove black bars from vertical footage.",
+    "transform": {
+      "name": "Transform",
+      "tagline": "Rotate, flip & crop",
+      "description": "Rotate, mirror-flip, or crop a video with live preview and automatic black-bar detection.",
       "highlights": {
-        "0": "Auto-Crop Bars",
-        "1": "Live Preview",
-        "2": "Lossless Option"
+        "0": "Rotate",
+        "1": "Flip",
+        "2": "Crop"
       }
     },
     "fix-thumbnails": {
@@ -446,50 +456,79 @@
         "encoder": { "label": "Encoder", "placeholder": "Encoder" }
       }
     },
-    "rotateUi": {
-      "title": "Rotate Vertical",
-      "subtitle": "Rotate videos cleanly and automatically remove black bars from vertical footage.",
-      "dialogSelect": "Select a video file to rotate",
-      "dropzoneTitle": "Drag & drop a video file here, or click to browse",
+    "transformUi": {
+      "title": "Transform",
+      "subtitle": "Pick a video, then rotate, flip, or crop it with a live preview before saving.",
+      "dialogSelect": "Select a video file to transform",
+      "dropzoneTitle": "Pick a video to Rotate, Flip, or Crop — drag & drop or click to browse",
       "dropzoneActive": "Drop video to load",
-      "previewAlt": "Rotated video preview",
+      "resetTitle": "Reset all transforms",
+      "previewAlt": "Transformed video preview",
       "previewRendering": "Rendering preview...",
       "previewUnavailable": "Preview unavailable",
       "previewDims": "{{w}} × {{h}}",
-      "barsRemoved": "· Black bars removed",
-      "rotation": "Rotation",
+      "cropOverlayAria": "Interactive crop area",
+      "summaryEmpty": "No transforms selected yet — choose Rotate, Flip, or Crop below.",
+      "removeTransform": "Remove transform",
+      "chipFlipH": "Flip Horizontal",
+      "chipFlipV": "Flip Vertical",
+      "chipCrop": "Crop {{w}}×{{h}}",
+      "tabsAria": "Transform types",
+      "tabRotate": "Rotate",
+      "tabFlip": "Flip",
+      "tabCrop": "Crop",
+      "rotateIntro": "Turn the video 90° left, 90° right, or 180° upside down.",
       "rotationAria": "Rotation angle",
+      "rotateNone": "None (0°)",
+      "rotateNoneHint": "Keep orientation",
       "ccw90": "90° Left",
       "ccw90Hint": "Counter-clockwise",
       "cw90": "90° Right",
       "cw90Hint": "Clockwise",
       "deg180": "180°",
       "deg180Hint": "Upside down",
-      "cropOnly": "Crop Only",
-      "cropOnlyHint": "Keep orientation",
-      "cropDetected": "Black Bars Detected",
-      "cropDescription": "Active video area is {{w}}×{{h}}. Cropping before rotation eliminates pillarbox/letterbox bars.",
-      "cropRemoving": "Removing Black Bars",
-      "cropKeep": "Keep Original Frame",
-      "frameVertical": "Vertical Video",
-      "frameStandard": "Standard Frame",
-      "frameNoBars": "No black bars detected. Rotating swaps frame dimensions cleanly without adding bars.",
+      "methodTitle": "Encoding Method",
+      "methodHint": "Lossless updates the display matrix instantly without re-encoding.",
       "methodAria": "Rotation method",
       "methodLossless": "Lossless",
       "methodReencode": "Re-encode",
-      "resultOverwritten": "Original file rotated",
-      "resultSaved": "Rotated video saved",
-      "resultBarsRemoved": ", black bars removed",
-      "resultLossless": ", lossless",
-      "bottomBarAria": "Rotate and save video",
-      "rotating": "Rotating...",
-      "metaCropped": "· Auto-cropped",
+      "reencodeRequiredTitle": "Re-encode Required",
+      "reencodeRequiredHint": "Flipping, cropping, or this container format requires re-encoding video frames (audio is stream-copied when supported).",
+      "flipIntro": "Mirror the video horizontally (left ↔ right), vertically (top ↕ bottom), or both.",
+      "flipHorizontal": "Flip Horizontal",
+      "flipHorizontalHint": "Mirror left ↔ right",
+      "flipVertical": "Flip Vertical",
+      "flipVerticalHint": "Mirror top ↕ bottom",
+      "stateOn": "On",
+      "stateOff": "Off",
+      "cropIntro": "Drag the crop box on the preview above, pick an aspect ratio preset, or enter exact pixel dimensions.",
+      "cropDetected": "Black Bars Detected",
+      "cropDescription": "Active video area is {{w}}×{{h}}. Auto-crop removes pillarbox or letterbox bars cleanly.",
+      "cropRemoving": "Removing Black Bars",
+      "cropApplyAuto": "Auto-Crop Black Bars",
+      "cropPresetsLabel": "Aspect Ratio Presets",
+      "cropPresetsAria": "Crop aspect ratio presets",
+      "cropPresetNone": "Full Frame",
+      "cropPresetCustom": "Custom",
+      "cropWidth": "Width (px)",
+      "cropHeight": "Height (px)",
+      "cropX": "Left X (px)",
+      "cropY": "Top Y (px)",
+      "cropCenter": "Center",
+      "resultOverwritten": "Original file transformed",
+      "resultSaved": "Transformed video saved",
+      "tagRotated": "rotated",
+      "tagFlipped": "flipped",
+      "tagCropped": "cropped",
+      "tagLossless": "lossless",
+      "bottomBarAria": "Transform and save video",
+      "transforming": "Transforming...",
       "metaLossless": "· Lossless",
       "metaReencode": "· Re-encode",
-      "dialogSave": "Save rotated video",
-      "progressLossless": "Rotating video (lossless)...",
-      "progressCropRotate": "Cropping black bars and rotating video...",
-      "progressRotate": "Rotating video..."
+      "metaSelectTransform": "Select Rotate, Flip, or Crop to enable export",
+      "dialogSave": "Save transformed video",
+      "progressLossless": "Transforming video (lossless)...",
+      "progressApplying": "Applying transforms..."
     },
     "fixThumbnailsUi": {
       "title": "Fix Thumbnails",
@@ -553,11 +592,10 @@
       "writingOverwrite": "Writing updated metadata (overwriting original)...",
       "writingNewFile": "Writing updated metadata to new file..."
     },
-    "rotate": {
+    "transform": {
       "inspecting": "Inspecting source video...",
-      "lossless": "Rotating video (lossless)...",
-      "cropAndRotate": "Cropping black bars and rotating video...",
-      "rotate": "Rotating video..."
+      "lossless": "Transforming video (lossless)...",
+      "applying": "Applying video transforms..."
     },
     "thumbnails": {
       "inspecting": "Inspecting source video...",
@@ -635,14 +673,15 @@
       "prepare": "Failed to prepare original file for overwrite: {{error}}",
       "replace": "Failed to replace original file: {{error}}"
     },
-    "rotate": {
-      "needAction": "Select a rotation angle or enable black bar removal.",
+    "transform": {
+      "needAction": "Select at least one transform (rotate, flip, or crop).",
+      "invalidCrop": "Crop area is out of bounds or smaller than 16×16 pixels.",
       "ffprobeGeometry": "ffprobe failed to inspect video stream geometry.",
       "noStreams": "No streams found in video file.",
       "noVideoStream": "No video stream found in file.",
       "noWidth": "Could not determine video width.",
       "noHeight": "Could not determine video height.",
-      "previewFailed": "Could not generate rotated preview frame."
+      "previewFailed": "Could not generate transformed preview frame."
     },
     "thumbnails": {
       "ffprobeFailed": "ffprobe failed to inspect the video for thumbnail repair.",
@@ -655,7 +694,7 @@
       "contactSheet": "FFmpeg failed while generating contact sheet.",
       "createPreview": "FFmpeg failed while creating preview.",
       "writeMetadata": "FFmpeg failed while writing metadata.",
-      "rotate": "FFmpeg failed while rotating video.",
+      "transform": "FFmpeg failed while transforming video.",
       "fixThumbnails": "FFmpeg failed while fixing thumbnails.",
       "combineLossless": "FFmpeg failed during lossless combine.",
       "combine": "FFmpeg failed while combining videos.",

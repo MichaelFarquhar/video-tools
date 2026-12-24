@@ -49,15 +49,26 @@
     "browserPreview": "Vista previa del navegador"
   },
   "home": {
-    "title": "Herramientas de vídeo",
-    "eyebrow": "Estudio FFmpeg local",
-    "description": "Utilidades de escritorio rápidas y sin pérdidas para organizar, inspeccionar y procesar sus archivos de vídeo; todo se ejecuta localmente en su máquina.",
     "availableTools": "Herramientas disponibles ({{count}})",
-    "noModules": "No hay módulos visibles. Vuelve a mostrar módulos en Ajustes."
+    "manageModules": "Gestionar módulos",
+    "noModules": "No hay módulos visibles. Vuelve a mostrar módulos en Ajustes.",
+    "announcement": {
+      "ariaLabel": "Anuncios y registro de cambios",
+      "badge": "v0.1.0",
+      "title": "Bienvenido a Herramientas de vídeo",
+      "summary": "Todo el procesamiento de vídeo se ejecuta localmente con FFmpeg usando copia de flujo sin pérdida siempre que es posible.",
+      "viewChangelog": "Cambios",
+      "hideChangelog": "Ocultar cambios",
+      "dismiss": "Descartar anuncio",
+      "changelog": {
+        "0": "Se añadió Corregir miniaturas para restaurar las vistas previas del Explorador mediante remuxing faststart sin pérdida y carátula incrustada.",
+        "1": "Se añadió reordenamiento por arrastre e interruptores de visibilidad para los módulos en Ajustes.",
+        "2": "Se añadió compatibilidad completa con varios idiomas (English, Español, Français, Deutsch, 日本語)."
+      }
+    }
   },
   "activity": {
-    "title": "Actividad",
-    "description": "Realice un seguimiento de trabajos recientes, exportaciones y tareas FFmpeg.",
+    "title": "Actividad reciente",
     "emptyTitle": "Aún no hay actividad",
     "emptyDesc": "Los renders completos y el historial de procesamiento aparecerán aquí."
   },
@@ -80,7 +91,6 @@
   },
   "settings": {
     "title": "Ajustes",
-    "description": "Configure módulos, binarios FFmpeg, comportamiento de exportación, calidad de codificación, idioma y valores predeterminados de las herramientas.",
     "resetDefaults": "Restablecer valores predeterminados",
     "resetDefaultsTitle": "Restaurar todas las configuraciones a los valores predeterminados",
     "language": {
@@ -126,7 +136,7 @@
       "useSourceFolder": "Usar carpeta de vídeo fuente",
       "selectFolder": "Seleccione la carpeta de salida predeterminada",
       "saveMode": "Modo de guardado predeterminado",
-      "saveModeHint": "Destino preseleccionado en las herramientas Metadatos y Rotar vertical.",
+      "saveModeHint": "Destino preseleccionado en las herramientas Metadatos, Transformar y Reparar miniaturas.",
       "saveModeAria": "Modo de guardado predeterminado",
       "newFile": "Nuevo archivo",
       "overwrite": "Sobrescribir original",
@@ -170,10 +180,10 @@
       "previewFormat": "Contenedor predeterminado del Creador de vista previa",
       "previewFormatHint": "Contenedor de salida seleccionado al crear vistas previas destacadas.",
       "preferLossless": "Prefiere la rotación sin pérdidas",
-      "preferLosslessHint": "Utilice la rotación instantánea de la matriz de visualización cuando sea compatible y no se recorten barras negras.",
+      "preferLosslessHint": "Use rotación instantánea de la matriz de visualización cuando sea compatible y no se aplique volteo ni recorte.",
       "preferLosslessAria": "Prefiere la rotación sin pérdidas",
       "autoCrop": "Barras negras detectadas con recorte automático",
-      "autoCropHint": "Activa automáticamente la eliminación de barras negras en Girar vertical al detectar barras laterales o panorámicas.",
+      "autoCropHint": "Activa automáticamente la eliminación de barras negras en Transformar al detectar barras laterales o panorámicas.",
       "autoCropAria": "Barras negras detectadas por recorte automático"
     },
     "formats": {
@@ -230,14 +240,14 @@
         "2": "Capítulos"
       }
     },
-    "rotate": {
-      "name": "Girar verticalmente",
-      "tagline": "Corregir orientación",
-      "description": "Gire vídeos 90° o 180° y elimine automáticamente las barras negras del metraje vertical.",
+    "transform": {
+      "name": "Transformar",
+      "tagline": "Rotar, voltear y recortar",
+      "description": "Rota, voltea en espejo o recorta un vídeo con vista previa en vivo y detección automática de barras negras.",
       "highlights": {
-        "0": "Recorte automático",
-        "1": "Vista previa en vivo",
-        "2": "Opción sin pérdidas"
+        "0": "Rotar",
+        "1": "Voltear",
+        "2": "Recortar"
       }
     },
     "fix-thumbnails": {
@@ -512,50 +522,79 @@
         }
       }
     },
-    "rotateUi": {
-      "title": "Girar verticalmente",
-      "subtitle": "Gire vídeos de forma limpia y elimine automáticamente las barras negras del metraje vertical.",
-      "dialogSelect": "Seleccione un archivo de vídeo para rotar",
-      "dropzoneTitle": "Arrastre y suelte un archivo de vídeo aquí o haga clic para explorar",
+    "transformUi": {
+      "title": "Transformar",
+      "subtitle": "Elige un vídeo y luego rótalo, voltéalo o recórtalo con vista previa en vivo antes de guardar.",
+      "dialogSelect": "Seleccione un archivo de vídeo para transformar",
+      "dropzoneTitle": "Elige un vídeo para Rotar, Voltear o Recortar — arrastra y suelta o haz clic para explorar",
       "dropzoneActive": "Suelta el vídeo para cargar",
-      "previewAlt": "Vista previa de vídeo rotado",
-      "previewRendering": "Vista previa de renderizado...",
+      "resetTitle": "Restablecer todas las transformaciones",
+      "previewAlt": "Vista previa del vídeo transformado",
+      "previewRendering": "Renderizando vista previa...",
       "previewUnavailable": "Vista previa no disponible",
       "previewDims": "{{w}} × {{h}}",
-      "barsRemoved": "· Se eliminaron las barras negras",
-      "rotation": "Rotación",
+      "cropOverlayAria": "Área de recorte interactiva",
+      "summaryEmpty": "Aún no hay transformaciones seleccionadas — elige Rotar, Voltear o Recortar abajo.",
+      "removeTransform": "Quitar transformación",
+      "chipFlipH": "Voltear horizontal",
+      "chipFlipV": "Voltear vertical",
+      "chipCrop": "Recortar {{w}}×{{h}}",
+      "tabsAria": "Tipos de transformación",
+      "tabRotate": "Rotar",
+      "tabFlip": "Voltear",
+      "tabCrop": "Recortar",
+      "rotateIntro": "Gira el vídeo 90° a la izquierda, 90° a la derecha o 180° al revés.",
       "rotationAria": "Ángulo de rotación",
+      "rotateNone": "Ninguna (0°)",
+      "rotateNoneHint": "Mantener orientación",
       "ccw90": "90° izquierda",
-      "ccw90Hint": "En sentido contrario a las agujas del reloj",
+      "ccw90Hint": "Sentido antihorario",
       "cw90": "90° derecha",
-      "cw90Hint": "En el sentido de las agujas del reloj",
+      "cw90Hint": "Sentido horario",
       "deg180": "180°",
       "deg180Hint": "Al revés",
-      "cropOnly": "Solo recortar",
-      "cropOnlyHint": "Mantener la orientación",
-      "cropDetected": "Barras negras detectadas",
-      "cropDescription": "El área de vídeo activa es {{w}}×{{h}}. Recortar antes de la rotación elimina las barras tipo buzón/buzón.",
-      "cropRemoving": "Quitar barras negras",
-      "cropKeep": "Mantener el fotograma original",
-      "frameVertical": "Vídeo vertical",
-      "frameStandard": "Fotograma estándar",
-      "frameNoBars": "No se detectaron barras negras. La rotación intercambia las dimensiones del fotograma limpiamente sin agregar barras.",
+      "methodTitle": "Método de codificación",
+      "methodHint": "Sin pérdida actualiza la matriz de visualización al instante sin recodificar.",
       "methodAria": "Método de rotación",
-      "methodLossless": "Sin pérdidas",
+      "methodLossless": "Sin pérdida",
       "methodReencode": "Recodificar",
-      "resultOverwritten": "Archivo original girado",
-      "resultSaved": "Vídeo girado guardado",
-      "resultBarsRemoved": ", se eliminaron las barras negras",
-      "resultLossless": ", sin pérdidas",
-      "bottomBarAria": "Girar y guardar vídeo",
-      "rotating": "Girando...",
-      "metaCropped": "· Recortado automáticamente",
-      "metaLossless": "· Sin pérdidas",
+      "reencodeRequiredTitle": "Requiere recodificación",
+      "reencodeRequiredHint": "Voltear, recortar o este formato de contenedor requiere recodificar los fotogramas (el audio se copia por copia de flujo cuando es compatible).",
+      "flipIntro": "Voltea el vídeo en espejo horizontalmente (izquierda ↔ derecha), verticalmente (arriba ↕ abajo) o ambos.",
+      "flipHorizontal": "Voltear horizontal",
+      "flipHorizontalHint": "Espejo izquierda ↔ derecha",
+      "flipVertical": "Voltear vertical",
+      "flipVerticalHint": "Espejo arriba ↕ abajo",
+      "stateOn": "Sí",
+      "stateOff": "No",
+      "cropIntro": "Arrastra el recuadro de recorte en la vista previa, elige una relación de aspecto o introduce píxeles exactos.",
+      "cropDetected": "Barras negras detectadas",
+      "cropDescription": "El área activa del vídeo es {{w}}×{{h}}. El recorte automático elimina limpiamente las barras negras.",
+      "cropRemoving": "Quitando barras negras",
+      "cropApplyAuto": "Auto-recortar barras negras",
+      "cropPresetsLabel": "Preajustes de relación de aspecto",
+      "cropPresetsAria": "Preajustes de relación de aspecto de recorte",
+      "cropPresetNone": "Fotograma completo",
+      "cropPresetCustom": "Personalizado",
+      "cropWidth": "Ancho (px)",
+      "cropHeight": "Alto (px)",
+      "cropX": "Izquierda X (px)",
+      "cropY": "Arriba Y (px)",
+      "cropCenter": "Centrar",
+      "resultOverwritten": "Archivo original transformado",
+      "resultSaved": "Vídeo transformado guardado",
+      "tagRotated": "rotado",
+      "tagFlipped": "volteado",
+      "tagCropped": "recortado",
+      "tagLossless": "sin pérdida",
+      "bottomBarAria": "Transformar y guardar vídeo",
+      "transforming": "Transformando...",
+      "metaLossless": "· Sin pérdida",
       "metaReencode": "· Recodificar",
-      "dialogSave": "Guardar vídeo rotado",
-      "progressLossless": "Girando vídeo (sin pérdida)...",
-      "progressCropRotate": "Recortando barras negras y rotando vídeo...",
-      "progressRotate": "Girando vídeo..."
+      "metaSelectTransform": "Selecciona Rotar, Voltear o Recortar para habilitar la exportación",
+      "dialogSave": "Guardar vídeo transformado",
+      "progressLossless": "Transformando vídeo (sin pérdida)...",
+      "progressApplying": "Aplicando transformaciones..."
     },
     "fixThumbnailsUi": {
       "title": "Reparar miniaturas",
@@ -619,11 +658,10 @@
       "writingOverwrite": "Escribiendo metadatos actualizados (sobrescribiendo el original)...",
       "writingNewFile": "Escribiendo metadatos actualizados en un archivo nuevo..."
     },
-    "rotate": {
+    "transform": {
       "inspecting": "Inspeccionando el vídeo fuente...",
-      "lossless": "Girando vídeo (sin pérdida)...",
-      "cropAndRotate": "Recortando barras negras y rotando vídeo...",
-      "rotate": "Girando vídeo..."
+      "lossless": "Transformando vídeo (sin pérdida)...",
+      "applying": "Aplicando transformaciones de vídeo..."
     },
     "thumbnails": {
       "inspecting": "Inspeccionando el vídeo fuente...",
@@ -701,14 +739,15 @@
       "prepare": "No se pudo preparar el archivo original para sobrescribirlo: {{error}}",
       "replace": "No se pudo reemplazar el archivo original: {{error}}"
     },
-    "rotate": {
-      "needAction": "Seleccione un ángulo de rotación o habilite la eliminación de la barra negra.",
-      "ffprobeGeometry": "ffprobe no pudo inspeccionar la geometría de la flujo de vídeo.",
+    "transform": {
+      "needAction": "Seleccione al menos una transformación (rotar, voltear o recortar).",
+      "invalidCrop": "El área de recorte está fuera de los límites o es menor de 16×16 píxeles.",
+      "ffprobeGeometry": "ffprobe no pudo inspeccionar la geometría del flujo de vídeo.",
       "noStreams": "No se encontraron flujos en el archivo de vídeo.",
-      "noVideoStream": "No se encontró ninguna flujo de vídeo en el archivo.",
+      "noVideoStream": "No se encontró ningún flujo de vídeo en el archivo.",
       "noWidth": "No se pudo determinar el ancho del vídeo.",
       "noHeight": "No se pudo determinar la altura del vídeo.",
-      "previewFailed": "No se pudo generar el fotograma de vista previa girado."
+      "previewFailed": "No se pudo generar el fotograma de vista previa transformado."
     },
     "thumbnails": {
       "ffprobeFailed": "ffprobe no pudo inspeccionar el vídeo para reparar miniaturas.",
@@ -721,7 +760,7 @@
       "contactSheet": "FFmpeg falló al generar la hoja de contactos.",
       "createPreview": "FFmpeg falló al crear la vista previa.",
       "writeMetadata": "FFmpeg falló al escribir metadatos.",
-      "rotate": "FFmpeg falló al rotar el vídeo.",
+      "transform": "FFmpeg falló al transformar el vídeo.",
       "fixThumbnails": "FFmpeg falló al reparar las miniaturas.",
       "combineLossless": "FFmpeg falló durante la combinación sin pérdidas.",
       "combine": "FFmpeg falló al combinar vídeos.",

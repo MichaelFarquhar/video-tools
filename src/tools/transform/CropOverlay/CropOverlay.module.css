@@ -1,0 +1,139 @@
+.overlay {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  user-select: none;
+  touch-action: none;
+}
+
+.overlayDisabled {
+  pointer-events: none;
+  opacity: 0.7;
+}
+
+.cropBox {
+  position: absolute;
+  border: 2px solid var(--tool-color);
+  box-shadow: 0 0 0 9999px var(--color-overlay);
+  cursor: move;
+}
+
+.grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.gridV1,
+.gridV2,
+.gridH1,
+.gridH2 {
+  position: absolute;
+  background: var(--color-border-strong);
+  opacity: 0.55;
+}
+
+.gridV1 {
+  top: 0;
+  bottom: 0;
+  left: 33.333%;
+  width: 1px;
+}
+
+.gridV2 {
+  top: 0;
+  bottom: 0;
+  left: 66.666%;
+  width: 1px;
+}
+
+.gridH1 {
+  left: 0;
+  right: 0;
+  top: 33.333%;
+  height: 1px;
+}
+
+.gridH2 {
+  left: 0;
+  right: 0;
+  top: 66.666%;
+  height: 1px;
+}
+
+.dimTag {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  padding: 2px 6px;
+  border-radius: var(--radius);
+  background: var(--color-overlay);
+  border: 1px solid var(--tool-border);
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  line-height: 1.3;
+}
+
+.handle {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-radius: var(--radius);
+  background: var(--tool-color);
+  border: 2px solid var(--color-bg);
+}
+
+.handleNw {
+  top: -6px;
+  left: -6px;
+  cursor: nwse-resize;
+}
+
+.handleN {
+  top: -6px;
+  left: 50%;
+  transform: translateX(-50%);
+  cursor: ns-resize;
+}
+
+.handleNe {
+  top: -6px;
+  right: -6px;
+  cursor: nesw-resize;
+}
+
+.handleE {
+  top: 50%;
+  right: -6px;
+  transform: translateY(-50%);
+  cursor: ew-resize;
+}
+
+.handleSe {
+  bottom: -6px;
+  right: -6px;
+  cursor: nwse-resize;
+}
+
+.handleS {
+  bottom: -6px;
+  left: 50%;
+  transform: translateX(-50%);
+  cursor: ns-resize;
+}
+
+.handleSw {
+  bottom: -6px;
+  left: -6px;
+  cursor: nesw-resize;
+}
+
+.handleW {
+  top: 50%;
+  left: -6px;
+  transform: translateY(-50%);
+  cursor: ew-resize;
+}

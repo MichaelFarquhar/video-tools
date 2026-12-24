@@ -350,14 +350,11 @@ export function SettingsView({
   return (
     <section className={styles.view}>
       <header className={styles.header}>
-        <div>
-          <div className={styles.titleRow}>
-            <span className={styles.titleIcon}>
-              <Settings size={14} strokeWidth={2} />
-            </span>
-            <h1>{t("settings.title")}</h1>
-          </div>
-          <p className={styles.muted}>{t("settings.description")}</p>
+        <div className={styles.titleRow}>
+          <span className={styles.titleIcon}>
+            <Settings size={14} strokeWidth={2} />
+          </span>
+          <h1>{t("settings.title")}</h1>
         </div>
 
         <div className={styles.headerActions}>
@@ -387,6 +384,7 @@ export function SettingsView({
         </div>
       )}
 
+      <div className={styles.sectionStack}>
       {/* Section 1: Language */}
       <SettingsSection
         title={t("settings.language.sectionTitle")}
@@ -1074,6 +1072,7 @@ export function SettingsView({
           </div>
         </div>
       </SettingsSection>
+      </div>
     </section>
   );
 }

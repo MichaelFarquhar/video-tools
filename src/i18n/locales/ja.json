@@ -49,15 +49,26 @@
     "browserPreview": "ブラウザプレビュー"
   },
   "home": {
-    "title": "ビデオツール",
-    "eyebrow": "ローカル FFmpeg スタジオ",
-    "description": "ビデオ ファイルを整理、検査、処理するための高速でロスレス ファーストのデスクトップ ユーティリティ。すべてがマシン上でローカルに実行されます。",
     "availableTools": "利用可能なツール ({{count}})",
-    "noModules": "表示されているモジュールはありません。設定でモジュールを再表示してください。"
+    "manageModules": "モジュールを管理",
+    "noModules": "表示されているモジュールはありません。設定でモジュールを再表示してください。",
+    "announcement": {
+      "ariaLabel": "お知らせと変更履歴",
+      "badge": "v0.1.0",
+      "title": "ビデオツールへようこそ",
+      "summary": "すべての動画処理は FFmpeg を使ってローカルで実行され、可能な限りロスレスのストリームコピーを使用します。",
+      "viewChangelog": "変更履歴",
+      "hideChangelog": "変更履歴を閉じる",
+      "dismiss": "お知らせを閉じる",
+      "changelog": {
+        "0": "ロスレスの faststart 多重化とカバーアート埋め込みでエクスプローラーのプレビューを復元する「サムネイル修復」を追加しました。",
+        "1": "設定画面でモジュールのドラッグ並べ替えと表示切り替えを追加しました。",
+        "2": "多言語対応（English、Español、Français、Deutsch、日本語）を追加しました。"
+      }
+    }
   },
   "activity": {
-    "title": "アクティビティ",
-    "description": "最近のジョブ、エクスポート、FFmpeg タスクを追跡します。",
+    "title": "最新のアクティビティ",
     "emptyTitle": "まだ活動はありません",
     "emptyDesc": "完了したレンダリングと処理履歴がここに表示されます。"
   },
@@ -80,7 +91,6 @@
   },
   "settings": {
     "title": "設定",
-    "description": "モジュール、FFmpeg バイナリ、エクスポート動作、エンコード品質、言語、およびツールのデフォルトを構成します。",
     "resetDefaults": "デフォルトにリセット",
     "resetDefaultsTitle": "すべての設定をデフォルト値に戻す",
     "language": {
@@ -126,7 +136,7 @@
       "useSourceFolder": "ソースビデオフォルダーを使用する",
       "selectFolder": "デフォルトの出力フォルダーを選択します",
       "saveMode": "デフォルトの保存モード",
-      "saveModeHint": "メタデータおよび回転垂直ツールで事前に選択された宛先。",
+      "saveModeHint": "メタデータ、変形、サムネイル修復ツールで事前に選択される保存先。",
       "saveModeAria": "デフォルトの保存モード",
       "newFile": "新しいファイル",
       "overwrite": "元の上書き",
@@ -170,10 +180,10 @@
       "previewFormat": "プレビュー作成者のデフォルトコンテナ",
       "previewFormatHint": "ハイライト プレビューの作成時に選択された出力コンテナー。",
       "preferLossless": "ロスレス回転を優先する",
-      "preferLosslessHint": "サポートされている場合は、ディスプレイ マトリックスのインスタント回転を使用し、黒いバーはトリミングされません。",
+      "preferLosslessHint": "対応フォーマットで反転・クロップを行わない場合、ディスプレイマトリックスで瞬時にロスレス回転します。",
       "preferLosslessAria": "ロスレス回転を好む",
       "autoCrop": "検出した黒いバーを自動クロップ",
-      "autoCropHint": "ピラーボックス/レターボックス バーが検出された場合、垂直回転でブラック バーの削除を自動的に有効にします。",
+      "autoCropHint": "ピラーボックスやレターボックスの黒帯を検出したとき、変形ツールで自動的に黒帯除去を有効にします。",
       "autoCropAria": "検出された黒いバーを自動トリミング"
     },
     "formats": {
@@ -230,14 +240,14 @@
         "2": "チャプター"
       }
     },
-    "rotate": {
-      "name": "垂直に回転",
-      "tagline": "向きを修正する",
-      "description": "ビデオを 90° または 180° 回転し、垂直方向の映像から黒いバーを自動的に削除します。",
+    "transform": {
+      "name": "変形",
+      "tagline": "回転・反転・クロップ",
+      "description": "ライブプレビューと自動黒帯検出を使って、動画を回転・反転・クロップします。",
       "highlights": {
-        "0": "自動クロップバー",
-        "1": "ライブプレビュー",
-        "2": "ロスレスオプション"
+        "0": "回転",
+        "1": "反転",
+        "2": "クロップ"
       }
     },
     "fix-thumbnails": {
@@ -512,50 +522,79 @@
         }
       }
     },
-    "rotateUi": {
-      "title": "垂直に回転",
-      "subtitle": "ビデオをきれいに回転し、垂直方向の映像から黒いバーを自動的に削除します。",
-      "dialogSelect": "回転するビデオファイルを選択してください",
-      "dropzoneTitle": "ここにビデオ ファイルをドラッグ アンド ドロップするか、クリックして参照します",
-      "dropzoneActive": "ビデオをドロップしてロードする",
-      "previewAlt": "回転したビデオのプレビュー",
-      "previewRendering": "レンダリングプレビュー中...",
+    "transformUi": {
+      "title": "変形",
+      "subtitle": "動画を選択し、ライブプレビューを確認しながら回転・反転・クロップを行います。",
+      "dialogSelect": "変形する動画ファイルを選択",
+      "dropzoneTitle": "回転・反転・クロップする動画を選択 — ドラッグ＆ドロップまたはクリック",
+      "dropzoneActive": "動画をドロップして読み込み",
+      "resetTitle": "すべての変形をリセット",
+      "previewAlt": "変形後動画のプレビュー",
+      "previewRendering": "プレビューをレンダリング中...",
       "previewUnavailable": "プレビューは利用できません",
       "previewDims": "{{w}} × {{h}}",
-      "barsRemoved": "· 黒いバーが削除されました",
-      "rotation": "回転",
+      "cropOverlayAria": "インタラクティブなクロップ範囲",
+      "summaryEmpty": "変形がまだ選択されていません — 下から回転・反転・クロップを選んでください。",
+      "removeTransform": "変形を削除",
+      "chipFlipH": "左右反転",
+      "chipFlipV": "上下反転",
+      "chipCrop": "クロップ {{w}}×{{h}}",
+      "tabsAria": "変形の種類",
+      "tabRotate": "回転",
+      "tabFlip": "反転",
+      "tabCrop": "クロップ",
+      "rotateIntro": "動画を左に 90°、右に 90°、または 180° 回転します。",
       "rotationAria": "回転角度",
-      "ccw90": "90°左",
+      "rotateNone": "なし (0°)",
+      "rotateNoneHint": "向きを維持",
+      "ccw90": "左 90°",
       "ccw90Hint": "反時計回り",
-      "cw90": "右90°",
+      "cw90": "右 90°",
       "cw90Hint": "時計回り",
       "deg180": "180°",
       "deg180Hint": "上下逆さま",
-      "cropOnly": "クロップのみ",
-      "cropOnlyHint": "方向を維持する",
-      "cropDetected": "黒いバーが検出されました",
-      "cropDescription": "アクティブなビデオ領域は {{w}}×{{h}} です。回転前にトリミングすると、ピラーボックス/レターボックスのバーが削除されます。",
-      "cropRemoving": "黒いバーの削除",
-      "cropKeep": "元のフレームを保持",
-      "frameVertical": "縦型ビデオ",
-      "frameStandard": "標準フレーム",
-      "frameNoBars": "黒いバーは検出されませんでした。回転すると、バーを追加せずにフレームの寸法がきれいに切り替わります。",
+      "methodTitle": "エンコード方式",
+      "methodHint": "ロスレスは再エンコードなしでディスプレイマトリックスを瞬時に更新します。",
       "methodAria": "回転方法",
       "methodLossless": "ロスレス",
       "methodReencode": "再エンコード",
-      "resultOverwritten": "元のファイルが回転されました",
-      "resultSaved": "回転したビデオを保存しました",
-      "resultBarsRemoved": "、黒いバーが削除されました",
-      "resultLossless": "、ロスレス",
-      "bottomBarAria": "ビデオを回転して保存する",
-      "rotating": "回転中...",
-      "metaCropped": "· 自動トリミング",
-      "metaLossless": "・ロスレス",
-      "metaReencode": "・再エンコード",
-      "dialogSave": "回転したビデオを保存する",
-      "progressLossless": "ビデオを回転しています (ロスレス)...",
-      "progressCropRotate": "黒帯のトリミングとビデオの回転...",
-      "progressRotate": "ビデオを回転中..."
+      "reencodeRequiredTitle": "再エンコードが必要",
+      "reencodeRequiredHint": "反転・クロップを行う場合、またはこのコンテナ形式では映像を再エンコードします（音声は対応時ストリームコピー）。",
+      "flipIntro": "動画を左右反転（左 ↔ 右）、上下反転（上 ↕ 下）、または両方を適用します。",
+      "flipHorizontal": "左右反転",
+      "flipHorizontalHint": "左右をミラー反転",
+      "flipVertical": "上下反転",
+      "flipVerticalHint": "上下をミラー反転",
+      "stateOn": "オン",
+      "stateOff": "オフ",
+      "cropIntro": "上のプレビューで枠をドラッグするか、アスペクト比プリセット選択またはピクセル数値を入力します。",
+      "cropDetected": "黒いバーが検出されました",
+      "cropDescription": "有効な映像領域は {{w}}×{{h}} です。自動クロップでピラーボックス/レターボックスの黒帯をきれいに除去します。",
+      "cropRemoving": "黒帯を除去中",
+      "cropApplyAuto": "黒帯を自動クロップ",
+      "cropPresetsLabel": "アスペクト比プリセット",
+      "cropPresetsAria": "クロップのアスペクト比プリセット",
+      "cropPresetNone": "フルフレーム",
+      "cropPresetCustom": "カスタム",
+      "cropWidth": "幅 (px)",
+      "cropHeight": "高さ (px)",
+      "cropX": "左 X (px)",
+      "cropY": "上 Y (px)",
+      "cropCenter": "中央揃え",
+      "resultOverwritten": "元のファイルを変形しました",
+      "resultSaved": "変形した動画を保存しました",
+      "tagRotated": "回転",
+      "tagFlipped": "反転",
+      "tagCropped": "クロップ",
+      "tagLossless": "ロスレス",
+      "bottomBarAria": "動画を変形して保存",
+      "transforming": "変形中...",
+      "metaLossless": "· ロスレス",
+      "metaReencode": "· 再エンコード",
+      "metaSelectTransform": "書き出すには回転・反転・クロップを選択してください",
+      "dialogSave": "変形した動画を保存",
+      "progressLossless": "動画を変形中 (ロスレス)...",
+      "progressApplying": "変形を適用中..."
     },
     "fixThumbnailsUi": {
       "title": "サムネイルを修復",
@@ -619,11 +658,10 @@
       "writingOverwrite": "更新されたメタデータを書き込みます (元のメタデータを上書きします)...",
       "writingNewFile": "更新されたメタデータを新しいファイルに書き込んでいます..."
     },
-    "rotate": {
+    "transform": {
       "inspecting": "ソースビデオを検査しています...",
-      "lossless": "ビデオを回転しています (ロスレス)...",
-      "cropAndRotate": "黒帯のトリミングとビデオの回転...",
-      "rotate": "ビデオを回転中..."
+      "lossless": "動画を変形しています (ロスレス)...",
+      "applying": "動画の変形を適用しています..."
     },
     "thumbnails": {
       "inspecting": "ソースビデオを検査しています...",
@@ -701,14 +739,15 @@
       "prepare": "上書き用の元のファイルの準備に失敗しました: {{error}}",
       "replace": "元のファイルを置換できませんでした: {{error}}"
     },
-    "rotate": {
-      "needAction": "回転角度を選択するか、黒いバーの除去を有効にします。",
+    "transform": {
+      "needAction": "少なくとも1つの変形（回転、反転、またはクロップ）を選択してください。",
+      "invalidCrop": "クロップ範囲が境界外か、16×16 ピクセル未満です。",
       "ffprobeGeometry": "ffprobe はビデオ ストリーム ジオメトリの検査に失敗しました。",
       "noStreams": "ビデオ ファイルにストリームが見つかりません。",
       "noVideoStream": "ファイル内にビデオ ストリームが見つかりません。",
       "noWidth": "ビデオの幅を決定できませんでした。",
       "noHeight": "ビデオの高さを決定できませんでした。",
-      "previewFailed": "回転したプレビュー フレームを生成できませんでした。"
+      "previewFailed": "変形後のプレビュー フレームを生成できませんでした。"
     },
     "thumbnails": {
       "ffprobeFailed": "ffprobe はサムネイル修復のためビデオを検査できませんでした。",
@@ -721,7 +760,7 @@
       "contactSheet": "FFmpeg はコンタクトシートの生成中に失敗しました。",
       "createPreview": "プレビューの作成中に FFmpeg が失敗しました。",
       "writeMetadata": "メタデータの書き込み中に FFmpeg が失敗しました。",
-      "rotate": "ビデオの回転中に FFmpeg が失敗しました。",
+      "transform": "動画の変形中に FFmpeg が失敗しました。",
       "fixThumbnails": "サムネイルの修復中に FFmpeg が失敗しました。",
       "combineLossless": "ロスレス結合中に FFmpeg が失敗しました。",
       "combine": "ビデオの結合中に FFmpeg が失敗しました。",

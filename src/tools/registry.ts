@@ -1,10 +1,10 @@
-import { Film, ImagePlus, LayoutGrid, Layers, RotateCw, Tags } from "lucide-react";
+import { Crop, Film, ImagePlus, LayoutGrid, Layers, Tags } from "lucide-react";
 import { CombineVideosTool } from "./combine-videos/CombineVideosTool/CombineVideosTool";
 import { ExtractFramesTool } from "./extract-frames/ExtractFramesTool/ExtractFramesTool";
 import { FixThumbnailsTool } from "./fix-thumbnails/FixThumbnailsTool/FixThumbnailsTool";
 import { MetadataTool } from "./metadata/MetadataTool/MetadataTool";
 import { PreviewCreatorTool } from "./preview-creator/PreviewCreatorTool/PreviewCreatorTool";
-import { RotateTool } from "./rotate/RotateTool/RotateTool";
+import { TransformTool } from "./transform/TransformTool/TransformTool";
 import type { ToolDefinition } from "./types";
 
 export const TOOLS: ToolDefinition[] = [
@@ -33,10 +33,10 @@ export const TOOLS: ToolDefinition[] = [
     component: MetadataTool,
   },
   {
-    id: "rotate",
-    icon: RotateCw,
+    id: "transform",
+    icon: Crop,
     color: "rose",
-    component: RotateTool,
+    component: TransformTool,
   },
   {
     id: "fix-thumbnails",

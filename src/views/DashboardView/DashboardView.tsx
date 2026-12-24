@@ -1,48 +1,61 @@
-import { LayoutGrid, Sparkles } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import {
+  AnnouncementBanner,
+  type DashboardAnnouncement,
+} from "../../components/AnnouncementBanner/AnnouncementBanner";
+import { FfmpegBanner } from "../../components/FfmpegBanner/FfmpegBanner";
 import type { FfmpegStatus } from "../../lib/ffmpeg";
 import type { ToolDefinition } from "../../tools/types";
-import { FfmpegBanner } from "../../components/FfmpegBanner/FfmpegBanner";
 import styles from "./DashboardView.module.css";
 
 interface DashboardViewProps {
   tools: ToolDefinition[];
   ffmpegStatus: FfmpegStatus | null;
   onSelectTool: (toolId: string) => void;
+  onNavigateSettings: () => void;
 }
 
 export function DashboardView({
   tools,
   ffmpegStatus,
   onSelectTool,
+  onNavigateSettings,
 }: DashboardViewProps) {
   const { t } = useTranslation();
 
+  const announcement: DashboardAnnouncement = {
+    id: "release-0-1-0",
+    badge: t("home.announcement.badge"),
+    title: t("home.announcement.title"),
+    summary: t("home.announcement.summary"),
+    changelog: [
+      t("home.announcement.changelog.0"),
+      t("home.announcement.changelog.1"),
+      t("home.announcement.changelog.2"),
+    ],
+  };
+
   return (
     <section className={styles.view}>
-      <header className={styles.hero}>
-        <div className={styles.heroCopy}>
-          <div className={styles.eyebrow}>
-            <Sparkles size={13} />
-            <span>{t("home.eyebrow")}</span>
-          </div>
-          <div className={styles.titleRow}>
-            <span className={styles.titleIcon}>
-              <LayoutGrid size={14} strokeWidth={2} />
-            </span>
-            <h1>{t("home.title")}</h1>
-          </div>
-          <p className={styles.muted}>{t("home.description")}</p>
-        </div>
-      </header>
+      <AnnouncementBanner announcement={announcement} />
 
       <FfmpegBanner ffmpegStatus={ffmpegStatus} />
 
+      {/* Available Tools */}
       <div className={styles.section}>
         <div className={styles.sectionHeader}>
           <span className={styles.sectionLabel}>
             {t("home.availableTools", { count: tools.length })}
           </span>
+          <button
+            type="button"
+            className={styles.sectionActionLink}
+            onClick={onNavigateSettings}
+          >
+            <span>{t("home.manageModules")}</span>
+            <ArrowRight size={13} />
+          </button>
         </div>
 
         {tools.length === 0 ? (

@@ -7,6 +7,10 @@ import { type VideoInfo, probeVideos } from "../lib/ffmpeg";
 
 interface UseSingleVideoOptions<TExtra> {
   dialogTitle: string;
+  video?: VideoInfo | null;
+  extra?: TExtra | null;
+  onVideoChange?: (video: VideoInfo | null) => void;
+  onExtraChange?: (extra: TExtra | null) => void;
   analyze?: (path: string) => Promise<TExtra>;
   onBeforeLoad?: () => void;
   onLoaded?: (video: VideoInfo | null, extra: TExtra) => void;
@@ -20,6 +24,10 @@ interface UseSingleVideoOptions<TExtra> {
  */
 export const useSingleVideo = <TExtra = undefined>({
   dialogTitle,
+  video: controlledVideo,
+  extra: controlledExtra,
+  onVideoChange,
+  onExtraChange,
   analyze,
   onBeforeLoad,
   onLoaded,
@@ -27,10 +35,19 @@ export const useSingleVideo = <TExtra = undefined>({
   onError,
 }: UseSingleVideoOptions<TExtra>) => {
   const { t } = useTranslation();
-  const [video, setVideo] = useState<VideoInfo | null>(null);
-  const [extra, setExtra] = useState<TExtra | null>(null);
+  const [internalVideo, setInternalVideo] = useState<VideoInfo | null>(null);
+  const [internalExtra, setInternalExtra] = useState<TExtra | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
+  const isVideoControlled = onVideoChange !== undefined;
+  const isExtraControlled = onExtraChange !== undefined;
+  const video = isVideoControlled ? (controlledVideo ?? null) : internalVideo;
+  const extra = isExtraControlled ? (controlledExtra ?? null) : internalExtra;
+
+  const onVideoChangeRef = useRef(onVideoChange);
+  onVideoChangeRef.current = onVideoChange;
+  const onExtraChangeRef = useRef(onExtraChange);
+  onExtraChangeRef.current = onExtraChange;
   const analyzeRef = useRef(analyze);
   analyzeRef.current = analyze;
   const onBeforeLoadRef = useRef(onBeforeLoad);
@@ -42,23 +59,42 @@ export const useSingleVideo = <TExtra = undefined>({
   const onErrorRef = useRef(onError);
   onErrorRef.current = onError;
 
-  const probeAndAnalyze = useCallback(async (path: string) => {
-    const analyzeFn = analyzeRef.current;
-    if (analyzeFn) {
-      const [[probed], nextExtra] = await Promise.all([
-        probeVideos([path]),
-        analyzeFn(path),
-      ]);
-      if (probed) setVideo(probed);
-      setExtra(nextExtra);
-      onLoadedRef.current?.(probed ?? null, nextExtra);
-      return;
+  const updateVideo = useCallback((next: VideoInfo | null) => {
+    if (onVideoChangeRef.current) {
+      onVideoChangeRef.current(next);
+    } else {
+      setInternalVideo(next);
     }
-
-    const [probed] = await probeVideos([path]);
-    if (probed) setVideo(probed);
-    onLoadedRef.current?.(probed ?? null, undefined as TExtra);
   }, []);
+
+  const updateExtra = useCallback((next: TExtra | null) => {
+    if (onExtraChangeRef.current) {
+      onExtraChangeRef.current(next);
+    } else {
+      setInternalExtra(next);
+    }
+  }, []);
+
+  const probeAndAnalyze = useCallback(
+    async (path: string) => {
+      const analyzeFn = analyzeRef.current;
+      if (analyzeFn) {
+        const [[probed], nextExtra] = await Promise.all([
+          probeVideos([path]),
+          analyzeFn(path),
+        ]);
+        if (probed) updateVideo(probed);
+        updateExtra(nextExtra);
+        onLoadedRef.current?.(probed ?? null, nextExtra);
+        return;
+      }
+
+      const [probed] = await probeVideos([path]);
+      if (probed) updateVideo(probed);
+      onLoadedRef.current?.(probed ?? null, undefined as TExtra);
+    },
+    [updateExtra, updateVideo],
+  );
 
   const loadFromPaths = useCallback(
     async (paths: string[]) => {
@@ -103,10 +139,10 @@ export const useSingleVideo = <TExtra = undefined>({
   );
 
   const clear = useCallback(() => {
-    setVideo(null);
-    setExtra(null);
+    updateVideo(null);
+    updateExtra(null);
     onClearRef.current?.();
-  }, []);
+  }, [updateExtra, updateVideo]);
 
   return {
     video,

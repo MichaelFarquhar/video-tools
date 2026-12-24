@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { save } from "@tauri-apps/plugin-dialog";
 import { revealItemInDir } from "@tauri-apps/plugin-opener";
 import {
@@ -13,7 +12,7 @@ import { useTranslation } from "react-i18next";
 import { useCancellableAsync } from "@hooks/useCancellableAsync";
 import { useSingleVideo } from "@hooks/useSingleVideo";
 import { useVideoJob } from "@hooks/useVideoJob";
-import { FfmpegBanner } from "../../../components/FfmpegBanner/FfmpegBanner";
+import { ModuleHeaderActions } from "@views/ModuleView/ModuleView";
 import { BottomBar } from "../../../components/layout/BottomBar/BottomBar";
 import { ProgressBar } from "../../../components/ProgressBar/ProgressBar";
 import { VideoCard } from "../../../components/VideoCard/VideoCard";
@@ -31,6 +30,16 @@ import {
   planPreview,
 } from "../../../lib/ffmpeg";
 import { type PreviewFormat, resolveOutputDir } from "../../../lib/settings";
+import { useAppDispatch, useAppSelector } from "../../../store/hooks";
+import {
+  clearPreviewCreator,
+  setPreviewCreatorVideo,
+  setPreviewIncludeAudio,
+  setPreviewOutputFormat,
+  setPreviewSegmentDurationSecs,
+  setPreviewTotalDurationSecs,
+  togglePreviewIncludeAudio,
+} from "../../../store/slices/previewCreatorSlice";
 import type { ToolProps } from "../../types";
 import styles from "./PreviewCreatorTool.module.css";
 
@@ -45,12 +54,17 @@ const OUTPUT_FORMATS = [
 
 export function PreviewCreatorTool({ ffmpegStatus, settings }: ToolProps) {
   const { t, i18n } = useTranslation();
-  const [totalDurationSecs, setTotalDurationSecs] = useState<number>(15);
-  const [segmentDurationSecs, setSegmentDurationSecs] = useState<number>(3);
-  const [outputFormat, setOutputFormat] = useState<PreviewFormat>(
-    settings.defaultPreviewFormat,
-  );
-  const [includeAudio, setIncludeAudio] = useState<boolean>(true);
+  const dispatch = useAppDispatch();
+  const {
+    video: storedVideo,
+    totalDurationSecs,
+    segmentDurationSecs,
+    outputFormat: storedOutputFormat,
+    includeAudio,
+  } = useAppSelector((state) => state.previewCreator);
+
+  const outputFormat: PreviewFormat =
+    storedOutputFormat ?? settings.defaultPreviewFormat;
 
   const job = useVideoJob<CreatePreviewResult>({
     autoRevealOutput: settings.autoRevealOutput,
@@ -64,6 +78,8 @@ export function PreviewCreatorTool({ ffmpegStatus, settings }: ToolProps) {
     clear: handleClear,
   } = useSingleVideo({
     dialogTitle: t("tools.preview.dialogSelect"),
+    video: storedVideo,
+    onVideoChange: (next) => dispatch(setPreviewCreatorVideo(next)),
     onBeforeLoad: job.reset,
     onLoaded: (probed) => {
       if (!probed) return;
@@ -74,12 +90,15 @@ export function PreviewCreatorTool({ ffmpegStatus, settings }: ToolProps) {
           defaultTotal >= 3
             ? 3
             : Math.max(0.5, Number((defaultTotal / 3).toFixed(1)));
-        setTotalDurationSecs(defaultTotal);
-        setSegmentDurationSecs(defaultSeg);
+        dispatch(setPreviewTotalDurationSecs(defaultTotal));
+        dispatch(setPreviewSegmentDurationSecs(defaultSeg));
       }
-      setIncludeAudio(probed.audioCodec !== null);
+      dispatch(setPreviewIncludeAudio(probed.audioCodec !== null));
     },
-    onClear: job.reset,
+    onClear: () => {
+      dispatch(clearPreviewCreator());
+      job.reset();
+    },
     onError: job.setError,
   });
 
@@ -164,27 +183,16 @@ export function PreviewCreatorTool({ ffmpegStatus, settings }: ToolProps) {
     ffmpegStatus?.available !== false;
 
   return (
-    <section className={styles.toolView}>
-      <header className={styles.toolHeader}>
-        <div>
-          <div className={styles.titleRow}>
-            <span className={styles.titleIcon}>
-              <Film size={14} strokeWidth={2} />
-            </span>
-            <h1>{t("tools.preview.title")}</h1>
-          </div>
-          <p className={styles.muted}>{t("tools.preview.subtitle")}</p>
-        </div>
-        {video && (
+    <>
+      {video && (
+        <ModuleHeaderActions>
           <VideoHeaderActions
             onChangeVideo={() => void handleChangeVideo()}
             onClear={handleClear}
             disabled={isCreating}
           />
-        )}
-      </header>
-
-      <FfmpegBanner ffmpegStatus={ffmpegStatus} />
+        </ModuleHeaderActions>
+      )}
 
       {!video ? (
         <VideoDropzone
@@ -222,7 +230,7 @@ export function PreviewCreatorTool({ ffmpegStatus, settings }: ToolProps) {
                     onChange={(e) => {
                       const v = e.currentTarget.valueAsNumber;
                       if (Number.isFinite(v) && v > 0) {
-                        setTotalDurationSecs(v);
+                        dispatch(setPreviewTotalDurationSecs(v));
                         clearResult();
                       }
                     }}
@@ -235,7 +243,7 @@ export function PreviewCreatorTool({ ffmpegStatus, settings }: ToolProps) {
                         type="button"
                         className={`${styles.chipBtn} ${totalDurationSecs === sec ? styles.chipBtnActive : ""}`}
                         onClick={() => {
-                          setTotalDurationSecs(sec);
+                          dispatch(setPreviewTotalDurationSecs(sec));
                           clearResult();
                         }}
                         disabled={
@@ -269,7 +277,7 @@ export function PreviewCreatorTool({ ffmpegStatus, settings }: ToolProps) {
                     onChange={(e) => {
                       const v = e.currentTarget.valueAsNumber;
                       if (Number.isFinite(v) && v > 0) {
-                        setSegmentDurationSecs(v);
+                        dispatch(setPreviewSegmentDurationSecs(v));
                         clearResult();
                       }
                     }}
@@ -282,7 +290,7 @@ export function PreviewCreatorTool({ ffmpegStatus, settings }: ToolProps) {
                         type="button"
                         className={`${styles.chipBtn} ${segmentDurationSecs === sec ? styles.chipBtnActive : ""}`}
                         onClick={() => {
-                          setSegmentDurationSecs(sec);
+                          dispatch(setPreviewSegmentDurationSecs(sec));
                           clearResult();
                         }}
                         disabled={isCreating || sec > totalDurationSecs}
@@ -448,7 +456,9 @@ export function PreviewCreatorTool({ ffmpegStatus, settings }: ToolProps) {
                 className={styles.input}
                 value={outputFormat}
                 onChange={(e) =>
-                  setOutputFormat(e.target.value as PreviewFormat)
+                  dispatch(
+                    setPreviewOutputFormat(e.target.value as PreviewFormat),
+                  )
                 }
                 disabled={isCreating}
               >
@@ -467,7 +477,7 @@ export function PreviewCreatorTool({ ffmpegStatus, settings }: ToolProps) {
               <button
                 type="button"
                 className={`${styles.toggleBtn} ${hasAudio && includeAudio ? styles.toggleBtnActive : ""}`}
-                onClick={() => setIncludeAudio((prev) => !prev)}
+                onClick={() => dispatch(togglePreviewIncludeAudio())}
                 disabled={isCreating || !hasAudio}
                 aria-pressed={hasAudio && includeAudio}
               >
@@ -488,6 +498,6 @@ export function PreviewCreatorTool({ ffmpegStatus, settings }: ToolProps) {
           </div>
         </BottomBar>
       )}
-    </section>
+    </>
   );
 }

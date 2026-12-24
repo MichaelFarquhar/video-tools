@@ -14,7 +14,6 @@ export function ActivityView() {
           </span>
           <h1>{t("activity.title")}</h1>
         </div>
-        <p className={styles.muted}>{t("activity.description")}</p>
       </header>
 
       <div className={styles.emptyCard}>

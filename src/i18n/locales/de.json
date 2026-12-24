@@ -49,15 +49,26 @@
     "browserPreview": "Browservorschau"
   },
   "home": {
-    "title": "Video-Tools",
-    "eyebrow": "Lokales FFmpeg Studio",
-    "description": "Schnelle, verlustfreie Desktop-Dienstprogramme zum Organisieren, Überprüfen und Verarbeiten Ihrer Videodateien – alles läuft lokal auf Ihrem Computer.",
     "availableTools": "Verfügbare Tools ({{count}})",
-    "noModules": "Keine Module sichtbar. Blenden Sie Module in den Einstellungen wieder ein."
+    "manageModules": "Module verwalten",
+    "noModules": "Keine Module sichtbar. Blenden Sie Module in den Einstellungen wieder ein.",
+    "announcement": {
+      "ariaLabel": "Ankündigungen und Änderungsprotokoll",
+      "badge": "v0.1.0",
+      "title": "Willkommen bei Video-Tools",
+      "summary": "Die gesamte Videoverarbeitung läuft lokal mit FFmpeg und nutzt wann immer möglich eine verlustfreie Streamkopie.",
+      "viewChangelog": "Änderungen",
+      "hideChangelog": "Änderungen ausblenden",
+      "dismiss": "Ankündigung schließen",
+      "changelog": {
+        "0": "Vorschaubilder reparieren hinzugefügt, um Explorer-Vorschauen per verlustfreiem Faststart-Remuxing und eingebettetem Coverbild wiederherzustellen.",
+        "1": "Drag-and-Drop zum Neuordnen sowie Sichtbarkeitsschalter für Module in den Einstellungen hinzugefügt.",
+        "2": "Vollständige Mehrsprachigkeit hinzugefügt (English, Español, Français, Deutsch, 日本語)."
+      }
+    }
   },
   "activity": {
-    "title": "Aktivität",
-    "description": "Verfolgen Sie aktuelle Jobs, Exporte und FFmpeg-Aufgaben.",
+    "title": "Letzte Aktivität",
     "emptyTitle": "Noch keine Aktivität",
     "emptyDesc": "Abgeschlossene Renderings und der Verarbeitungsverlauf werden hier angezeigt."
   },
@@ -80,7 +91,6 @@
   },
   "settings": {
     "title": "Einstellungen",
-    "description": "Konfigurieren Sie Module, FFmpeg-Binärdateien, Exportverhalten, Kodierungsqualität, Sprache und Tool-Standardeinstellungen.",
     "resetDefaults": "Standardeinstellungen zurücksetzen",
     "resetDefaultsTitle": "Setzen Sie alle Einstellungen auf die Standardwerte zurück",
     "language": {
@@ -126,7 +136,7 @@
       "useSourceFolder": "Verwenden Sie den Quellvideoordner",
       "selectFolder": "Wählen Sie den Standardausgabeordner",
       "saveMode": "Standardspeichermodus",
-      "saveModeHint": "Vorab ausgewähltes Ziel in den Werkzeugen „Metadaten“ und „Vertikale Drehung“.",
+      "saveModeHint": "Vorab ausgewähltes Ziel in den Werkzeugen „Metadaten“, „Transformieren“ und „Miniaturansichten reparieren“.",
       "saveModeAria": "Standardspeichermodus",
       "newFile": "Neue Datei",
       "overwrite": "Original überschreiben",
@@ -170,10 +180,10 @@
       "previewFormat": "Standardcontainer des Vorschau-Erstellers",
       "previewFormatHint": "Beim Erstellen von Hervorhebungsvorschauen ausgewählter Ausgabecontainer.",
       "preferLossless": "Bevorzugen Sie verlustfreie Rotation",
-      "preferLosslessHint": "Verwenden Sie die sofortige Drehung der Anzeigematrix, wenn dies unterstützt wird und keine schwarzen Balken abgeschnitten werden.",
+      "preferLosslessHint": "Sofortige Drehung der Anzeigematrix verwenden, wenn unterstützt und weder gespiegelt noch zugeschnitten wird.",
       "preferLosslessAria": "Bevorzugen Sie verlustfreie Rotation",
       "autoCrop": "Beim automatischen Zuschneiden wurden schwarze Balken erkannt",
-      "autoCropHint": "Aktivieren Sie die automatische Entfernung schwarzer Balken in „Vertikal drehen“, wenn Pillarbox-/Letterbox-Balken erkannt werden.",
+      "autoCropHint": "Automatische Entfernung schwarzer Balken in „Transformieren“ aktivieren, wenn Pillarbox-/Letterbox-Balken erkannt werden.",
       "autoCropAria": "Beim automatischen Zuschneiden wurden schwarze Balken erkannt"
     },
     "formats": {
@@ -230,14 +240,14 @@
         "2": "Kapitel"
       }
     },
-    "rotate": {
-      "name": "Vertikal drehen",
-      "tagline": "Ausrichtung festlegen",
-      "description": "Drehen Sie Videos um 90° oder 180° und entfernen Sie automatisch schwarze Balken aus vertikalen Aufnahmen.",
+    "transform": {
+      "name": "Transformieren",
+      "tagline": "Drehen, spiegeln & zuschneiden",
+      "description": "Drehen, spiegeln oder schneiden Sie Videos mit Live-Vorschau und automatischer Erkennung schwarzer Balken zu.",
       "highlights": {
-        "0": "Auto-Crop-Balken",
-        "1": "Live-Vorschau",
-        "2": "Verlustfreie Option"
+        "0": "Drehen",
+        "1": "Spiegeln",
+        "2": "Zuschneiden"
       }
     },
     "fix-thumbnails": {
@@ -512,50 +522,79 @@
         }
       }
     },
-    "rotateUi": {
-      "title": "Vertikal drehen",
-      "subtitle": "Drehen Sie Videos sauber und entfernen Sie automatisch schwarze Balken aus vertikalem Filmmaterial.",
-      "dialogSelect": "Wählen Sie eine Videodatei zum Drehen aus",
-      "dropzoneTitle": "Ziehen Sie eine Videodatei per Drag & Drop hierher oder klicken Sie zum Durchsuchen",
+    "transformUi": {
+      "title": "Transformieren",
+      "subtitle": "Wählen Sie ein Video aus und drehen, spiegeln oder schneiden Sie es mit Live-Vorschau zu.",
+      "dialogSelect": "Videodatei zum Transformieren auswählen",
+      "dropzoneTitle": "Video zum Drehen, Spiegeln oder Zuschneiden wählen — hierher ziehen oder klicken",
       "dropzoneActive": "Video zum Laden ablegen",
-      "previewAlt": "Gedrehte Videovorschau",
-      "previewRendering": "Rendering-Vorschau...",
+      "resetTitle": "Alle Transformationen zurücksetzen",
+      "previewAlt": "Vorschau des transformierten Videos",
+      "previewRendering": "Vorschau wird gerendert...",
       "previewUnavailable": "Vorschau nicht verfügbar",
       "previewDims": "{{w}} × {{h}}",
-      "barsRemoved": "· Schwarze Balken entfernt",
-      "rotation": "Rotation",
+      "cropOverlayAria": "Interaktiver Zuschneidebereich",
+      "summaryEmpty": "Noch keine Transformation gewählt — wählen Sie unten Drehen, Spiegeln oder Zuschneiden.",
+      "removeTransform": "Transformation entfernen",
+      "chipFlipH": "Horizontal spiegeln",
+      "chipFlipV": "Vertikal spiegeln",
+      "chipCrop": "Zuschneiden {{w}}×{{h}}",
+      "tabsAria": "Transformationstypen",
+      "tabRotate": "Drehen",
+      "tabFlip": "Spiegeln",
+      "tabCrop": "Zuschneiden",
+      "rotateIntro": "Drehen Sie das Video um 90° nach links, 90° nach rechts oder 180° auf den Kopf.",
       "rotationAria": "Drehwinkel",
-      "ccw90": "90° nach links",
+      "rotateNone": "Keine (0°)",
+      "rotateNoneHint": "Ausrichtung beibehalten",
+      "ccw90": "90° links",
       "ccw90Hint": "Gegen den Uhrzeigersinn",
-      "cw90": "90° Rechts",
+      "cw90": "90° rechts",
       "cw90Hint": "Im Uhrzeigersinn",
       "deg180": "180°",
       "deg180Hint": "Auf den Kopf gestellt",
-      "cropOnly": "Nur Zuschneiden",
-      "cropOnlyHint": "Behalten Sie die Orientierung",
-      "cropDetected": "Schwarze Balken erkannt",
-      "cropDescription": "Der aktive Videobereich ist {{w}}×{{h}}. Durch das Zuschneiden vor der Drehung werden Pillarbox-/Letterbox-Balken entfernt.",
-      "cropRemoving": "Schwarze Balken entfernen",
-      "cropKeep": "Behalten Sie den Originalrahmen",
-      "frameVertical": "Vertikales Video",
-      "frameStandard": "Standardrahmen",
-      "frameNoBars": "Keine schwarzen Balken erkannt. Durch die Drehung werden die Bildabmessungen sauber vertauscht, ohne Balken hinzuzufügen.",
+      "methodTitle": "Kodierungsmethode",
+      "methodHint": "Verlustfrei aktualisiert die Anzeigematrix sofort ohne Neukodierung.",
       "methodAria": "Rotationsmethode",
       "methodLossless": "Verlustfrei",
       "methodReencode": "Neu kodieren",
-      "resultOverwritten": "Originaldatei gedreht",
-      "resultSaved": "Gedrehtes Video gespeichert",
-      "resultBarsRemoved": ", schwarze Balken entfernt",
-      "resultLossless": ", verlustfrei",
-      "bottomBarAria": "Video drehen und speichern",
-      "rotating": "Wird gedreht...",
-      "metaCropped": "· Automatisch zugeschnitten",
+      "reencodeRequiredTitle": "Neukodierung erforderlich",
+      "reencodeRequiredHint": "Spiegeln, Zuschneiden oder dieses Containerformat erfordert eine Neukodierung des Videos (Audio wird wenn möglich per Streamkopie übernommen).",
+      "flipIntro": "Spiegeln Sie das Video horizontal (links ↔ rechts), vertikal (oben ↕ unten) oder beides.",
+      "flipHorizontal": "Horizontal spiegeln",
+      "flipHorizontalHint": "Links ↔ rechts spiegeln",
+      "flipVertical": "Vertikal spiegeln",
+      "flipVerticalHint": "Oben ↕ unten spiegeln",
+      "stateOn": "Ein",
+      "stateOff": "Aus",
+      "cropIntro": "Ziehen Sie den Rahmen in der Vorschau, wählen Sie ein Seitenverhältnis oder geben Sie exakte Pixelmaße ein.",
+      "cropDetected": "Schwarze Balken erkannt",
+      "cropDescription": "Der aktive Videobereich ist {{w}}×{{h}}. Auto-Zuschnitt entfernt Pillarbox- oder Letterbox-Balken sauber.",
+      "cropRemoving": "Schwarze Balken werden entfernt",
+      "cropApplyAuto": "Schwarze Balken zuschneiden",
+      "cropPresetsLabel": "Seitenverhältnis-Vorlagen",
+      "cropPresetsAria": "Zuschneide-Seitenverhältnisse",
+      "cropPresetNone": "Vollbild",
+      "cropPresetCustom": "Benutzerdefiniert",
+      "cropWidth": "Breite (px)",
+      "cropHeight": "Höhe (px)",
+      "cropX": "Links X (px)",
+      "cropY": "Oben Y (px)",
+      "cropCenter": "Zentrieren",
+      "resultOverwritten": "Originaldatei transformiert",
+      "resultSaved": "Transformiertes Video gespeichert",
+      "tagRotated": "gedreht",
+      "tagFlipped": "gespiegelt",
+      "tagCropped": "zugeschnitten",
+      "tagLossless": "verlustfrei",
+      "bottomBarAria": "Video transformieren und speichern",
+      "transforming": "Wird transformiert...",
       "metaLossless": "· Verlustfrei",
       "metaReencode": "· Neu kodieren",
-      "dialogSave": "Gedrehtes Video speichern",
-      "progressLossless": "Video wird gedreht (verlustfrei)...",
-      "progressCropRotate": "Schwarze Balken zuschneiden und Video drehen...",
-      "progressRotate": "Video wird gedreht..."
+      "metaSelectTransform": "Wählen Sie Drehen, Spiegeln oder Zuschneiden zum Exportieren",
+      "dialogSave": "Transformiertes Video speichern",
+      "progressLossless": "Video wird transformiert (verlustfrei)...",
+      "progressApplying": "Transformationen werden angewendet..."
     },
     "fixThumbnailsUi": {
       "title": "Miniaturansichten reparieren",
@@ -619,11 +658,10 @@
       "writingOverwrite": "Aktualisierte Metadaten werden geschrieben (Original überschrieben)...",
       "writingNewFile": "Aktualisierte Metadaten werden in eine neue Datei geschrieben..."
     },
-    "rotate": {
+    "transform": {
       "inspecting": "Quellvideo wird überprüft...",
-      "lossless": "Video wird gedreht (verlustfrei)...",
-      "cropAndRotate": "Schwarze Balken zuschneiden und Video drehen...",
-      "rotate": "Video wird gedreht..."
+      "lossless": "Video wird transformiert (verlustfrei)...",
+      "applying": "Videotransformationen werden angewendet..."
     },
     "thumbnails": {
       "inspecting": "Quellvideo wird überprüft...",
@@ -701,14 +739,15 @@
       "prepare": "Originaldatei konnte nicht zum Überschreiben vorbereitet werden: {{error}}",
       "replace": "Originaldatei konnte nicht ersetzt werden: {{error}}"
     },
-    "rotate": {
-      "needAction": "Wählen Sie einen Drehwinkel oder aktivieren Sie die Entfernung schwarzer Balken.",
+    "transform": {
+      "needAction": "Wählen Sie mindestens eine Transformation (Drehen, Spiegeln oder Zuschneiden).",
+      "invalidCrop": "Der Zuschneidebereich liegt außerhalb der Grenzen oder ist kleiner als 16×16 Pixel.",
       "ffprobeGeometry": "ffprobe konnte die Videostream-Geometrie nicht überprüfen.",
       "noStreams": "In der Videodatei wurden keine Streams gefunden.",
       "noVideoStream": "In der Datei wurde kein Videostream gefunden.",
       "noWidth": "Die Videobreite konnte nicht ermittelt werden.",
       "noHeight": "Die Videohöhe konnte nicht ermittelt werden.",
-      "previewFailed": "Der gedrehte Vorschaurahmen konnte nicht generiert werden."
+      "previewFailed": "Der transformierte Vorschaurahmen konnte nicht generiert werden."
     },
     "thumbnails": {
       "ffprobeFailed": "ffprobe konnte das Video für die Miniaturreparatur nicht prüfen.",
@@ -721,7 +760,7 @@
       "contactSheet": "FFmpeg ist beim Erstellen des Kontaktbogens fehlgeschlagen.",
       "createPreview": "FFmpeg ist beim Erstellen der Vorschau fehlgeschlagen.",
       "writeMetadata": "FFmpeg ist beim Schreiben von Metadaten fehlgeschlagen.",
-      "rotate": "FFmpeg ist beim Drehen des Videos fehlgeschlagen.",
+      "transform": "FFmpeg ist beim Transformieren des Videos fehlgeschlagen.",
       "fixThumbnails": "FFmpeg ist beim Reparieren der Miniaturansichten fehlgeschlagen.",
       "combineLossless": "FFmpeg ist während der verlustfreien Kombination fehlgeschlagen.",
       "combine": "FFmpeg ist beim Kombinieren von Videos fehlgeschlagen.",

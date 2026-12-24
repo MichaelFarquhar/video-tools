@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { isTauri } from "@tauri-apps/api/core";
 import { ActivityView } from "@views/ActivityView/ActivityView";
 import { DashboardView } from "@views/DashboardView/DashboardView";
+import { ModuleView } from "@views/ModuleView/ModuleView";
 import { SettingsView } from "@views/SettingsView/SettingsView";
 import { Sidebar } from "../components/layout/Sidebar/Sidebar";
 import { type FfmpegStatus, checkFfmpeg } from "../lib/ffmpeg";
@@ -96,7 +97,6 @@ function App() {
 
   const visibleTools = getVisibleTools(settings);
   const activeTool = TOOLS.find((t) => t.id === activeId);
-  const ActiveComponent = activeTool?.component;
   const activeToolVisible =
     activeTool != null && visibleTools.some((tool) => tool.id === activeId);
 
@@ -126,8 +126,12 @@ function App() {
         className={styles.workspace}
         data-tool-color={activeToolVisible ? activeTool?.color : undefined}
       >
-        {ActiveComponent && activeToolVisible ? (
-          <ActiveComponent ffmpegStatus={ffmpegStatus} settings={settings} />
+        {activeTool && activeToolVisible ? (
+          <ModuleView
+            tool={activeTool}
+            ffmpegStatus={ffmpegStatus}
+            settings={settings}
+          />
         ) : activeId === ACTIVITY_ID ? (
           <ActivityView />
         ) : activeId === SETTINGS_ID ? (
@@ -144,6 +148,7 @@ function App() {
             tools={visibleTools}
             ffmpegStatus={ffmpegStatus}
             onSelectTool={setActiveId}
+            onNavigateSettings={() => setActiveId(SETTINGS_ID)}
           />
         )}
       </main>

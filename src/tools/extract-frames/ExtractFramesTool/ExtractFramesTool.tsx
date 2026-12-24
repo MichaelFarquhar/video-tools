@@ -1,17 +1,15 @@
-import { useState } from "react";
 import { save } from "@tauri-apps/plugin-dialog";
 import { revealItemInDir } from "@tauri-apps/plugin-opener";
 import {
   CheckCircle2,
   Download,
   FolderOpen,
-  LayoutGrid,
   Loader2,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useSingleVideo } from "@hooks/useSingleVideo";
 import { useVideoJob } from "@hooks/useVideoJob";
-import { FfmpegBanner } from "../../../components/FfmpegBanner/FfmpegBanner";
+import { ModuleHeaderActions } from "@views/ModuleView/ModuleView";
 import { BottomBar } from "../../../components/layout/BottomBar/BottomBar";
 import { ProgressBar } from "../../../components/ProgressBar/ProgressBar";
 import { VideoCard } from "../../../components/VideoCard/VideoCard";
@@ -26,6 +24,16 @@ import {
   formatDuration,
 } from "../../../lib/ffmpeg";
 import { resolveOutputDir } from "../../../lib/settings";
+import { useAppDispatch, useAppSelector } from "../../../store/hooks";
+import {
+  clearExtractFrames,
+  setExtractFramesColumns,
+  setExtractFramesFormat,
+  setExtractFramesGridPreset,
+  setExtractFramesRows,
+  setExtractFramesTileWidth,
+  setExtractFramesVideo,
+} from "../../../store/slices/extractFramesSlice";
 import type { ToolProps } from "../../types";
 import styles from "./ExtractFramesTool.module.css";
 
@@ -46,14 +54,20 @@ const GRID_PRESETS = [
 
 export function ExtractFramesTool({ ffmpegStatus, settings }: ToolProps) {
   const { t, i18n } = useTranslation();
-  const [format, setFormat] = useState<ImageFormat>(
-    settings.defaultImageFormat === "png"
+  const dispatch = useAppDispatch();
+  const {
+    video: storedVideo,
+    format: storedFormat,
+    columns,
+    rows,
+    tileWidth,
+  } = useAppSelector((state) => state.extractFrames);
+
+  const format: ImageFormat =
+    storedFormat ??
+    (settings.defaultImageFormat === "png"
       ? "jpg"
-      : settings.defaultImageFormat,
-  );
-  const [columns, setColumns] = useState<number>(4);
-  const [rows, setRows] = useState<number>(4);
-  const [tileWidth, setTileWidth] = useState<number>(320);
+      : settings.defaultImageFormat);
 
   const job = useVideoJob<FrameExtractResult>({
     autoRevealOutput: settings.autoRevealOutput,
@@ -68,8 +82,13 @@ export function ExtractFramesTool({ ffmpegStatus, settings }: ToolProps) {
     clear: handleClear,
   } = useSingleVideo({
     dialogTitle: t("tools.frames.dialogSelect"),
+    video: storedVideo,
+    onVideoChange: (next) => dispatch(setExtractFramesVideo(next)),
     onBeforeLoad: job.reset,
-    onClear: job.reset,
+    onClear: () => {
+      dispatch(clearExtractFrames());
+      job.reset();
+    },
     onError: job.setError,
   });
 
@@ -141,27 +160,16 @@ export function ExtractFramesTool({ ffmpegStatus, settings }: ToolProps) {
     rows <= 10;
 
   return (
-    <section className={styles.toolView}>
-      <header className={styles.toolHeader}>
-        <div>
-          <div className={styles.titleRow}>
-            <span className={styles.titleIcon}>
-              <LayoutGrid size={14} strokeWidth={2} />
-            </span>
-            <h1>{t("tools.frames.title")}</h1>
-          </div>
-          <p className={styles.muted}>{t("tools.frames.subtitle")}</p>
-        </div>
-        {video && (
+    <>
+      {video && (
+        <ModuleHeaderActions>
           <VideoHeaderActions
             onChangeVideo={() => void handleChangeVideo()}
             onClear={handleClear}
             disabled={isExtracting}
           />
-        )}
-      </header>
-
-      <FfmpegBanner ffmpegStatus={ffmpegStatus} />
+        </ModuleHeaderActions>
+      )}
 
       {!video ? (
         <VideoDropzone
@@ -195,8 +203,12 @@ export function ExtractFramesTool({ ffmpegStatus, settings }: ToolProps) {
                           type="button"
                           className={`${styles.chipBtn} ${active ? styles.chipBtnActive : ""}`}
                           onClick={() => {
-                            setColumns(preset.cols);
-                            setRows(preset.rows);
+                            dispatch(
+                              setExtractFramesGridPreset({
+                                columns: preset.cols,
+                                rows: preset.rows,
+                              }),
+                            );
                           }}
                           disabled={isExtracting}
                         >
@@ -218,10 +230,12 @@ export function ExtractFramesTool({ ffmpegStatus, settings }: ToolProps) {
                         max={10}
                         value={columns}
                         onChange={(e) =>
-                          setColumns(
-                            Math.max(
-                              1,
-                              Math.min(10, Number(e.target.value) || 1),
+                          dispatch(
+                            setExtractFramesColumns(
+                              Math.max(
+                                1,
+                                Math.min(10, Number(e.target.value) || 1),
+                              ),
                             ),
                           )
                         }
@@ -240,10 +254,12 @@ export function ExtractFramesTool({ ffmpegStatus, settings }: ToolProps) {
                         max={10}
                         value={rows}
                         onChange={(e) =>
-                          setRows(
-                            Math.max(
-                              1,
-                              Math.min(10, Number(e.target.value) || 1),
+                          dispatch(
+                            setExtractFramesRows(
+                              Math.max(
+                                1,
+                                Math.min(10, Number(e.target.value) || 1),
+                              ),
                             ),
                           )
                         }
@@ -337,7 +353,11 @@ export function ExtractFramesTool({ ffmpegStatus, settings }: ToolProps) {
               <select
                 className={styles.input}
                 value={format}
-                onChange={(e) => setFormat(e.target.value as ImageFormat)}
+                onChange={(e) =>
+                  dispatch(
+                    setExtractFramesFormat(e.target.value as ImageFormat),
+                  )
+                }
                 disabled={isExtracting}
               >
                 {IMAGE_FORMATS.map((opt) => (
@@ -355,7 +375,9 @@ export function ExtractFramesTool({ ffmpegStatus, settings }: ToolProps) {
               <select
                 className={styles.input}
                 value={tileWidth}
-                onChange={(e) => setTileWidth(Number(e.target.value))}
+                onChange={(e) =>
+                  dispatch(setExtractFramesTileWidth(Number(e.target.value)))
+                }
                 disabled={isExtracting}
               >
                 {TILE_WIDTH_OPTIONS.map((w) => (
@@ -368,6 +390,6 @@ export function ExtractFramesTool({ ffmpegStatus, settings }: ToolProps) {
           </div>
         </BottomBar>
       )}
-    </section>
+    </>
   );
 }

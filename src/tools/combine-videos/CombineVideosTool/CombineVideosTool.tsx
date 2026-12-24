@@ -18,7 +18,7 @@ import { useTranslation } from "react-i18next";
 import { useCancellableAsync } from "@hooks/useCancellableAsync";
 import { usePointerReorder } from "@hooks/usePointerReorder";
 import { useVideoJob } from "@hooks/useVideoJob";
-import { FfmpegBanner } from "../../../components/FfmpegBanner/FfmpegBanner";
+import { ModuleHeaderActions } from "@views/ModuleView/ModuleView";
 import { BottomBar } from "../../../components/layout/BottomBar/BottomBar";
 import { ProgressBar } from "../../../components/ProgressBar/ProgressBar";
 import { VideoCard } from "../../../components/VideoCard/VideoCard";
@@ -33,7 +33,6 @@ import {
 import {
   type CombinePlan,
   type CombineResult,
-  type VideoInfo,
   combineVideos,
   formatBytes,
   formatDuration,
@@ -41,19 +40,20 @@ import {
   probeVideos,
 } from "../../../lib/ffmpeg";
 import { resolveOutputDir } from "../../../lib/settings";
+import { useAppDispatch, useAppSelector } from "../../../store/hooks";
+import {
+  addItems,
+  clearQueue as clearQueueAction,
+  moveItem as moveItemAction,
+  removeItem as removeItemAction,
+} from "../../../store/slices/combineVideosSlice";
 import type { ToolProps } from "../../types";
 import styles from "./CombineVideosTool.module.css";
 
-interface QueueItem {
-  id: string;
-  info: VideoInfo;
-}
-
-let nextItemId = 1;
-
 export function CombineVideosTool({ ffmpegStatus, settings }: ToolProps) {
   const { t, i18n } = useTranslation();
-  const [items, setItems] = useState<QueueItem[]>([]);
+  const dispatch = useAppDispatch();
+  const items = useAppSelector((state) => state.combineVideos.items);
   const [isProbing, setIsProbing] = useState(false);
 
   const job = useVideoJob<CombineResult>({
@@ -73,16 +73,10 @@ export function CombineVideosTool({ ffmpegStatus, settings }: ToolProps) {
   const moveItem = useCallback(
     (from: number, to: number) => {
       if (from === to) return;
-      setItems((prev) => {
-        if (to < 0 || to >= prev.length) return prev;
-        const next = [...prev];
-        const [moved] = next.splice(from, 1);
-        next.splice(to, 0, moved);
-        return next;
-      });
+      dispatch(moveItemAction({ from, to }));
       clearResult();
     },
-    [clearResult],
+    [clearResult, dispatch],
   );
 
   // Pointer-based drag-to-reorder state (avoids WebView2 HTML5 drag conflict)
@@ -103,17 +97,14 @@ export function CombineVideosTool({ ffmpegStatus, settings }: ToolProps) {
       setIsProbing(true);
       try {
         const probed = await probeVideos(paths);
-        setItems((prev) => [
-          ...prev,
-          ...probed.map((info) => ({ id: `clip-${nextItemId++}`, info })),
-        ]);
+        dispatch(addItems(probed));
       } catch (err) {
         setError(translateBackendError(t, err));
       } finally {
         setIsProbing(false);
       }
     },
-    [job, setError, t],
+    [dispatch, job, setError, t],
   );
 
   // Recompute Rust combine plan whenever queue changes
@@ -127,12 +118,12 @@ export function CombineVideosTool({ ffmpegStatus, settings }: ToolProps) {
   );
 
   const removeItem = (id: string) => {
-    setItems((prev) => prev.filter((item) => item.id !== id));
+    dispatch(removeItemAction(id));
     clearResult();
   };
 
   const clearQueue = () => {
-    setItems([]);
+    dispatch(clearQueueAction());
     job.reset();
   };
 
@@ -188,42 +179,29 @@ export function CombineVideosTool({ ffmpegStatus, settings }: ToolProps) {
     ffmpegStatus?.available !== false;
 
   return (
-    <section className={styles.toolView}>
-      <header className={styles.toolHeader}>
-        <div>
-          <div className={styles.titleRow}>
-            <span className={styles.titleIcon}>
-              <Layers size={14} strokeWidth={2} />
-            </span>
-            <h1>{t("tools.combine.title")}</h1>
-          </div>
-          <p className={styles.muted}>{t("tools.combine.subtitle")}</p>
-        </div>
-        <div className={styles.headerActions}>
+    <>
+      <ModuleHeaderActions>
+        <button
+          type="button"
+          className={`${styles.btn} ${styles.btnPrimary}`}
+          onClick={() => void handleBrowse()}
+          disabled={isCombining}
+        >
+          <Plus size={15} />
+          <span>{t("tools.combine.addVideos")}</span>
+        </button>
+        {items.length > 0 && (
           <button
             type="button"
-            className={`${styles.btn} ${styles.btnPrimary}`}
-            onClick={() => void handleBrowse()}
+            className={`${styles.btn} ${styles.btnGhost}`}
+            onClick={clearQueue}
             disabled={isCombining}
           >
-            <Plus size={15} />
-            <span>{t("tools.combine.addVideos")}</span>
+            <Trash2 size={15} />
+            <span>{t("common.clear")}</span>
           </button>
-          {items.length > 0 && (
-            <button
-              type="button"
-              className={`${styles.btn} ${styles.btnGhost}`}
-              onClick={clearQueue}
-              disabled={isCombining}
-            >
-              <Trash2 size={15} />
-              <span>{t("common.clear")}</span>
-            </button>
-          )}
-        </div>
-      </header>
-
-      <FfmpegBanner ffmpegStatus={ffmpegStatus} />
+        )}
+      </ModuleHeaderActions>
 
       <VideoDropzone
         multiple
@@ -423,6 +401,6 @@ export function CombineVideosTool({ ffmpegStatus, settings }: ToolProps) {
           </div>
         </BottomBar>
       )}
-    </section>
+    </>
   );
 }

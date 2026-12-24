@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react";
+import { useMemo } from "react";
 import { save } from "@tauri-apps/plugin-dialog";
 import { revealItemInDir } from "@tauri-apps/plugin-opener";
 import {
@@ -17,17 +17,14 @@ import {
 import { useTranslation } from "react-i18next";
 import { useSingleVideo } from "@hooks/useSingleVideo";
 import { useVideoJob } from "@hooks/useVideoJob";
-import { FfmpegBanner } from "../../../components/FfmpegBanner/FfmpegBanner";
+import { ModuleHeaderActions } from "@views/ModuleView/ModuleView";
 import { BottomBar } from "../../../components/layout/BottomBar/BottomBar";
 import { ProgressBar } from "../../../components/ProgressBar/ProgressBar";
 import { SaveModeToggle } from "../../../components/SaveModeToggle/SaveModeToggle";
 import { VideoCard } from "../../../components/VideoCard/VideoCard";
 import { VideoDropzone } from "../../../components/VideoDropzone/VideoDropzone";
 import {
-  type ChapterMetadata,
-  type MetadataEntry,
   type SaveMetadataResult,
-  type StreamMetadata,
   type VideoMetadata,
   VIDEO_EXTENSIONS,
   fileStem,
@@ -36,50 +33,43 @@ import {
   saveVideoMetadata,
 } from "../../../lib/ffmpeg";
 import { type SaveMode, resolveOutputDir } from "../../../lib/settings";
+import { useAppDispatch, useAppSelector } from "../../../store/hooks";
+import {
+  clearMetadata,
+  resetMetadataDraft,
+  setMetadataActiveTab,
+  setMetadataChapters,
+  setMetadataFormatTags,
+  setMetadataSaveMode,
+  setMetadataSource,
+  setMetadataStreams,
+  setMetadataVideo,
+} from "../../../store/slices/metadataSlice";
 import type { ToolProps } from "../../types";
 import { ChaptersPanel } from "../ChaptersPanel/ChaptersPanel";
 import { ContainerTagsPanel } from "../ContainerTagsPanel/ContainerTagsPanel";
 import { StreamsPanel } from "../StreamsPanel/StreamsPanel";
 import styles from "./MetadataTool.module.css";
 
-type MetadataTab = "container" | "streams" | "chapters";
-
-function cloneMetadataState(meta: VideoMetadata) {
-  return {
-    formatTags: meta.formatTags.map((t) => ({ ...t })),
-    streams: meta.streams.map((s) => ({
-      ...s,
-      tags: s.tags.map((t) => ({ ...t })),
-      dispositions: [...s.dispositions],
-    })),
-    chapters: meta.chapters.map((c) => ({
-      ...c,
-      tags: c.tags.map((t) => ({ ...t })),
-    })),
-  };
-}
-
 export function MetadataTool({ ffmpegStatus, settings }: ToolProps) {
   const { t, i18n } = useTranslation();
+  const dispatch = useAppDispatch();
 
-  // Editable draft state
-  const [formatTags, setFormatTags] = useState<MetadataEntry[]>([]);
-  const [streams, setStreams] = useState<StreamMetadata[]>([]);
-  const [chapters, setChapters] = useState<ChapterMetadata[]>([]);
+  const {
+    video: storedVideo,
+    sourceMeta: storedSourceMeta,
+    formatTags,
+    streams,
+    chapters,
+    activeTab,
+    saveMode: storedSaveMode,
+  } = useAppSelector((state) => state.metadata);
 
-  const [activeTab, setActiveTab] = useState<MetadataTab>("container");
-  const [saveMode, setSaveMode] = useState<SaveMode>(settings.defaultSaveMode);
+  const saveMode: SaveMode = storedSaveMode ?? settings.defaultSaveMode;
 
   const job = useVideoJob<SaveMetadataResult>({
     autoRevealOutput: settings.autoRevealOutput,
   });
-
-  const applyLoadedMetadata = useCallback((meta: VideoMetadata) => {
-    const cloned = cloneMetadataState(meta);
-    setFormatTags(cloned.formatTags);
-    setStreams(cloned.streams);
-    setChapters(cloned.chapters);
-  }, []);
 
   const {
     video,
@@ -91,15 +81,14 @@ export function MetadataTool({ ffmpegStatus, settings }: ToolProps) {
     clear: handleClear,
   } = useSingleVideo<VideoMetadata>({
     dialogTitle: t("tools.metadataUi.dialogSelect"),
+    video: storedVideo,
+    extra: storedSourceMeta,
+    onVideoChange: (next) => dispatch(setMetadataVideo(next)),
+    onExtraChange: (next) => dispatch(setMetadataSource(next)),
     analyze: readVideoMetadata,
     onBeforeLoad: job.reset,
-    onLoaded: (_probed, meta) => {
-      applyLoadedMetadata(meta);
-    },
     onClear: () => {
-      setFormatTags([]);
-      setStreams([]);
-      setChapters([]);
+      dispatch(clearMetadata());
       job.reset();
     },
     onError: job.setError,
@@ -107,7 +96,7 @@ export function MetadataTool({ ffmpegStatus, settings }: ToolProps) {
 
   const handleReset = () => {
     if (!sourceMeta) return;
-    applyLoadedMetadata(sourceMeta);
+    dispatch(resetMetadataDraft());
     job.reset();
   };
 
@@ -214,55 +203,41 @@ export function MetadataTool({ ffmpegStatus, settings }: ToolProps) {
     ffmpegStatus?.available !== false;
 
   return (
-    <section className={styles.toolView}>
-      <header className={styles.toolHeader}>
-        <div>
-          <div className={styles.titleRow}>
-            <span className={styles.titleIcon}>
-              <Tags size={14} strokeWidth={2} />
-            </span>
-            <h1>{t("tools.metadataUi.title")}</h1>
-          </div>
-          <p className={styles.muted}>{t("tools.metadataUi.subtitle")}</p>
-        </div>
-
-        {video && (
-          <div className={styles.headerActions}>
-            {hasChanges && (
-              <button
-                type="button"
-                className={`${styles.btn} ${styles.btnGhost}`}
-                onClick={handleReset}
-                disabled={isSaving}
-                title={t("tools.metadataUi.resetTitle")}
-              >
-                <RotateCcw size={15} />
-                <span>{t("common.reset")}</span>
-              </button>
-            )}
-            <button
-              type="button"
-              className={`${styles.btn} ${styles.btnSecondary}`}
-              onClick={() => void handleChangeVideo()}
-              disabled={isSaving || isLoading}
-            >
-              <RefreshCw size={15} />
-              <span>{t("common.changeVideo")}</span>
-            </button>
+    <>
+      {video && (
+        <ModuleHeaderActions>
+          {hasChanges && (
             <button
               type="button"
               className={`${styles.btn} ${styles.btnGhost}`}
-              onClick={handleClear}
-              disabled={isSaving || isLoading}
+              onClick={handleReset}
+              disabled={isSaving}
+              title={t("tools.metadataUi.resetTitle")}
             >
-              <Trash2 size={15} />
-              <span>{t("common.clear")}</span>
+              <RotateCcw size={15} />
+              <span>{t("common.reset")}</span>
             </button>
-          </div>
-        )}
-      </header>
-
-      <FfmpegBanner ffmpegStatus={ffmpegStatus} />
+          )}
+          <button
+            type="button"
+            className={`${styles.btn} ${styles.btnSecondary}`}
+            onClick={() => void handleChangeVideo()}
+            disabled={isSaving || isLoading}
+          >
+            <RefreshCw size={15} />
+            <span>{t("common.changeVideo")}</span>
+          </button>
+          <button
+            type="button"
+            className={`${styles.btn} ${styles.btnGhost}`}
+            onClick={handleClear}
+            disabled={isSaving || isLoading}
+          >
+            <Trash2 size={15} />
+            <span>{t("common.clear")}</span>
+          </button>
+        </ModuleHeaderActions>
+      )}
 
       {!video ? (
         <VideoDropzone
@@ -289,7 +264,7 @@ export function MetadataTool({ ffmpegStatus, settings }: ToolProps) {
               role="tab"
               aria-selected={activeTab === "container"}
               className={`${styles.modeTab} ${activeTab === "container" ? styles.modeTabActive : ""}`}
-              onClick={() => setActiveTab("container")}
+              onClick={() => dispatch(setMetadataActiveTab("container"))}
               disabled={isSaving}
             >
               <Tags size={14} />
@@ -302,7 +277,7 @@ export function MetadataTool({ ffmpegStatus, settings }: ToolProps) {
               role="tab"
               aria-selected={activeTab === "streams"}
               className={`${styles.modeTab} ${activeTab === "streams" ? styles.modeTabActive : ""}`}
-              onClick={() => setActiveTab("streams")}
+              onClick={() => dispatch(setMetadataActiveTab("streams"))}
               disabled={isSaving}
             >
               <Layers size={14} />
@@ -315,7 +290,7 @@ export function MetadataTool({ ffmpegStatus, settings }: ToolProps) {
               role="tab"
               aria-selected={activeTab === "chapters"}
               className={`${styles.modeTab} ${activeTab === "chapters" ? styles.modeTabActive : ""}`}
-              onClick={() => setActiveTab("chapters")}
+              onClick={() => dispatch(setMetadataActiveTab("chapters"))}
               disabled={isSaving}
             >
               <Bookmark size={14} />
@@ -329,7 +304,7 @@ export function MetadataTool({ ffmpegStatus, settings }: ToolProps) {
               <ContainerTagsPanel
                 tags={formatTags}
                 disabled={isSaving}
-                onChange={setFormatTags}
+                onChange={(next) => dispatch(setMetadataFormatTags(next))}
               />
             )}
 
@@ -337,7 +312,7 @@ export function MetadataTool({ ffmpegStatus, settings }: ToolProps) {
               <StreamsPanel
                 streams={streams}
                 disabled={isSaving}
-                onChange={setStreams}
+                onChange={(next) => dispatch(setMetadataStreams(next))}
               />
             )}
 
@@ -346,7 +321,7 @@ export function MetadataTool({ ffmpegStatus, settings }: ToolProps) {
                 chapters={chapters}
                 durationSecs={video.durationSecs}
                 disabled={isSaving}
-                onChange={setChapters}
+                onChange={(next) => dispatch(setMetadataChapters(next))}
               />
             )}
           </div>
@@ -426,11 +401,11 @@ export function MetadataTool({ ffmpegStatus, settings }: ToolProps) {
         >
           <SaveModeToggle
             value={saveMode}
-            onChange={setSaveMode}
+            onChange={(next) => dispatch(setMetadataSaveMode(next))}
             disabled={isSaving}
           />
         </BottomBar>
       )}
-    </section>
+    </>
   );
 }

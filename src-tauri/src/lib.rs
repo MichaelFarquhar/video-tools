@@ -4,19 +4,21 @@ mod frames;
 mod i18n;
 mod metadata;
 mod preview;
-mod rotate;
 mod settings;
 mod thumbnails;
+mod transform;
 
 use combine::{CombinePlan, CombineResult};
 use ffmpeg::{FfmpegStatus, ProgressUpdate, VideoInfo};
 use frames::{FrameExtractRequest, FrameExtractResult};
 use metadata::{SaveMetadataRequest, SaveMetadataResult, VideoMetadata};
 use preview::{CreatePreviewRequest, CreatePreviewResult, PreviewPlan};
-use rotate::{RotateAnalysis, RotatePreviewRequest, RotateVideoRequest, RotateVideoResult};
 use settings::AppSettings;
 use tauri::ipc::Channel;
 use thumbnails::{FixThumbnailsRequest, FixThumbnailsResult, ThumbnailAnalysis};
+use transform::{
+    TransformAnalysis, TransformPreviewRequest, TransformVideoRequest, TransformVideoResult,
+};
 
 #[tauri::command]
 async fn check_ffmpeg() -> Result<FfmpegStatus, String> {
@@ -120,26 +122,26 @@ async fn save_video_metadata(
 }
 
 #[tauri::command]
-async fn analyze_rotation(input_path: String) -> Result<RotateAnalysis, String> {
-    tauri::async_runtime::spawn_blocking(move || rotate::analyze_rotation(&input_path))
+async fn analyze_transform(input_path: String) -> Result<TransformAnalysis, String> {
+    tauri::async_runtime::spawn_blocking(move || transform::analyze_transform(&input_path))
         .await
         .map_err(|e| i18n::err_error("errors.taskFailed", e))?
 }
 
 #[tauri::command]
-async fn preview_rotated_frame(request: RotatePreviewRequest) -> Result<String, String> {
-    tauri::async_runtime::spawn_blocking(move || rotate::preview_rotated_frame(&request))
+async fn preview_transform_frame(request: TransformPreviewRequest) -> Result<String, String> {
+    tauri::async_runtime::spawn_blocking(move || transform::preview_transform_frame(&request))
         .await
         .map_err(|e| i18n::err_error("errors.taskFailed", e))?
 }
 
 #[tauri::command]
-async fn rotate_video(
-    request: RotateVideoRequest,
+async fn transform_video(
+    request: TransformVideoRequest,
     on_progress: Channel<ProgressUpdate>,
-) -> Result<RotateVideoResult, String> {
+) -> Result<TransformVideoResult, String> {
     tauri::async_runtime::spawn_blocking(move || {
-        rotate::rotate_video(&request, |update| {
+        transform::transform_video(&request, |update| {
             let _ = on_progress.send(update);
         })
     })
@@ -212,9 +214,9 @@ pub fn run() {
             create_preview,
             read_video_metadata,
             save_video_metadata,
-            analyze_rotation,
-            preview_rotated_frame,
-            rotate_video,
+            analyze_transform,
+            preview_transform_frame,
+            transform_video,
             analyze_thumbnails,
             fix_thumbnails
         ])

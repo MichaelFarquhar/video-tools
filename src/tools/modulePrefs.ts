@@ -14,6 +14,10 @@ function isToolId(id: string): id is ToolId {
   return REGISTRY_ID_SET.has(id);
 }
 
+function migrateToolId(id: string): string {
+  return id === "rotate" ? "transform" : id;
+}
+
 /**
  * Filters unknown ids, dedupes, and appends any registry tools missing from
  * the saved order (visible by default at the end).
@@ -24,7 +28,8 @@ export function normalizeModulePrefs(
   const seen = new Set<string>();
   const moduleOrder: string[] = [];
 
-  for (const id of settings.moduleOrder) {
+  for (const rawId of settings.moduleOrder) {
+    const id = migrateToolId(rawId);
     if (!isToolId(id) || seen.has(id)) continue;
     seen.add(id);
     moduleOrder.push(id);
@@ -36,9 +41,9 @@ export function normalizeModulePrefs(
     moduleOrder.push(id);
   }
 
-  const hiddenModules = settings.hiddenModules.filter(
-    (id, index, all) => isToolId(id) && all.indexOf(id) === index,
-  );
+  const hiddenModules = settings.hiddenModules
+    .map(migrateToolId)
+    .filter((id, index, all) => isToolId(id) && all.indexOf(id) === index);
 
   return { moduleOrder, hiddenModules };
 }

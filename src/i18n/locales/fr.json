@@ -49,15 +49,26 @@
     "browserPreview": "Aperçu du navigateur"
   },
   "home": {
-    "title": "Outils vidéo",
-    "eyebrow": "Studio local FFmpeg",
-    "description": "Des utilitaires de bureau rapides et sans perte pour organiser, inspecter et traiter vos fichiers vidéo : tout s'exécute localement sur votre ordinateur.",
     "availableTools": "Outils disponibles ({{count}})",
-    "noModules": "Aucun module n'est visible. Réaffichez les modules dans Paramètres."
+    "manageModules": "Gérer les modules",
+    "noModules": "Aucun module n'est visible. Réaffichez les modules dans Paramètres.",
+    "announcement": {
+      "ariaLabel": "Annonces et notes de version",
+      "badge": "v0.1.0",
+      "title": "Bienvenue dans Outils vidéo",
+      "summary": "Tout le traitement vidéo s'exécute localement avec FFmpeg en utilisant la copie de flux sans perte dès que possible.",
+      "viewChangelog": "Nouveautés",
+      "hideChangelog": "Masquer les nouveautés",
+      "dismiss": "Fermer l'annonce",
+      "changelog": {
+        "0": "Ajout de Réparer les miniatures pour restaurer les aperçus de l'Explorateur via un remuxing faststart sans perte et une pochette intégrée.",
+        "1": "Ajout du glisser-déposer pour réordonner et afficher/masquer les modules dans Paramètres.",
+        "2": "Ajout de la prise en charge complète de plusieurs langues (English, Español, Français, Deutsch, 日本語)."
+      }
+    }
   },
   "activity": {
-    "title": "Activité",
-    "description": "Suivez les tâches récentes, les exportations et les tâches FFmpeg.",
+    "title": "Dernière activité",
     "emptyTitle": "Aucune activité pour le moment",
     "emptyDesc": "Les rendus terminés et l'historique du traitement apparaîtront ici."
   },
@@ -80,7 +91,6 @@
   },
   "settings": {
     "title": "Paramètres",
-    "description": "Configurez les modules, les binaires FFmpeg, le comportement d'exportation, la qualité d'encodage, la langue et les paramètres par défaut des outils.",
     "resetDefaults": "Réinitialiser les paramètres par défaut",
     "resetDefaultsTitle": "Restaurer tous les paramètres aux valeurs par défaut",
     "language": {
@@ -126,7 +136,7 @@
       "useSourceFolder": "Utiliser le dossier vidéo source",
       "selectFolder": "Sélectionnez le dossier de sortie par défaut",
       "saveMode": "Mode de sauvegarde par défaut",
-      "saveModeHint": "Destination présélectionnée dans les outils Métadonnées et Rotation verticale.",
+      "saveModeHint": "Destination présélectionnée dans les outils Métadonnées, Transformer et Réparer les miniatures.",
       "saveModeAria": "Mode de sauvegarde par défaut",
       "newFile": "Nouveau fichier",
       "overwrite": "Écraser l'original",
@@ -170,10 +180,10 @@
       "previewFormat": "Conteneur par défaut du Créateur d’aperçu",
       "previewFormatHint": "Conteneur de sortie sélectionné lors de la création des aperçus des surbrillance.",
       "preferLossless": "Préférez la rotation sans perte",
-      "preferLosslessHint": "Utilisez la rotation instantanée de la matrice d’affichage lorsqu’elle est prise en charge et qu’aucune barre noire n’est rognée.",
+      "preferLosslessHint": "Utilisez la rotation instantanée de la matrice d’affichage lorsqu’elle est prise en charge et qu’aucun retournement ni recadrage n’est appliqué.",
       "preferLosslessAria": "Préférez la rotation sans perte",
       "autoCrop": "Recadrage automatique des barres noires détectées",
-      "autoCropHint": "Activez automatiquement la suppression des barres noires dans Rotation verticale lorsque des barres de pilier/boîte aux lettres sont détectées.",
+      "autoCropHint": "Activez automatiquement la suppression des barres noires dans Transformer lorsque des barres latérales ou panoramiques sont détectées.",
       "autoCropAria": "Recadrage automatique des barres noires détectées"
     },
     "formats": {
@@ -230,14 +240,14 @@
         "2": "Chapitres"
       }
     },
-    "rotate": {
-      "name": "Rotation verticale",
-      "tagline": "Corriger l'orientation",
-      "description": "Faites pivoter les vidéos de 90° ou 180° et supprimez automatiquement les barres noires des séquences verticales.",
+    "transform": {
+      "name": "Transformer",
+      "tagline": "Pivoter, retourner et recadrer",
+      "description": "Pivotez, retournez en miroir ou recadrez une vidéo avec aperçu en direct et détection automatique des barres noires.",
       "highlights": {
-        "0": "Barres de recadrage automatique",
-        "1": "Aperçu en direct",
-        "2": "Option sans perte"
+        "0": "Pivoter",
+        "1": "Retourner",
+        "2": "Recadrer"
       }
     },
     "fix-thumbnails": {
@@ -512,50 +522,79 @@
         }
       }
     },
-    "rotateUi": {
-      "title": "Rotation verticale",
-      "subtitle": "Faites pivoter les vidéos proprement et supprimez automatiquement les barres noires des séquences verticales.",
-      "dialogSelect": "Sélectionnez un fichier vidéo à faire pivoter",
-      "dropzoneTitle": "Faites glisser et déposez un fichier vidéo ici, ou cliquez pour parcourir",
+    "transformUi": {
+      "title": "Transformer",
+      "subtitle": "Choisissez une vidéo, puis pivotez-la, retournez-la ou recadrez-la avec un aperçu en direct avant d'enregistrer.",
+      "dialogSelect": "Sélectionnez un fichier vidéo à transformer",
+      "dropzoneTitle": "Choisissez une vidéo à Pivoter, Retourner ou Recadrer — glissez-déposez ou cliquez pour parcourir",
       "dropzoneActive": "Déposez la vidéo pour la charger",
-      "previewAlt": "Aperçu vidéo pivoté",
-      "previewRendering": "Aperçu du rendu...",
+      "resetTitle": "Réinitialiser toutes les transformations",
+      "previewAlt": "Aperçu de la vidéo transformée",
+      "previewRendering": "Rendu de l'aperçu...",
       "previewUnavailable": "Aperçu indisponible",
       "previewDims": "{{w}} × {{h}}",
-      "barsRemoved": "· Barres noires supprimées",
-      "rotation": "Rotation",
+      "cropOverlayAria": "Zone de recadrage interactive",
+      "summaryEmpty": "Aucune transformation sélectionnée — choisissez Pivoter, Retourner ou Recadrer ci-dessous.",
+      "removeTransform": "Supprimer la transformation",
+      "chipFlipH": "Retournement horizontal",
+      "chipFlipV": "Retournement vertical",
+      "chipCrop": "Recadrage {{w}}×{{h}}",
+      "tabsAria": "Types de transformation",
+      "tabRotate": "Pivoter",
+      "tabFlip": "Retourner",
+      "tabCrop": "Recadrer",
+      "rotateIntro": "Faites pivoter la vidéo de 90° à gauche, 90° à droite ou 180°.",
       "rotationAria": "Angle de rotation",
+      "rotateNone": "Aucune (0°)",
+      "rotateNoneHint": "Conserver l'orientation",
       "ccw90": "90° à gauche",
-      "ccw90Hint": "Dans le sens inverse des aiguilles d'une montre",
+      "ccw90Hint": "Sens antihoraire",
       "cw90": "90° à droite",
-      "cw90Hint": "Dans le sens des aiguilles d'une montre",
+      "cw90Hint": "Sens horaire",
       "deg180": "180°",
       "deg180Hint": "À l'envers",
-      "cropOnly": "Recadrer uniquement",
-      "cropOnlyHint": "Gardez votre orientation",
-      "cropDetected": "Barres noires détectées",
-      "cropDescription": "La zone vidéo active est {{w}}×{{h}}. Le recadrage avant la rotation élimine les barres de pilier/boîte aux lettres.",
-      "cropRemoving": "Supprimer les barres noires",
-      "cropKeep": "Conserver le image d'origine",
-      "frameVertical": "Vidéo verticale",
-      "frameStandard": "Image standard",
-      "frameNoBars": "Aucune barre noire détectée. La rotation permute proprement les dimensions du image sans ajouter de barres.",
+      "methodTitle": "Méthode d'encodage",
+      "methodHint": "Sans perte met à jour la matrice d'affichage instantanément sans réencodage.",
       "methodAria": "Méthode de rotation",
       "methodLossless": "Sans perte",
       "methodReencode": "Réencoder",
-      "resultOverwritten": "Fichier d'origine pivoté",
-      "resultSaved": "Vidéo pivotée enregistrée",
-      "resultBarsRemoved": ", barres noires supprimées",
-      "resultLossless": ", sans perte",
-      "bottomBarAria": "Faire pivoter et enregistrer la vidéo",
-      "rotating": "Rotation...",
-      "metaCropped": "· Recadré automatiquement",
+      "reencodeRequiredTitle": "Réencodage requis",
+      "reencodeRequiredHint": "Le retournement, le recadrage ou ce format de conteneur nécessite un réencodage vidéo (l'audio utilise la copie de flux si pris en charge).",
+      "flipIntro": "Retournez la vidéo en miroir horizontalement (gauche ↔ droite), verticalement (haut ↕ bas) ou les deux.",
+      "flipHorizontal": "Retournement horizontal",
+      "flipHorizontalHint": "Miroir gauche ↔ droite",
+      "flipVertical": "Retournement vertical",
+      "flipVerticalHint": "Miroir haut ↕ bas",
+      "stateOn": "Activé",
+      "stateOff": "Désactivé",
+      "cropIntro": "Faites glisser le cadre sur l'aperçu, choisissez un format prédéfini ou saisissez les dimensions exactes en pixels.",
+      "cropDetected": "Barres noires détectées",
+      "cropDescription": "La zone vidéo active est {{w}}×{{h}}. Le recadrage automatique supprime proprement les barres noires.",
+      "cropRemoving": "Suppression des barres noires",
+      "cropApplyAuto": "Recadrer les barres noires",
+      "cropPresetsLabel": "Formats d'image prédéfinis",
+      "cropPresetsAria": "Formats d'image de recadrage",
+      "cropPresetNone": "Image complète",
+      "cropPresetCustom": "Personnalisé",
+      "cropWidth": "Largeur (px)",
+      "cropHeight": "Hauteur (px)",
+      "cropX": "Gauche X (px)",
+      "cropY": "Haut Y (px)",
+      "cropCenter": "Centrer",
+      "resultOverwritten": "Fichier d'origine transformé",
+      "resultSaved": "Vidéo transformée enregistrée",
+      "tagRotated": "pivotée",
+      "tagFlipped": "retournée",
+      "tagCropped": "recadrée",
+      "tagLossless": "sans perte",
+      "bottomBarAria": "Transformer et enregistrer la vidéo",
+      "transforming": "Transformation...",
       "metaLossless": "· Sans perte",
       "metaReencode": "· Réencoder",
-      "dialogSave": "Enregistrer la vidéo pivotée",
-      "progressLossless": "Rotation de la vidéo (sans perte)...",
-      "progressCropRotate": "Recadrage des barres noires et rotation de la vidéo...",
-      "progressRotate": "Rotation de la vidéo..."
+      "metaSelectTransform": "Sélectionnez Pivoter, Retourner ou Recadrer pour exporter",
+      "dialogSave": "Enregistrer la vidéo transformée",
+      "progressLossless": "Transformation de la vidéo (sans perte)...",
+      "progressApplying": "Application des transformations..."
     },
     "fixThumbnailsUi": {
       "title": "Réparer les miniatures",
@@ -619,11 +658,10 @@
       "writingOverwrite": "Écriture des métadonnées mises à jour (écrasement de l'original)...",
       "writingNewFile": "Écriture des métadonnées mises à jour dans un nouveau fichier..."
     },
-    "rotate": {
+    "transform": {
       "inspecting": "Inspection de la vidéo source...",
-      "lossless": "Rotation de la vidéo (sans perte)...",
-      "cropAndRotate": "Recadrage des barres noires et rotation de la vidéo...",
-      "rotate": "Rotation de la vidéo..."
+      "lossless": "Transformation de la vidéo (sans perte)...",
+      "applying": "Application des transformations vidéo..."
     },
     "thumbnails": {
       "inspecting": "Inspection de la vidéo source...",
@@ -701,14 +739,15 @@
       "prepare": "Échec de la préparation du fichier d'origine pour l'écrasement : {{error}}",
       "replace": "Échec du remplacement du fichier d'origine : {{error}}"
     },
-    "rotate": {
-      "needAction": "Sélectionnez un angle de rotation ou activez la suppression de la barre noire.",
+    "transform": {
+      "needAction": "Sélectionnez au moins une transformation (pivoter, retourner ou recadrer).",
+      "invalidCrop": "La zone de recadrage est hors limites ou inférieure à 16×16 pixels.",
       "ffprobeGeometry": "ffprobe n'a pas réussi à inspecter la géométrie du flux vidéo.",
       "noStreams": "Aucun flux trouvé dans le fichier vidéo.",
       "noVideoStream": "Aucun flux vidéo trouvé dans le fichier.",
       "noWidth": "Impossible de déterminer la largeur de la vidéo.",
       "noHeight": "Impossible de déterminer la hauteur de la vidéo.",
-      "previewFailed": "Impossible de générer le image d'aperçu pivoté."
+      "previewFailed": "Impossible de générer l'image d'aperçu transformée."
     },
     "thumbnails": {
       "ffprobeFailed": "ffprobe n'a pas réussi à inspecter la vidéo pour la réparation des miniatures.",
@@ -721,7 +760,7 @@
       "contactSheet": "FFmpeg a échoué lors de la génération de la planche contact.",
       "createPreview": "FFmpeg a échoué lors de la création de l'aperçu.",
       "writeMetadata": "FFmpeg a échoué lors de l'écriture des métadonnées.",
-      "rotate": "FFmpeg a échoué lors de la rotation de la vidéo.",
+      "transform": "FFmpeg a échoué lors de la transformation de la vidéo.",
       "fixThumbnails": "FFmpeg a échoué lors de la réparation des miniatures.",
       "combineLossless": "FFmpeg a échoué pendant la combinaison sans perte.",
       "combine": "FFmpeg a échoué lors de la combinaison de vidéos.",
