@@ -7,6 +7,13 @@ import {
   Volume2,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { Badge } from "@ui/Badge/Badge";
+import { Button } from "@ui/Button/Button";
+import { Card } from "@ui/Card/Card";
+import { Chip } from "@ui/Chip/Chip";
+import { Field } from "@ui/Field/Field";
+import { IconButton } from "@ui/IconButton/IconButton";
+import { Input } from "@ui/Input/Input";
 import type { MetadataEntry, StreamMetadata } from "../../../lib/ffmpeg";
 import styles from "./StreamsPanel.module.css";
 
@@ -126,9 +133,9 @@ export function StreamsPanel({
 
   if (editableStreams.length === 0) {
     return (
-      <div className={styles.emptyState}>
+      <Card variant="dashed" padding="md" className={styles.emptyState}>
         {t("tools.metadataUi.streams.empty")}
-      </div>
+      </Card>
     );
   }
 
@@ -152,10 +159,15 @@ export function StreamsPanel({
             );
 
           return (
-            <div key={stream.index} className={styles.streamCard}>
+            <Card
+              key={stream.index}
+              variant="recessed"
+              padding="sm"
+              className={styles.streamCard}
+            >
               <div className={styles.streamHeader}>
                 <div className={styles.streamTitleGroup}>
-                  <span className={styles.streamBadge}>
+                  <Badge variant="tool" className={styles.streamBadge}>
                     <StreamIcon type={stream.codecType} />
                     <span>
                       {t("tools.metadataUi.streams.badge", {
@@ -163,19 +175,15 @@ export function StreamsPanel({
                         codecType: stream.codecType,
                       })}
                     </span>
-                  </span>
+                  </Badge>
                   <span className={styles.streamSummary}>{stream.summary}</span>
                 </div>
               </div>
 
               <div className={styles.quickGrid}>
-                <label className={styles.field}>
-                  <span className={styles.fieldLabel}>
-                    {t("tools.metadataUi.streams.trackTitle")}
-                  </span>
-                  <input
+                <Field label={t("tools.metadataUi.streams.trackTitle")}>
+                  <Input
                     type="text"
-                    className={styles.input}
                     placeholder={t(
                       "tools.metadataUi.streams.trackTitlePlaceholder",
                     )}
@@ -185,15 +193,12 @@ export function StreamsPanel({
                     }
                     disabled={disabled}
                   />
-                </label>
+                </Field>
 
-                <label className={styles.field}>
-                  <span className={styles.fieldLabel}>
-                    {t("tools.metadataUi.streams.language")}
-                  </span>
-                  <input
+                <Field label={t("tools.metadataUi.streams.language")}>
+                  <Input
                     type="text"
-                    className={`${styles.input} ${styles.monoInput}`}
+                    mono
                     placeholder={t(
                       "tools.metadataUi.streams.languagePlaceholder",
                     )}
@@ -203,15 +208,11 @@ export function StreamsPanel({
                     }
                     disabled={disabled}
                   />
-                </label>
+                </Field>
 
-                <label className={styles.field}>
-                  <span className={styles.fieldLabel}>
-                    {t("tools.metadataUi.streams.handler")}
-                  </span>
-                  <input
+                <Field label={t("tools.metadataUi.streams.handler")}>
+                  <Input
                     type="text"
-                    className={styles.input}
                     placeholder={t("tools.metadataUi.streams.handlerPlaceholder")}
                     value={getTag(stream.tags, "handler_name")}
                     onChange={(e) =>
@@ -219,31 +220,28 @@ export function StreamsPanel({
                     }
                     disabled={disabled}
                   />
-                </label>
+                </Field>
               </div>
 
-              <div className={styles.dispositionsBlock}>
-                <span className={styles.fieldLabel}>
-                  {t("tools.metadataUi.streams.dispositions")}
-                </span>
+              <Field label={t("tools.metadataUi.streams.dispositions")}>
                 <div className={styles.chipRow}>
                   {DISPOSITION_FLAGS.map((flag) => {
                     const active = stream.dispositions.includes(flag);
                     return (
-                      <button
+                      <Chip
                         key={flag}
-                        type="button"
-                        className={`${styles.chip} ${active ? styles.chipActive : ""}`}
+                        size="sm"
+                        active={active}
                         onClick={() => toggleDisposition(stream.index, flag)}
                         disabled={disabled}
                         aria-pressed={active}
                       >
                         {t(`tools.metadataUi.streams.disposition.${flag}`)}
-                      </button>
+                      </Chip>
                     );
                   })}
                 </div>
-              </div>
+              </Field>
 
               <div className={styles.extraTagsBlock}>
                 <div className={styles.extraHeader}>
@@ -252,24 +250,24 @@ export function StreamsPanel({
                       count: extraTags.length,
                     })}
                   </span>
-                  <button
-                    type="button"
-                    className={styles.smallAddBtn}
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    icon={<Plus size={13} />}
                     onClick={() => addStreamTag(stream.index)}
                     disabled={disabled}
                   >
-                    <Plus size={13} />
                     <span>{t("tools.metadataUi.streams.addTag")}</span>
-                  </button>
+                  </Button>
                 </div>
 
                 {extraTags.length > 0 && (
                   <div className={styles.kvList}>
                     {extraTags.map(({ entry, tagIndex }) => (
                       <div key={tagIndex} className={styles.kvRow}>
-                        <input
+                        <Input
                           type="text"
-                          className={`${styles.input} ${styles.monoInput}`}
+                          mono
                           placeholder={t(
                             "tools.metadataUi.streams.keyPlaceholder",
                           )}
@@ -282,9 +280,8 @@ export function StreamsPanel({
                           disabled={disabled}
                           aria-label={t("tools.metadataUi.streams.ariaKey")}
                         />
-                        <input
+                        <Input
                           type="text"
-                          className={styles.input}
                           placeholder={t(
                             "tools.metadataUi.streams.valuePlaceholder",
                           )}
@@ -297,22 +294,21 @@ export function StreamsPanel({
                           disabled={disabled}
                           aria-label={t("tools.metadataUi.streams.ariaValue")}
                         />
-                        <button
-                          type="button"
-                          className={styles.iconBtn}
+                        <IconButton
+                          variant="danger"
                           onClick={() => removeStreamTag(stream.index, tagIndex)}
                           disabled={disabled}
                           title={t("tools.metadataUi.streams.removeTag")}
                           aria-label={t("tools.metadataUi.streams.removeTag")}
                         >
                           <Trash2 size={14} />
-                        </button>
+                        </IconButton>
                       </div>
                     ))}
                   </div>
                 )}
               </div>
-            </div>
+            </Card>
           );
         })}
       </div>

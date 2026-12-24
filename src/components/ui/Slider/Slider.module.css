@@ -1,0 +1,37 @@
+.sliderControl {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.range {
+  width: 150px;
+  accent-color: var(--color-accent);
+  cursor: pointer;
+}
+
+.range:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.valueReadout {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 126px;
+  justify-content: flex-end;
+  font-size: var(--font-size-md);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text);
+}
+
+.badge {
+  font-size: var(--font-size-xs);
+  padding: 2px 6px;
+  border-radius: var(--radius);
+  background: var(--color-surface-elevated);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+}

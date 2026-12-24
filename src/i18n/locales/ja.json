@@ -42,6 +42,7 @@
     "dashboard": "ダッシュボード",
     "activity": "アクティビティ",
     "settings": "設定",
+    "theme": "テーマ",
     "modules": "モジュール",
     "ffmpegReady": "FFmpeg 準備完了",
     "ffmpegMissing": "FFmpeg がありません",
@@ -71,6 +72,134 @@
     "title": "最新のアクティビティ",
     "emptyTitle": "まだ活動はありません",
     "emptyDesc": "完了したレンダリングと処理履歴がここに表示されます。"
+  },
+  "theme": {
+    "title": "テーマ",
+    "subtitle": "共通UIコンポーネントとインタラクティブ状態のビジュアルデバッグページ。",
+    "debugBadge": "デバッグ",
+    "accentLabel": "ツールアクセントのプレビュー",
+    "accents": {
+      "default": "デフォルト",
+      "cyan": "シアン",
+      "orange": "オレンジ",
+      "violet": "バイオレット",
+      "rose": "ローズ",
+      "emerald": "エメラルド"
+    },
+    "sections": {
+      "buttons": "ボタン",
+      "iconButtons": "アイコンボタン",
+      "tabs": "タブ",
+      "segmented": "セグメントコントロール",
+      "switchesAndSliders": "スイッチ & スライダー",
+      "inputs": "入力フィールド・テキストエリア・セレクト",
+      "chipsAndBadges": "チップ & バッジ",
+      "alerts": "アラート",
+      "progress": "プログレスバー"
+    },
+    "labels": {
+      "medium": "標準",
+      "small": "小",
+      "switches": "スイッチ",
+      "sliders": "スライダー",
+      "chips": "チップ",
+      "badges": "バッジ"
+    },
+    "buttons": {
+      "primary": "プライマリ",
+      "secondary": "セカンダリ",
+      "ghost": "ゴースト",
+      "ghostDanger": "危険ゴースト",
+      "loading": "読み込み中...",
+      "disabled": "無効"
+    },
+    "iconButtons": {
+      "moveUp": "上へ移動",
+      "moveDown": "下へ移動",
+      "delete": "項目を削除",
+      "dismiss": "閉じる",
+      "smallDefault": "小アイコンボタン",
+      "smallDanger": "小危険アイコンボタン",
+      "disabled": "無効アイコンボタン"
+    },
+    "tabs": {
+      "withCounts": "カウント付きタブ",
+      "withIndicators": "インジケーター付きタブ",
+      "container": "コンテナ",
+      "streams": "ストリーム",
+      "chapters": "チャプター",
+      "rotate": "回転",
+      "flip": "反転",
+      "crop": "トリミング"
+    },
+    "segmented": {
+      "lossless": "ロスレス",
+      "reencode": "再エンコード",
+      "saveModeAria": "保存モードのプレビュー",
+      "methodAria": "エンコード方式のプレビュー",
+      "bitrateAria": "ビットレートのプレビュー",
+      "disabledAria": "無効なセグメントコントロール"
+    },
+    "switches": {
+      "active": "オン",
+      "inactive": "オフ",
+      "disabled": "固定"
+    },
+    "sliders": {
+      "balanced": "バランス",
+      "crfAria": "動画品質 CRF スライダー",
+      "qualityAria": "画質スライダー"
+    },
+    "inputs": {
+      "textLabel": "テキスト入力",
+      "textPlaceholder": "タイトルを入力...",
+      "monoLabel": "等幅パス入力",
+      "monoHint": "ブランドアクセントのフォーカス付き。",
+      "numberLabel": "数値入力",
+      "selectLabel": "セレクトドロップダウン",
+      "disabledLabel": "無効な入力",
+      "disabledValue": "読み取り専用の値",
+      "textareaLabel": "テキストエリア",
+      "textareaPlaceholder": "複数行の説明を入力..."
+    },
+    "chips": {
+      "includeAudio": "音声を含める",
+      "removable": "削除可能",
+      "brandActive": "ブランドアクセント"
+    },
+    "badges": {
+      "neutral": "ニュートラル",
+      "accent": "アクセント",
+      "tool": "ツールアクセント",
+      "success": "成功",
+      "warning": "警告",
+      "danger": "エラー",
+      "medium": "中バッジ"
+    },
+    "alerts": {
+      "info": "ブランドアクセント付きの情報アラート。",
+      "tool": "アクティブなモジュールのアクセント色に合わせたメモ。",
+      "success": "1.24秒で処理が完了しました — 14.2 MB。",
+      "warning": "非ブロッキングな問題を示す警告アラート。",
+      "danger": "失敗した処理を示すエラーアラート。"
+    },
+    "cards": {
+      "default": "デフォルトカード",
+      "defaultDesc": "ツールパネルに使用されるメインコンテナ。",
+      "recessed": "くぼみカード",
+      "recessedDesc": "サブセクション用のネストされたコンテナ。",
+      "dashed": "破線カード",
+      "dashedDesc": "空状態プレースホルダー用コンテナ。"
+    },
+    "collapsible": {
+      "openTitle": "折りたたみセクション（開）",
+      "collapsedTitle": "折りたたみセクション（閉）",
+      "body": "ヘッダーをクリックしてコンテンツの表示を切り替えます。"
+    },
+    "progress": {
+      "determinate": "ビデオストリームを処理中...",
+      "indeterminate": "ソースファイルを検査中..."
+    }
   },
   "ffmpegBanner": {
     "title": "FFmpeg が検出されませんでした。",

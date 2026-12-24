@@ -1,0 +1,81 @@
+.tabList {
+  display: grid;
+  gap: 6px;
+  padding: 4px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.surface {
+  background: var(--color-surface);
+}
+
+.recessed {
+  background: var(--color-surface-recessed);
+}
+
+.tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+  transition:
+    background var(--transition-base),
+    color var(--transition-base),
+    border-color var(--transition-base),
+    opacity var(--transition-base);
+}
+
+.tab:hover:not(:disabled) {
+  color: var(--color-text);
+  background: var(--color-surface-elevated);
+}
+
+.tab:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.tabActive {
+  background: var(--tool-soft-strong);
+  border-color: var(--tool-border);
+  color: var(--color-text);
+  font-weight: var(--font-weight-semibold);
+}
+
+.count {
+  padding: 1px 6px;
+  border-radius: var(--radius);
+  background: var(--color-surface-elevated);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabActive .count {
+  background: var(--tool-soft);
+  color: var(--tool-color);
+}
+
+.indicator {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--tool-color);
+  flex-shrink: 0;
+}
+
+@media (max-width: 640px) {
+  .tabList {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}

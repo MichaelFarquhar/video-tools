@@ -60,12 +60,9 @@
 
 .tag {
   font-size: var(--font-size-2xs);
-  font-weight: var(--font-weight-semibold);
   padding: 1px 6px;
-  border-radius: var(--radius);
-  background: var(--color-surface-elevated);
-  border: 1px solid var(--color-border-strong);
   color: var(--color-text);
+  border-color: var(--color-border-strong);
 }
 
 .actions {

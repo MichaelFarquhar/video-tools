@@ -30,33 +30,9 @@
   color: var(--color-text-muted);
 }
 
-.sectionActionLink {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  border: none;
-  background: transparent;
-  padding: 2px 4px;
-  border-radius: var(--radius);
-  color: var(--color-text-muted);
-  font: inherit;
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
-  cursor: pointer;
-  transition: color var(--transition-fast);
-}
-
-.sectionActionLink:hover {
-  color: var(--color-accent-hover);
-}
-
 /* Tool Grid */
 .emptyModules {
   margin: 0;
-  padding: 18px 16px;
-  border-radius: var(--radius);
-  border: 1px dashed var(--color-border-strong);
-  background: var(--color-surface);
   color: var(--color-text-muted);
   font-size: var(--font-size-md);
 }

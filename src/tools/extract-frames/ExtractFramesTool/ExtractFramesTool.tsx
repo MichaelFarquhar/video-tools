@@ -4,11 +4,17 @@ import {
   CheckCircle2,
   Download,
   FolderOpen,
-  Loader2,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useSingleVideo } from "@hooks/useSingleVideo";
 import { useVideoJob } from "@hooks/useVideoJob";
+import { Alert } from "@ui/Alert/Alert";
+import { Button } from "@ui/Button/Button";
+import { Card } from "@ui/Card/Card";
+import { Chip } from "@ui/Chip/Chip";
+import { Field } from "@ui/Field/Field";
+import { Input } from "@ui/Input/Input";
+import { Select } from "@ui/Select/Select";
 import { ModuleHeaderActions } from "@views/ModuleView/ModuleView";
 import { BottomBar } from "../../../components/layout/BottomBar/BottomBar";
 import { ProgressBar } from "../../../components/ProgressBar/ProgressBar";
@@ -186,22 +192,19 @@ export function ExtractFramesTool({ ffmpegStatus, settings }: ToolProps) {
         <>
           <VideoCard info={video} />
 
-          <div className={styles.panelCard}>
+          <Card>
             <div className={styles.formSection}>
-              <div className={styles.field}>
-                <span className={styles.fieldLabel}>
-                  {t("tools.frames.gridLayout")}
-                </span>
+              <Field label={t("tools.frames.gridLayout")}>
                 <div className={styles.presetInputRow}>
                   <div className={styles.presetRow}>
                     {GRID_PRESETS.map((preset) => {
                       const active =
                         columns === preset.cols && rows === preset.rows;
                       return (
-                        <button
+                        <Chip
                           key={preset.labelKey}
-                          type="button"
-                          className={`${styles.chipBtn} ${active ? styles.chipBtnActive : ""}`}
+                          active={active}
+                          accent="brand"
                           onClick={() => {
                             dispatch(
                               setExtractFramesGridPreset({
@@ -213,7 +216,7 @@ export function ExtractFramesTool({ ffmpegStatus, settings }: ToolProps) {
                           disabled={isExtracting}
                         >
                           {t(preset.labelKey)}
-                        </button>
+                        </Chip>
                       );
                     })}
                   </div>
@@ -223,9 +226,10 @@ export function ExtractFramesTool({ ffmpegStatus, settings }: ToolProps) {
                       <span className={`${styles.muted} ${styles.small}`}>
                         {t("tools.frames.cols")}
                       </span>
-                      <input
+                      <Input
                         type="number"
-                        className={`${styles.input} ${styles.tinyInput}`}
+                        accent="brand"
+                        className={styles.tinyInput}
                         min={1}
                         max={10}
                         value={columns}
@@ -247,9 +251,10 @@ export function ExtractFramesTool({ ffmpegStatus, settings }: ToolProps) {
                       <span className={`${styles.muted} ${styles.small}`}>
                         {t("tools.frames.rows")}
                       </span>
-                      <input
+                      <Input
                         type="number"
-                        className={`${styles.input} ${styles.tinyInput}`}
+                        accent="brand"
+                        className={styles.tinyInput}
                         min={1}
                         max={10}
                         value={rows}
@@ -268,7 +273,7 @@ export function ExtractFramesTool({ ffmpegStatus, settings }: ToolProps) {
                     </label>
                   </div>
                 </div>
-              </div>
+              </Field>
 
               <p className={`${styles.muted} ${styles.small}`}>
                 {t("tools.frames.sheetSummary", {
@@ -278,7 +283,7 @@ export function ExtractFramesTool({ ffmpegStatus, settings }: ToolProps) {
                 })}
               </p>
             </div>
-          </div>
+          </Card>
         </>
       )}
 
@@ -291,67 +296,61 @@ export function ExtractFramesTool({ ffmpegStatus, settings }: ToolProps) {
       )}
 
       {error && (
-        <div className={`${styles.banner} ${styles.bannerError}`}>{error}</div>
+        <Alert variant="danger" role="alert">
+          {error}
+        </Alert>
       )}
 
       {result && (
-        <div
-          className={`${styles.banner} ${styles.bannerSuccess} ${styles.resultBanner}`}
+        <Alert
+          variant="success"
+          icon={<CheckCircle2 size={18} />}
+          action={
+            <Button
+              variant="secondary"
+              icon={<FolderOpen size={15} />}
+              onClick={() => void revealItemInDir(result.revealPath)}
+            >
+              <span>{t("common.showInFolder")}</span>
+            </Button>
+          }
         >
-          <div className={styles.resultContent}>
-            <CheckCircle2 size={18} className={styles.bannerIcon} />
-            <div>
-              <strong>
-                {t("tools.frames.resultSheet", { count: result.frameCount })}
-              </strong>{" "}
-              {t("common.inSecondsSize", {
-                seconds: (result.elapsedMs / 1000).toFixed(2),
-                size: formatBytes(result.totalSizeBytes, i18n.language),
-              })}
-              <div className={styles.resultPath} title={result.outputPath}>
-                {result.outputPath}
-              </div>
-            </div>
+          <strong>
+            {t("tools.frames.resultSheet", { count: result.frameCount })}
+          </strong>{" "}
+          {t("common.inSecondsSize", {
+            seconds: (result.elapsedMs / 1000).toFixed(2),
+            size: formatBytes(result.totalSizeBytes, i18n.language),
+          })}
+          <div className={styles.resultPath} title={result.outputPath}>
+            {result.outputPath}
           </div>
-          <button
-            type="button"
-            className={`${styles.btn} ${styles.btnSecondary}`}
-            onClick={() => void revealItemInDir(result.revealPath)}
-          >
-            <FolderOpen size={15} />
-            <span>{t("common.showInFolder")}</span>
-          </button>
-        </div>
+        </Alert>
       )}
 
       {video && (
         <BottomBar
           ariaLabel={t("tools.frames.bottomBarAria")}
           actions={
-            <button
-              type="button"
-              className={`${styles.btn} ${styles.btnPrimary}`}
+            <Button
+              variant="primary"
+              loading={isExtracting}
+              icon={<Download size={15} />}
               onClick={() => void handleExport()}
               disabled={!canExport}
             >
-              {isExtracting ? (
-                <Loader2 size={15} className={styles.spin} />
-              ) : (
-                <Download size={15} />
-              )}
               <span>
                 {isExtracting
                   ? t("common.exporting")
                   : t("tools.frames.generateSheet")}
               </span>
-            </button>
+            </Button>
           }
         >
           <div className={styles.optionsGroup}>
-            <label className={styles.field}>
-              <span className={styles.fieldLabel}>{t("common.format")}</span>
-              <select
-                className={styles.input}
+            <Field label={t("common.format")}>
+              <Select
+                accent="brand"
                 value={format}
                 onChange={(e) =>
                   dispatch(
@@ -365,15 +364,12 @@ export function ExtractFramesTool({ ffmpegStatus, settings }: ToolProps) {
                     {t(opt.labelKey)}
                   </option>
                 ))}
-              </select>
-            </label>
+              </Select>
+            </Field>
 
-            <label className={styles.field}>
-              <span className={styles.fieldLabel}>
-                {t("tools.frames.tileWidth")}
-              </span>
-              <select
-                className={styles.input}
+            <Field label={t("tools.frames.tileWidth")}>
+              <Select
+                accent="brand"
                 value={tileWidth}
                 onChange={(e) =>
                   dispatch(setExtractFramesTileWidth(Number(e.target.value)))
@@ -385,8 +381,8 @@ export function ExtractFramesTool({ ffmpegStatus, settings }: ToolProps) {
                     {t("tools.frames.tileWidthOption", { n: w })}
                   </option>
                 ))}
-              </select>
-            </label>
+              </Select>
+            </Field>
           </div>
         </BottomBar>
       )}

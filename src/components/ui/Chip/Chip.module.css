@@ -1,0 +1,55 @@
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: var(--radius);
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface-elevated);
+  color: var(--color-text-muted);
+  font: inherit;
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    border-color var(--transition-base),
+    color var(--transition-base),
+    background var(--transition-base),
+    opacity var(--transition-base);
+}
+
+.md {
+  padding: 6px 11px;
+  font-size: var(--font-size-sm);
+}
+
+.sm {
+  padding: 4px 9px;
+  font-size: var(--font-size-xs);
+}
+
+.chip:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.accentTool:hover:not(:disabled) {
+  color: var(--color-text);
+  border-color: var(--tool-color);
+}
+
+.accentTool.active {
+  background: var(--tool-soft);
+  border-color: var(--tool-border);
+  color: var(--color-text);
+}
+
+.accentBrand:hover:not(:disabled) {
+  color: var(--color-text);
+  border-color: var(--color-accent);
+}
+
+.accentBrand.active {
+  background: var(--color-accent-soft-strong);
+  border-color: var(--color-accent);
+  color: var(--color-text);
+}

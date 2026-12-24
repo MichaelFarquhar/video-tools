@@ -42,6 +42,7 @@
     "dashboard": "Dashboard",
     "activity": "Activity",
     "settings": "Settings",
+    "theme": "Theme",
     "modules": "Modules",
     "ffmpegReady": "FFmpeg Ready",
     "ffmpegMissing": "FFmpeg Missing",
@@ -71,6 +72,134 @@
     "title": "Latest Activity",
     "emptyTitle": "No activity yet",
     "emptyDesc": "Completed renders and processing history will appear here."
+  },
+  "theme": {
+    "title": "Theme",
+    "subtitle": "Visual debug showcase of all shared UI components and interactive states.",
+    "debugBadge": "Debug",
+    "accentLabel": "Tool Accent Preview",
+    "accents": {
+      "default": "Default",
+      "cyan": "Cyan",
+      "orange": "Orange",
+      "violet": "Violet",
+      "rose": "Rose",
+      "emerald": "Emerald"
+    },
+    "sections": {
+      "buttons": "Buttons",
+      "iconButtons": "Icon Buttons",
+      "tabs": "Tabs",
+      "segmented": "Segmented Controls",
+      "switchesAndSliders": "Switches & Sliders",
+      "inputs": "Inputs, Textareas & Selects",
+      "chipsAndBadges": "Chips & Badges",
+      "alerts": "Alerts",
+      "progress": "Progress Bar"
+    },
+    "labels": {
+      "medium": "Medium",
+      "small": "Small",
+      "switches": "Switches",
+      "sliders": "Sliders",
+      "chips": "Chips",
+      "badges": "Badges"
+    },
+    "buttons": {
+      "primary": "Primary",
+      "secondary": "Secondary",
+      "ghost": "Ghost",
+      "ghostDanger": "Danger Ghost",
+      "loading": "Loading...",
+      "disabled": "Disabled"
+    },
+    "iconButtons": {
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "delete": "Delete item",
+      "dismiss": "Dismiss",
+      "smallDefault": "Small default icon button",
+      "smallDanger": "Small danger icon button",
+      "disabled": "Disabled icon button"
+    },
+    "tabs": {
+      "withCounts": "Surface Tabs with Counts",
+      "withIndicators": "Recessed Tabs with Active Dots",
+      "container": "Container",
+      "streams": "Streams",
+      "chapters": "Chapters",
+      "rotate": "Rotate",
+      "flip": "Flip",
+      "crop": "Crop"
+    },
+    "segmented": {
+      "lossless": "Lossless",
+      "reencode": "Re-encode",
+      "saveModeAria": "Save mode preview",
+      "methodAria": "Encoding method preview",
+      "bitrateAria": "Bitrate preview",
+      "disabledAria": "Disabled segmented control"
+    },
+    "switches": {
+      "active": "Enabled",
+      "inactive": "Disabled",
+      "disabled": "Locked"
+    },
+    "sliders": {
+      "balanced": "Balanced",
+      "crfAria": "Video quality CRF slider",
+      "qualityAria": "Image quality slider"
+    },
+    "inputs": {
+      "textLabel": "Text Input",
+      "textPlaceholder": "Enter a title...",
+      "monoLabel": "Monospace Path Input",
+      "monoHint": "Recessed surface with brand focus accent.",
+      "numberLabel": "Number Input",
+      "selectLabel": "Select Dropdown",
+      "disabledLabel": "Disabled Input",
+      "disabledValue": "Read-only value",
+      "textareaLabel": "Textarea",
+      "textareaPlaceholder": "Write a multi-line description..."
+    },
+    "chips": {
+      "includeAudio": "Include Audio",
+      "removable": "Removable",
+      "brandActive": "Brand Accent"
+    },
+    "badges": {
+      "neutral": "Neutral",
+      "accent": "Accent",
+      "tool": "Tool Accent",
+      "success": "Success",
+      "warning": "Warning",
+      "danger": "Danger",
+      "medium": "Medium Badge"
+    },
+    "alerts": {
+      "info": "Informational alert with subtle brand accent.",
+      "tool": "Tool-accented note matching the active module color.",
+      "success": "Operation completed successfully in 1.24s — 14.2 MB.",
+      "warning": "Warning alert for non-blocking issues or missing binaries.",
+      "danger": "Error alert describing a failed operation."
+    },
+    "cards": {
+      "default": "Default Card",
+      "defaultDesc": "Primary surface container used for tool panels.",
+      "recessed": "Recessed Card",
+      "recessedDesc": "Nested container for grouped sub-sections.",
+      "dashed": "Dashed Card",
+      "dashedDesc": "Empty-state placeholder container."
+    },
+    "collapsible": {
+      "openTitle": "Collapsible Section (Open)",
+      "collapsedTitle": "Collapsible Section (Collapsed)",
+      "body": "Click the header to toggle visibility of section content."
+    },
+    "progress": {
+      "determinate": "Processing video streams...",
+      "indeterminate": "Inspecting source file..."
+    }
   },
   "ffmpegBanner": {
     "title": "FFmpeg not detected.",

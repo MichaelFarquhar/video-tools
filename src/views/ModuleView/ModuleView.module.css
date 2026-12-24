@@ -6,43 +6,6 @@
   gap: 16px;
 }
 
-.moduleHeader {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-}
-
-.titleRow {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 4px;
-}
-
-.titleIcon {
-  width: 26px;
-  height: 26px;
-  border-radius: var(--radius);
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  background: var(--tool-soft);
-  border: 1px solid var(--tool-border);
-  color: var(--tool-color);
-}
-
-.moduleHeader h1 {
-  margin: 0;
-  font-size: var(--font-size-2xl);
-  font-weight: var(--font-weight-semibold);
-}
-
-.subtitle {
-  color: var(--color-text-muted);
-  margin: 0;
-}
-
 .headerActions {
   display: flex;
   gap: 8px;

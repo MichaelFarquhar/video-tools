@@ -1,6 +1,7 @@
 import {
   Activity,
   LayoutGrid,
+  Palette,
   RefreshCw,
   Settings,
 } from "lucide-react";
@@ -15,6 +16,7 @@ interface SidebarProps {
   homeId: string;
   activityId: string;
   settingsId: string;
+  themeId: string;
   inTauri: boolean;
   ffmpegStatus: FfmpegStatus | null;
   onSelect: (id: string) => void;
@@ -27,6 +29,7 @@ export function Sidebar({
   homeId,
   activityId,
   settingsId,
+  themeId,
   inTauri,
   ffmpegStatus,
   onSelect,
@@ -37,6 +40,7 @@ export function Sidebar({
   const isHome = activeId === homeId;
   const isActivity = activeId === activityId;
   const isSettings = activeId === settingsId;
+  const isTheme = activeId === themeId;
 
   const statusLedClass =
     !inTauri || ffmpegStatus === null
@@ -116,6 +120,25 @@ export function Sidebar({
             </span>
             <span
               className={`${styles.primaryDot} ${isSettings ? styles.primaryDotActive : ""}`}
+              aria-hidden="true"
+            />
+          </button>
+
+          <button
+            type="button"
+            className={`${styles.primaryItem} ${isTheme ? styles.primaryItemActive : ""}`}
+            onClick={() => onSelect(themeId)}
+          >
+            <span className={styles.primaryItemLeft}>
+              <Palette
+                size={15}
+                strokeWidth={2}
+                className={styles.primaryIcon}
+              />
+              <span>{t("nav.theme")}</span>
+            </span>
+            <span
+              className={`${styles.primaryDot} ${isTheme ? styles.primaryDotActive : ""}`}
               aria-hidden="true"
             />
           </button>

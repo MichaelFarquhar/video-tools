@@ -1,0 +1,39 @@
+.textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 54px;
+  padding: 7px 10px;
+  border-radius: var(--radius);
+  border: 1px solid var(--color-border-strong);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-md);
+  resize: vertical;
+  outline: none;
+  transition: border-color var(--transition-base);
+}
+
+.elevated {
+  background: var(--color-surface-elevated);
+}
+
+.recessed {
+  background: var(--color-surface-recessed);
+}
+
+.accentBrand:focus {
+  border-color: var(--color-accent);
+}
+
+.accentTool:focus {
+  border-color: var(--tool-color);
+}
+
+.textarea::placeholder {
+  color: var(--color-text-subtle);
+}
+
+.textarea:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

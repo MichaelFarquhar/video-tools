@@ -6,6 +6,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
+import { PageHeader } from "@ui/PageHeader/PageHeader";
 import { FfmpegBanner } from "../../components/FfmpegBanner/FfmpegBanner";
 import type { FfmpegStatus } from "../../lib/ffmpeg";
 import type { AppSettings } from "../../lib/settings";
@@ -71,18 +72,15 @@ export function ModuleView({ tool, ffmpegStatus, settings }: ModuleViewProps) {
 
   return (
     <section className={styles.moduleView}>
-      <header className={styles.moduleHeader}>
-        <div>
-          <div className={styles.titleRow}>
-            <span className={styles.titleIcon}>
-              <Icon size={14} strokeWidth={2} />
-            </span>
-            <h1>{t(headerKeys.title)}</h1>
-          </div>
-          <p className={styles.subtitle}>{t(headerKeys.subtitle)}</p>
-        </div>
-        <div ref={setHeaderActionsEl} className={styles.headerActions} />
-      </header>
+      <PageHeader
+        title={t(headerKeys.title)}
+        subtitle={t(headerKeys.subtitle)}
+        icon={<Icon size={14} strokeWidth={2} />}
+        accent="tool"
+        actions={
+          <div ref={setHeaderActionsEl} className={styles.headerActions} />
+        }
+      />
 
       <FfmpegBanner ffmpegStatus={ffmpegStatus} />
 

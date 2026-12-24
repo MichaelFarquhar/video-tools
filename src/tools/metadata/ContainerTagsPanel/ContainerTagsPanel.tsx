@@ -1,6 +1,13 @@
 import { useState } from "react";
 import { ChevronDown, ChevronRight, Eraser, Plus, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { Badge } from "@ui/Badge/Badge";
+import { Button } from "@ui/Button/Button";
+import { Card } from "@ui/Card/Card";
+import { Field } from "@ui/Field/Field";
+import { IconButton } from "@ui/IconButton/IconButton";
+import { Input } from "@ui/Input/Input";
+import { Textarea } from "@ui/Textarea/Textarea";
 import type en from "../../../i18n/locales/en.json";
 import type { MetadataEntry } from "../../../lib/ffmpeg";
 import styles from "./ContainerTagsPanel.module.css";
@@ -130,31 +137,28 @@ export function ContainerTagsPanel({
             {t("tools.metadataUi.container.subtitle")}
           </p>
         </div>
-        <button
-          type="button"
-          className={styles.ghostDangerBtn}
+        <Button
+          variant="ghostDanger"
+          size="sm"
+          icon={<Eraser size={14} />}
           onClick={handleStripAll}
           disabled={disabled || tags.length === 0}
           title={t("tools.metadataUi.container.stripTitle")}
         >
-          <Eraser size={14} />
           <span>{t("tools.metadataUi.container.stripAll")}</span>
-        </button>
+        </Button>
       </div>
 
       <div className={styles.fieldGrid}>
         {PRIMARY_FIELDS.map((field) => (
-          <label
+          <Field
             key={field.key}
-            className={`${styles.field} ${field.multiline ? styles.fullSpan : ""}`}
+            label={t(`tools.metadataUi.fields.${field.key}.label`)}
+            code={field.key}
+            className={field.multiline ? styles.fullSpan : undefined}
           >
-            <span className={styles.fieldLabel}>
-              <span>{t(`tools.metadataUi.fields.${field.key}.label`)}</span>
-              <code className={styles.keyCode}>{field.key}</code>
-            </span>
             {field.multiline ? (
-              <textarea
-                className={`${styles.input} ${styles.textarea}`}
+              <Textarea
                 rows={2}
                 placeholder={t(
                   `tools.metadataUi.fields.${field.key}.placeholder`,
@@ -164,9 +168,8 @@ export function ContainerTagsPanel({
                 disabled={disabled}
               />
             ) : (
-              <input
+              <Input
                 type="text"
-                className={styles.input}
                 placeholder={t(
                   `tools.metadataUi.fields.${field.key}.placeholder`,
                 )}
@@ -175,13 +178,14 @@ export function ContainerTagsPanel({
                 disabled={disabled}
               />
             )}
-          </label>
+          </Field>
         ))}
       </div>
 
       <div className={styles.collapsibleBlock}>
-        <button
-          type="button"
+        <Button
+          variant="ghost"
+          size="sm"
           className={styles.collapsibleToggle}
           onClick={() => setShowMoreStandard((prev) => !prev)}
         >
@@ -192,25 +196,24 @@ export function ContainerTagsPanel({
           )}
           <span>{t("tools.metadataUi.container.extendedToggle")}</span>
           {extraPopulatedCount > 0 && (
-            <span className={styles.badge}>
+            <Badge variant="tool">
               {t("tools.metadataUi.container.extendedBadge", {
                 count: extraPopulatedCount,
               })}
-            </span>
+            </Badge>
           )}
-        </button>
+        </Button>
 
         {showMoreStandard && (
           <div className={styles.fieldGrid}>
             {EXTRA_STANDARD_FIELDS.map((field) => (
-              <label key={field.key} className={styles.field}>
-                <span className={styles.fieldLabel}>
-                  <span>{t(`tools.metadataUi.fields.${field.key}.label`)}</span>
-                  <code className={styles.keyCode}>{field.key}</code>
-                </span>
-                <input
+              <Field
+                key={field.key}
+                label={t(`tools.metadataUi.fields.${field.key}.label`)}
+                code={field.key}
+              >
+                <Input
                   type="text"
-                  className={styles.input}
                   placeholder={t(
                     `tools.metadataUi.fields.${field.key}.placeholder`,
                   )}
@@ -218,7 +221,7 @@ export function ContainerTagsPanel({
                   onChange={(e) => setStandardTag(field.key, e.target.value)}
                   disabled={disabled}
                 />
-              </label>
+              </Field>
             ))}
           </div>
         )}
@@ -236,28 +239,28 @@ export function ContainerTagsPanel({
               {t("tools.metadataUi.container.customSubtitle")}
             </p>
           </div>
-          <button
-            type="button"
-            className={styles.addBtn}
+          <Button
+            variant="secondary"
+            size="sm"
+            icon={<Plus size={14} />}
             onClick={handleAddCustom}
             disabled={disabled}
           >
-            <Plus size={14} />
             <span>{t("tools.metadataUi.container.addTag")}</span>
-          </button>
+          </Button>
         </div>
 
         {customTags.length === 0 ? (
-          <div className={styles.emptyState}>
+          <Card variant="dashed" padding="sm" className={styles.emptyState}>
             {t("tools.metadataUi.container.customEmpty")}
-          </div>
+          </Card>
         ) : (
           <div className={styles.kvList}>
             {customTags.map(({ entry, originalIndex }) => (
               <div key={originalIndex} className={styles.kvRow}>
-                <input
+                <Input
                   type="text"
-                  className={`${styles.input} ${styles.kvKey}`}
+                  mono
                   placeholder={t("tools.metadataUi.streams.keyPlaceholder")}
                   value={entry.key}
                   onChange={(e) =>
@@ -266,9 +269,8 @@ export function ContainerTagsPanel({
                   disabled={disabled}
                   aria-label={t("tools.metadataUi.container.ariaKey")}
                 />
-                <input
+                <Input
                   type="text"
-                  className={`${styles.input} ${styles.kvValue}`}
                   placeholder={t("tools.metadataUi.streams.valuePlaceholder")}
                   value={entry.value}
                   onChange={(e) =>
@@ -277,16 +279,15 @@ export function ContainerTagsPanel({
                   disabled={disabled}
                   aria-label={t("tools.metadataUi.container.ariaValue")}
                 />
-                <button
-                  type="button"
-                  className={styles.iconBtn}
+                <IconButton
+                  variant="danger"
                   onClick={() => handleRemoveCustom(originalIndex)}
                   disabled={disabled}
                   title={t("tools.metadataUi.container.removeTag")}
                   aria-label={t("tools.metadataUi.container.removeTag")}
                 >
                   <Trash2 size={14} />
-                </button>
+                </IconButton>
               </div>
             ))}
           </div>

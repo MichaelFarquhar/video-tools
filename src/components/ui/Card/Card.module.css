@@ -1,0 +1,37 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  border-radius: var(--radius);
+  border: 1px solid var(--color-border);
+}
+
+.default {
+  background: var(--color-surface);
+}
+
+.recessed {
+  background: var(--color-surface-recessed);
+}
+
+.dashed {
+  background: var(--color-surface-recessed);
+  border-style: dashed;
+  color: var(--color-text-muted);
+}
+
+.padNone {
+  padding: 0;
+}
+
+.padSm {
+  padding: 12px 14px;
+}
+
+.padMd {
+  padding: 18px;
+}
+
+.padLg {
+  padding: 24px;
+}

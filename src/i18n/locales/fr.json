@@ -42,6 +42,7 @@
     "dashboard": "Tableau de bord",
     "activity": "Activité",
     "settings": "Paramètres",
+    "theme": "Thème",
     "modules": "Modules",
     "ffmpegReady": "FFmpeg prêt",
     "ffmpegMissing": "FFmpeg manquant",
@@ -71,6 +72,134 @@
     "title": "Dernière activité",
     "emptyTitle": "Aucune activité pour le moment",
     "emptyDesc": "Les rendus terminés et l'historique du traitement apparaîtront ici."
+  },
+  "theme": {
+    "title": "Thème",
+    "subtitle": "Page de débogage visuelle de tous les composants d'interface partagés et de leurs états interactifs.",
+    "debugBadge": "Débogage",
+    "accentLabel": "Aperçu de l'accent",
+    "accents": {
+      "default": "Par défaut",
+      "cyan": "Cyan",
+      "orange": "Orange",
+      "violet": "Violet",
+      "rose": "Rose",
+      "emerald": "Émeraude"
+    },
+    "sections": {
+      "buttons": "Boutons",
+      "iconButtons": "Boutons d'icône",
+      "tabs": "Onglets",
+      "segmented": "Contrôles segmentés",
+      "switchesAndSliders": "Interrupteurs et curseurs",
+      "inputs": "Champs de saisie, zones de texte et sélecteurs",
+      "chipsAndBadges": "Puces et badges",
+      "alerts": "Alertes",
+      "progress": "Barre de progression"
+    },
+    "labels": {
+      "medium": "Moyen",
+      "small": "Petit",
+      "switches": "Interrupteurs",
+      "sliders": "Curseurs",
+      "chips": "Puces",
+      "badges": "Badges"
+    },
+    "buttons": {
+      "primary": "Principal",
+      "secondary": "Secondaire",
+      "ghost": "Discret",
+      "ghostDanger": "Danger discret",
+      "loading": "Chargement...",
+      "disabled": "Désactivé"
+    },
+    "iconButtons": {
+      "moveUp": "Monter",
+      "moveDown": "Descendre",
+      "delete": "Supprimer l'élément",
+      "dismiss": "Fermer",
+      "smallDefault": "Petit bouton d'icône",
+      "smallDanger": "Petit bouton d'icône danger",
+      "disabled": "Bouton d'icône désactivé"
+    },
+    "tabs": {
+      "withCounts": "Onglets avec compteurs",
+      "withIndicators": "Onglets encastrés avec indicateurs",
+      "container": "Conteneur",
+      "streams": "Flux",
+      "chapters": "Chapitres",
+      "rotate": "Pivoter",
+      "flip": "Retourner",
+      "crop": "Recadrer"
+    },
+    "segmented": {
+      "lossless": "Sans perte",
+      "reencode": "Réencoder",
+      "saveModeAria": "Aperçu du mode d'enregistrement",
+      "methodAria": "Aperçu de la méthode d'encodage",
+      "bitrateAria": "Aperçu du débit",
+      "disabledAria": "Contrôle segmenté désactivé"
+    },
+    "switches": {
+      "active": "Activé",
+      "inactive": "Désactivé",
+      "disabled": "Verrouillé"
+    },
+    "sliders": {
+      "balanced": "Équilibré",
+      "crfAria": "Curseur de qualité CRF",
+      "qualityAria": "Curseur de qualité d'image"
+    },
+    "inputs": {
+      "textLabel": "Champ texte",
+      "textPlaceholder": "Saisissez un titre...",
+      "monoLabel": "Champ de chemin monospace",
+      "monoHint": "Surface encastrée avec accent de focus.",
+      "numberLabel": "Champ numérique",
+      "selectLabel": "Liste déroulante",
+      "disabledLabel": "Champ désactivé",
+      "disabledValue": "Valeur en lecture seule",
+      "textareaLabel": "Zone de texte",
+      "textareaPlaceholder": "Écrivez une description sur plusieurs lignes..."
+    },
+    "chips": {
+      "includeAudio": "Inclure l'audio",
+      "removable": "Supprimable",
+      "brandActive": "Accent principal"
+    },
+    "badges": {
+      "neutral": "Neutre",
+      "accent": "Accent",
+      "tool": "Accent d'outil",
+      "success": "Succès",
+      "warning": "Avertissement",
+      "danger": "Erreur",
+      "medium": "Badge moyen"
+    },
+    "alerts": {
+      "info": "Alerte informative avec accent subtil.",
+      "tool": "Note assortie à la couleur du module actif.",
+      "success": "Opération terminée avec succès en 1,24 s — 14,2 Mo.",
+      "warning": "Alerte d'avertissement pour les problèmes non bloquants.",
+      "danger": "Alerte d'erreur décrivant une opération échouée."
+    },
+    "cards": {
+      "default": "Carte par défaut",
+      "defaultDesc": "Conteneur principal utilisé pour les panneaux.",
+      "recessed": "Carte encastrée",
+      "recessedDesc": "Conteneur imbriqué pour les sous-sections.",
+      "dashed": "Carte en pointillés",
+      "dashedDesc": "Conteneur pour les états vides."
+    },
+    "collapsible": {
+      "openTitle": "Section pliable (Ouverte)",
+      "collapsedTitle": "Section pliable (Fermée)",
+      "body": "Cliquez sur l'en-tête pour afficher ou masquer le contenu."
+    },
+    "progress": {
+      "determinate": "Traitement des flux vidéo...",
+      "indeterminate": "Inspection du fichier source..."
+    }
   },
   "ffmpegBanner": {
     "title": "FFmpeg non détecté.",

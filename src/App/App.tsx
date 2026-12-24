@@ -4,6 +4,7 @@ import { ActivityView } from "@views/ActivityView/ActivityView";
 import { DashboardView } from "@views/DashboardView/DashboardView";
 import { ModuleView } from "@views/ModuleView/ModuleView";
 import { SettingsView } from "@views/SettingsView/SettingsView";
+import { ThemeView } from "@views/ThemeView/ThemeView";
 import { Sidebar } from "../components/layout/Sidebar/Sidebar";
 import { type FfmpegStatus, checkFfmpeg } from "../lib/ffmpeg";
 import {
@@ -20,6 +21,7 @@ import styles from "./App.module.css";
 const HOME_ID = "home";
 const ACTIVITY_ID = "activity";
 const SETTINGS_ID = "settings";
+const THEME_ID = "theme";
 
 function App() {
   const [activeId, setActiveId] = useState<string>(HOME_ID);
@@ -115,6 +117,7 @@ function App() {
           homeId={HOME_ID}
           activityId={ACTIVITY_ID}
           settingsId={SETTINGS_ID}
+          themeId={THEME_ID}
           inTauri={inTauri}
           ffmpegStatus={ffmpegStatus}
           onSelect={setActiveId}
@@ -143,6 +146,8 @@ function App() {
             onResetSettings={handleResetSettings}
             onRetryFfmpeg={() => void refreshFfmpeg()}
           />
+        ) : activeId === THEME_ID ? (
+          <ThemeView />
         ) : (
           <DashboardView
             tools={visibleTools}

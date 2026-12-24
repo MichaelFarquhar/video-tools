@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Film } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { Badge } from "@ui/Badge/Badge";
 import { type VideoInfo, formatBytes, formatDuration } from "../../lib/ffmpeg";
 import styles from "./VideoCard.module.css";
 
@@ -52,9 +53,9 @@ export function VideoCard({
           {info.fileName}
         </div>
         <div className={styles.meta}>
-          <span className={styles.tag}>
+          <Badge variant="neutral" className={styles.tag}>
             {info.extension.toUpperCase() || "?"}
-          </span>
+          </Badge>
           {codecs && <span>{codecs}</span>}
           {resolution && <span>{resolution}</span>}
           {fpsLabel && <span>{fpsLabel}</span>}

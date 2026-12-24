@@ -24,6 +24,18 @@ import { useTranslation } from "react-i18next";
 import { useCancellableAsync } from "@hooks/useCancellableAsync";
 import { useSingleVideo } from "@hooks/useSingleVideo";
 import { useVideoJob } from "@hooks/useVideoJob";
+import { Alert } from "@ui/Alert/Alert";
+import { Badge } from "@ui/Badge/Badge";
+import { Button } from "@ui/Button/Button";
+import { Card } from "@ui/Card/Card";
+import { Chip } from "@ui/Chip/Chip";
+import { Field } from "@ui/Field/Field";
+import { Input } from "@ui/Input/Input";
+import {
+  SegmentedControl,
+  type SegmentedOption,
+} from "@ui/SegmentedControl/SegmentedControl";
+import { type TabItem, Tabs } from "@ui/Tabs/Tabs";
 import { ModuleHeaderActions } from "@views/ModuleView/ModuleView";
 import { BottomBar } from "../../../components/layout/BottomBar/BottomBar";
 import { ProgressBar } from "../../../components/ProgressBar/ProgressBar";
@@ -332,30 +344,30 @@ export function TransformTool({ ffmpegStatus, settings }: ToolProps) {
     clearResult();
   };
 
-  const tabs: {
-    id: TransformTab;
-    label: string;
-    active: boolean;
-    hasEdit: boolean;
-  }[] = [
+  const tabs: TabItem<TransformTab>[] = [
     {
       id: "rotate",
       label: t("tools.transformUi.tabRotate"),
-      active: activeTab === "rotate",
-      hasEdit: hasRotation,
+      icon: <RotateCw size={15} />,
+      hasIndicator: hasRotation,
     },
     {
       id: "flip",
       label: t("tools.transformUi.tabFlip"),
-      active: activeTab === "flip",
-      hasEdit: hasFlip,
+      icon: <FlipHorizontal2 size={15} />,
+      hasIndicator: hasFlip,
     },
     {
       id: "crop",
       label: t("tools.transformUi.tabCrop"),
-      active: activeTab === "crop",
-      hasEdit: hasCrop,
+      icon: <Crop size={15} />,
+      hasIndicator: hasCrop,
     },
+  ];
+
+  const methodOptions: SegmentedOption<"lossless" | "reencode">[] = [
+    { value: "lossless", label: t("tools.transformUi.methodLossless") },
+    { value: "reencode", label: t("tools.transformUi.methodReencode") },
   ];
 
   const rotationLabel =
@@ -380,9 +392,9 @@ export function TransformTool({ ffmpegStatus, settings }: ToolProps) {
       {video && (
         <ModuleHeaderActions>
           {hasAnyTransform && (
-            <button
-              type="button"
-              className={`${styles.btn} ${styles.btnGhost}`}
+            <Button
+              variant="ghost"
+              icon={<RotateCcw size={15} />}
               onClick={() => {
                 dispatch(resetTransforms());
                 clearResult();
@@ -390,9 +402,8 @@ export function TransformTool({ ffmpegStatus, settings }: ToolProps) {
               disabled={isProcessing}
               title={t("tools.transformUi.resetTitle")}
             >
-              <RotateCcw size={15} />
               <span>{t("common.reset")}</span>
-            </button>
+            </Button>
           )}
           <VideoHeaderActions
             onChangeVideo={() => void handleChangeVideo()}
@@ -417,7 +428,7 @@ export function TransformTool({ ffmpegStatus, settings }: ToolProps) {
         <>
           <VideoCard info={video} />
 
-          <div className={styles.panelCard}>
+          <Card>
             <div className={styles.previewBox}>
               {previewUrl ? (
                 <div className={styles.previewStage}>
@@ -491,9 +502,9 @@ export function TransformTool({ ffmpegStatus, settings }: ToolProps) {
                   ) : (
                     <>
                       {rotationLabel && (
-                        <button
-                          type="button"
-                          className={styles.chip}
+                        <Chip
+                          size="sm"
+                          active
                           onClick={() => {
                             dispatch(setTransformRotation("none"));
                             clearResult();
@@ -504,12 +515,12 @@ export function TransformTool({ ffmpegStatus, settings }: ToolProps) {
                           <RotateCw size={12} />
                           <span>{rotationLabel}</span>
                           <X size={12} />
-                        </button>
+                        </Chip>
                       )}
                       {flipHorizontal && (
-                        <button
-                          type="button"
-                          className={styles.chip}
+                        <Chip
+                          size="sm"
+                          active
                           onClick={() => {
                             dispatch(setFlipHorizontal(false));
                             clearResult();
@@ -520,12 +531,12 @@ export function TransformTool({ ffmpegStatus, settings }: ToolProps) {
                           <FlipHorizontal2 size={12} />
                           <span>{t("tools.transformUi.chipFlipH")}</span>
                           <X size={12} />
-                        </button>
+                        </Chip>
                       )}
                       {flipVertical && (
-                        <button
-                          type="button"
-                          className={styles.chip}
+                        <Chip
+                          size="sm"
+                          active
                           onClick={() => {
                             dispatch(setFlipVertical(false));
                             clearResult();
@@ -536,12 +547,12 @@ export function TransformTool({ ffmpegStatus, settings }: ToolProps) {
                           <FlipVertical2 size={12} />
                           <span>{t("tools.transformUi.chipFlipV")}</span>
                           <X size={12} />
-                        </button>
+                        </Chip>
                       )}
                       {effectiveCrop && (
-                        <button
-                          type="button"
-                          className={styles.chip}
+                        <Chip
+                          size="sm"
+                          active
                           onClick={() => {
                             dispatch(setCropPreset("none"));
                             clearResult();
@@ -557,7 +568,7 @@ export function TransformTool({ ffmpegStatus, settings }: ToolProps) {
                             })}
                           </span>
                           <X size={12} />
-                        </button>
+                        </Chip>
                       )}
                     </>
                   )}
@@ -565,35 +576,14 @@ export function TransformTool({ ffmpegStatus, settings }: ToolProps) {
               </div>
             )}
 
-            <div
-              className={styles.modeTabs}
-              role="tablist"
-              aria-label={t("tools.transformUi.tabsAria")}
-            >
-              {tabs.map((tab) => (
-                <button
-                  key={tab.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={tab.active}
-                  className={`${styles.modeTab} ${tab.active ? styles.modeTabActive : ""}`}
-                  onClick={() => dispatch(setTransformActiveTab(tab.id))}
-                  disabled={isProcessing}
-                >
-                  {tab.id === "rotate" ? (
-                    <RotateCw size={15} />
-                  ) : tab.id === "flip" ? (
-                    <FlipHorizontal2 size={15} />
-                  ) : (
-                    <Crop size={15} />
-                  )}
-                  <span>{tab.label}</span>
-                  {tab.hasEdit && (
-                    <span className={styles.tabDot} aria-hidden="true" />
-                  )}
-                </button>
-              ))}
-            </div>
+            <Tabs
+              tabs={tabs}
+              value={activeTab}
+              onChange={(tab) => dispatch(setTransformActiveTab(tab))}
+              ariaLabel={t("tools.transformUi.tabsAria")}
+              disabled={isProcessing}
+              surface="recessed"
+            />
 
             {activeTab === "rotate" && (
               <div className={styles.tabPanel} role="tabpanel">
@@ -661,32 +651,17 @@ export function TransformTool({ ffmpegStatus, settings }: ToolProps) {
                     </div>
 
                     {canUseLossless && (
-                      <div
-                        className={styles.segmented}
-                        role="radiogroup"
-                        aria-label={t("tools.transformUi.methodAria")}
-                      >
-                        <button
-                          type="button"
-                          role="radio"
-                          aria-checked={lossless}
-                          className={`${styles.segmentedBtn} ${lossless ? styles.segmentedBtnActive : ""}`}
-                          onClick={() => dispatch(setTransformLossless(true))}
-                          disabled={isProcessing}
-                        >
-                          {t("tools.transformUi.methodLossless")}
-                        </button>
-                        <button
-                          type="button"
-                          role="radio"
-                          aria-checked={!lossless}
-                          className={`${styles.segmentedBtn} ${!lossless ? styles.segmentedBtnActive : ""}`}
-                          onClick={() => dispatch(setTransformLossless(false))}
-                          disabled={isProcessing}
-                        >
-                          {t("tools.transformUi.methodReencode")}
-                        </button>
-                      </div>
+                      <SegmentedControl
+                        options={methodOptions}
+                        value={lossless ? "lossless" : "reencode"}
+                        onChange={(next) =>
+                          dispatch(setTransformLossless(next === "lossless"))
+                        }
+                        ariaLabel={t("tools.transformUi.methodAria")}
+                        disabled={isProcessing}
+                        accent="tool"
+                        surface="surface"
+                      />
                     )}
                   </div>
                 )}
@@ -721,13 +696,11 @@ export function TransformTool({ ffmpegStatus, settings }: ToolProps) {
                         {t("tools.transformUi.flipHorizontalHint")}
                       </span>
                     </span>
-                    <span
-                      className={`${styles.stateBadge} ${flipHorizontal ? styles.stateBadgeActive : ""}`}
-                    >
+                    <Badge variant={flipHorizontal ? "tool" : "neutral"}>
                       {flipHorizontal
                         ? t("tools.transformUi.stateOn")
                         : t("tools.transformUi.stateOff")}
-                    </span>
+                    </Badge>
                   </button>
 
                   <button
@@ -751,13 +724,11 @@ export function TransformTool({ ffmpegStatus, settings }: ToolProps) {
                         {t("tools.transformUi.flipVerticalHint")}
                       </span>
                     </span>
-                    <span
-                      className={`${styles.stateBadge} ${flipVertical ? styles.stateBadgeActive : ""}`}
-                    >
+                    <Badge variant={flipVertical ? "tool" : "neutral"}>
                       {flipVertical
                         ? t("tools.transformUi.stateOn")
                         : t("tools.transformUi.stateOff")}
-                    </span>
+                    </Badge>
                   </button>
                 </div>
               </div>
@@ -773,10 +744,10 @@ export function TransformTool({ ffmpegStatus, settings }: ToolProps) {
                   <div className={styles.infoCard}>
                     <div className={styles.infoCopy}>
                       <div className={styles.infoTitleRow}>
-                        <span className={styles.pillHighlight}>
+                        <Badge variant="tool">
                           <Sparkles size={11} />
                           <span>{t("tools.transformUi.cropDetected")}</span>
-                        </span>
+                        </Badge>
                       </div>
                       <p className={styles.infoDesc}>
                         {t("tools.transformUi.cropDescription", {
@@ -786,9 +757,8 @@ export function TransformTool({ ffmpegStatus, settings }: ToolProps) {
                       </p>
                     </div>
 
-                    <button
-                      type="button"
-                      className={`${styles.toggleBtn} ${cropPreset === "auto" ? styles.toggleBtnActive : ""}`}
+                    <Chip
+                      active={cropPreset === "auto"}
                       onClick={() => {
                         dispatch(
                           setCropPreset(cropPreset === "auto" ? "none" : "auto"),
@@ -804,14 +774,11 @@ export function TransformTool({ ffmpegStatus, settings }: ToolProps) {
                           ? t("tools.transformUi.cropRemoving")
                           : t("tools.transformUi.cropApplyAuto")}
                       </span>
-                    </button>
+                    </Chip>
                   </div>
                 )}
 
-                <div className={styles.field}>
-                  <span className={styles.fieldLabel}>
-                    {t("tools.transformUi.cropPresetsLabel")}
-                  </span>
+                <Field label={t("tools.transformUi.cropPresetsLabel")}>
                   <div
                     className={styles.presetRow}
                     role="radiogroup"
@@ -820,12 +787,11 @@ export function TransformTool({ ffmpegStatus, settings }: ToolProps) {
                     {CROP_PRESETS.map((preset) => {
                       const active = cropPreset === preset.value;
                       return (
-                        <button
+                        <Chip
                           key={preset.value}
-                          type="button"
                           role="radio"
                           aria-checked={active}
-                          className={`${styles.presetBtn} ${active ? styles.presetBtnActive : ""}`}
+                          active={active}
                           onClick={() => {
                             dispatch(setCropPreset(preset.value));
                             clearResult();
@@ -835,113 +801,108 @@ export function TransformTool({ ffmpegStatus, settings }: ToolProps) {
                           {"labelKey" in preset
                             ? t(preset.labelKey)
                             : preset.label}
-                        </button>
+                        </Chip>
                       );
                     })}
                     {cropPreset === "custom" && (
-                      <span className={styles.presetCustomPill}>
+                      <Badge variant="tool">
                         {t("tools.transformUi.cropPresetCustom")}
-                      </span>
+                      </Badge>
                     )}
                   </div>
-                </div>
+                </Field>
 
                 <div className={styles.cropInputsRow}>
-                  <div className={styles.cropInputGroup}>
-                    <label
-                      htmlFor={`${idPrefix}-w`}
-                      className={styles.cropInputLabel}
-                    >
-                      {t("tools.transformUi.cropWidth")}
-                    </label>
-                    <input
+                  <Field
+                    label={t("tools.transformUi.cropWidth")}
+                    htmlFor={`${idPrefix}-w`}
+                    className={styles.cropInputGroup}
+                  >
+                    <Input
                       id={`${idPrefix}-w`}
                       type="number"
+                      mono
+                      surface="recessed"
                       min={16}
                       max={oriented.width || undefined}
                       step={2}
-                      className={styles.numInput}
                       value={currentCropValues.width}
                       onChange={(e) => updateCropField("width", e.target.value)}
                       disabled={isProcessing}
                     />
-                  </div>
-                  <div className={styles.cropInputGroup}>
-                    <label
-                      htmlFor={`${idPrefix}-h`}
-                      className={styles.cropInputLabel}
-                    >
-                      {t("tools.transformUi.cropHeight")}
-                    </label>
-                    <input
+                  </Field>
+                  <Field
+                    label={t("tools.transformUi.cropHeight")}
+                    htmlFor={`${idPrefix}-h`}
+                    className={styles.cropInputGroup}
+                  >
+                    <Input
                       id={`${idPrefix}-h`}
                       type="number"
+                      mono
+                      surface="recessed"
                       min={16}
                       max={oriented.height || undefined}
                       step={2}
-                      className={styles.numInput}
                       value={currentCropValues.height}
                       onChange={(e) => updateCropField("height", e.target.value)}
                       disabled={isProcessing}
                     />
-                  </div>
-                  <div className={styles.cropInputGroup}>
-                    <label
-                      htmlFor={`${idPrefix}-x`}
-                      className={styles.cropInputLabel}
-                    >
-                      {t("tools.transformUi.cropX")}
-                    </label>
-                    <input
+                  </Field>
+                  <Field
+                    label={t("tools.transformUi.cropX")}
+                    htmlFor={`${idPrefix}-x`}
+                    className={styles.cropInputGroup}
+                  >
+                    <Input
                       id={`${idPrefix}-x`}
                       type="number"
+                      mono
+                      surface="recessed"
                       min={0}
                       max={Math.max(0, oriented.width - currentCropValues.width)}
                       step={2}
-                      className={styles.numInput}
                       value={currentCropValues.x}
                       onChange={(e) => updateCropField("x", e.target.value)}
                       disabled={isProcessing}
                     />
-                  </div>
-                  <div className={styles.cropInputGroup}>
-                    <label
-                      htmlFor={`${idPrefix}-y`}
-                      className={styles.cropInputLabel}
-                    >
-                      {t("tools.transformUi.cropY")}
-                    </label>
-                    <input
+                  </Field>
+                  <Field
+                    label={t("tools.transformUi.cropY")}
+                    htmlFor={`${idPrefix}-y`}
+                    className={styles.cropInputGroup}
+                  >
+                    <Input
                       id={`${idPrefix}-y`}
                       type="number"
+                      mono
+                      surface="recessed"
                       min={0}
                       max={Math.max(
                         0,
                         oriented.height - currentCropValues.height,
                       )}
                       step={2}
-                      className={styles.numInput}
                       value={currentCropValues.y}
                       onChange={(e) => updateCropField("y", e.target.value)}
                       disabled={isProcessing}
                     />
-                  </div>
+                  </Field>
 
                   <div className={styles.cropActions}>
-                    <button
-                      type="button"
-                      className={`${styles.btn} ${styles.btnSecondary}`}
+                    <Button
+                      variant="secondary"
+                      icon={<AlignCenter size={14} />}
                       onClick={handleCenterCrop}
                       disabled={isProcessing || !hasCrop}
                     >
-                      <AlignCenter size={14} />
                       <span>{t("tools.transformUi.cropCenter")}</span>
-                    </button>
+                    </Button>
                   </div>
                 </div>
               </div>
             )}
-          </div>
+          </Card>
         </>
       )}
 
@@ -954,60 +915,59 @@ export function TransformTool({ ffmpegStatus, settings }: ToolProps) {
       )}
 
       {error && (
-        <div className={`${styles.banner} ${styles.bannerError}`}>{error}</div>
+        <Alert variant="danger" role="alert">
+          {error}
+        </Alert>
       )}
 
       {result && (
-        <div
-          className={`${styles.banner} ${styles.bannerSuccess} ${styles.resultBanner}`}
+        <Alert
+          variant="success"
+          icon={<CheckCircle2 size={18} />}
+          action={
+            <Button
+              variant="secondary"
+              icon={<FolderOpen size={15} />}
+              onClick={() => void revealItemInDir(result.outputPath)}
+            >
+              <span>{t("common.showInFolder")}</span>
+            </Button>
+          }
         >
-          <div className={styles.resultContent}>
-            <CheckCircle2 size={18} className={styles.bannerIcon} />
-            <div>
-              <strong>
-                {result.overwritten
-                  ? t("tools.transformUi.resultOverwritten")
-                  : t("tools.transformUi.resultSaved")}
-              </strong>{" "}
-              ({result.outputWidth}×{result.outputHeight}
-              {resultTags.length > 0 ? `, ${resultTags.join(", ")}` : ""}){" "}
-              {t("common.inSecondsSize", {
-                seconds: (result.elapsedMs / 1000).toFixed(2),
-                size: formatBytes(result.outputSizeBytes, i18n.language),
-              })}
-              <div className={styles.resultPath} title={result.outputPath}>
-                {result.outputPath}
-              </div>
-            </div>
+          <strong>
+            {result.overwritten
+              ? t("tools.transformUi.resultOverwritten")
+              : t("tools.transformUi.resultSaved")}
+          </strong>{" "}
+          ({result.outputWidth}×{result.outputHeight}
+          {resultTags.length > 0 ? `, ${resultTags.join(", ")}` : ""}){" "}
+          {t("common.inSecondsSize", {
+            seconds: (result.elapsedMs / 1000).toFixed(2),
+            size: formatBytes(result.outputSizeBytes, i18n.language),
+          })}
+          <div className={styles.resultPath} title={result.outputPath}>
+            {result.outputPath}
           </div>
-          <button
-            type="button"
-            className={`${styles.btn} ${styles.btnSecondary}`}
-            onClick={() => void revealItemInDir(result.outputPath)}
-          >
-            <FolderOpen size={15} />
-            <span>{t("common.showInFolder")}</span>
-          </button>
-        </div>
+        </Alert>
       )}
 
       {video && analysis && (
         <BottomBar
           ariaLabel={t("tools.transformUi.bottomBarAria")}
           actions={
-            <button
-              type="button"
-              className={`${styles.btn} ${styles.btnPrimary}`}
+            <Button
+              variant="primary"
+              loading={isProcessing}
+              icon={
+                saveMode === "overwrite" ? (
+                  <Save size={15} />
+                ) : (
+                  <FilePlus2 size={15} />
+                )
+              }
               onClick={() => void handleTransform()}
               disabled={!canApply}
             >
-              {isProcessing ? (
-                <Loader2 size={15} className={styles.spin} />
-              ) : saveMode === "overwrite" ? (
-                <Save size={15} />
-              ) : (
-                <FilePlus2 size={15} />
-              )}
               <span>
                 {isProcessing
                   ? t("tools.transformUi.transforming")
@@ -1015,7 +975,7 @@ export function TransformTool({ ffmpegStatus, settings }: ToolProps) {
                     ? t("common.overwriteOriginal")
                     : t("common.saveAsNewFile")}
               </span>
-            </button>
+            </Button>
           }
         >
           <SaveModeToggle

@@ -1,5 +1,9 @@
 import { ArrowUpDown, Eraser, Plus, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { Button } from "@ui/Button/Button";
+import { Card } from "@ui/Card/Card";
+import { IconButton } from "@ui/IconButton/IconButton";
+import { Input } from "@ui/Input/Input";
 import { type ChapterMetadata, formatTimestamp } from "../../../lib/ffmpeg";
 import styles from "./ChaptersPanel.module.css";
 
@@ -91,45 +95,45 @@ export function ChaptersPanel({
 
         <div className={styles.actions}>
           {chapters.length > 1 && (
-            <button
-              type="button"
-              className={styles.secondaryBtn}
+            <Button
+              variant="secondary"
+              size="sm"
+              icon={<ArrowUpDown size={14} />}
               onClick={handleSort}
               disabled={disabled}
               title={t("tools.metadataUi.chapters.sortTitle")}
             >
-              <ArrowUpDown size={14} />
               <span>{t("tools.metadataUi.chapters.sort")}</span>
-            </button>
+            </Button>
           )}
           {chapters.length > 0 && (
-            <button
-              type="button"
-              className={styles.ghostDangerBtn}
+            <Button
+              variant="ghostDanger"
+              size="sm"
+              icon={<Eraser size={14} />}
               onClick={handleClear}
               disabled={disabled}
               title={t("tools.metadataUi.chapters.clearAllTitle")}
             >
-              <Eraser size={14} />
               <span>{t("tools.metadataUi.chapters.clearAll")}</span>
-            </button>
+            </Button>
           )}
-          <button
-            type="button"
-            className={styles.secondaryBtn}
+          <Button
+            variant="secondary"
+            size="sm"
+            icon={<Plus size={14} />}
             onClick={handleAddChapter}
             disabled={disabled}
           >
-            <Plus size={14} />
             <span>{t("tools.metadataUi.chapters.add")}</span>
-          </button>
+          </Button>
         </div>
       </div>
 
       {chapters.length === 0 ? (
-        <div className={styles.emptyState}>
+        <Card variant="dashed" padding="md" className={styles.emptyState}>
           {t("tools.metadataUi.chapters.empty")}
-        </div>
+        </Card>
       ) : (
         <div className={styles.list}>
           <div className={styles.listHeader}>
@@ -144,9 +148,8 @@ export function ChaptersPanel({
             <div key={`${chapter.id}-${index}`} className={styles.row}>
               <span className={styles.index}>{index + 1}</span>
 
-              <input
+              <Input
                 type="text"
-                className={styles.input}
                 placeholder={t("tools.metadataUi.chapters.placeholderTitle")}
                 value={chapter.title}
                 onChange={(e) =>
@@ -159,9 +162,9 @@ export function ChaptersPanel({
               />
 
               <div className={styles.timeField}>
-                <input
+                <Input
                   type="number"
-                  className={`${styles.input} ${styles.numInput}`}
+                  mono
                   min={0}
                   max={maxDuration ?? undefined}
                   step={0.5}
@@ -186,9 +189,9 @@ export function ChaptersPanel({
               </div>
 
               <div className={styles.timeField}>
-                <input
+                <Input
                   type="number"
-                  className={`${styles.input} ${styles.numInput}`}
+                  mono
                   min={chapter.startSecs}
                   max={maxDuration ?? undefined}
                   step={0.5}
@@ -209,9 +212,8 @@ export function ChaptersPanel({
                 </span>
               </div>
 
-              <button
-                type="button"
-                className={styles.iconBtn}
+              <IconButton
+                variant="danger"
                 onClick={() => handleRemove(index)}
                 disabled={disabled}
                 title={t("tools.metadataUi.chapters.deleteTitle")}
@@ -220,7 +222,7 @@ export function ChaptersPanel({
                 })}
               >
                 <Trash2 size={14} />
-              </button>
+              </IconButton>
             </div>
           ))}
         </div>

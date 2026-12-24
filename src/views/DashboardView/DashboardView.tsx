@@ -1,5 +1,7 @@
 import { ArrowRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { Button } from "@ui/Button/Button";
+import { Card } from "@ui/Card/Card";
 import {
   AnnouncementBanner,
   type DashboardAnnouncement,
@@ -48,18 +50,20 @@ export function DashboardView({
           <span className={styles.sectionLabel}>
             {t("home.availableTools", { count: tools.length })}
           </span>
-          <button
-            type="button"
-            className={styles.sectionActionLink}
+          <Button
+            variant="ghost"
+            size="sm"
             onClick={onNavigateSettings}
           >
             <span>{t("home.manageModules")}</span>
             <ArrowRight size={13} />
-          </button>
+          </Button>
         </div>
 
         {tools.length === 0 ? (
-          <p className={styles.emptyModules}>{t("home.noModules")}</p>
+          <Card variant="dashed" padding="md">
+            <p className={styles.emptyModules}>{t("home.noModules")}</p>
+          </Card>
         ) : (
           <div className={styles.toolGrid}>
             {tools.map((tool) => {

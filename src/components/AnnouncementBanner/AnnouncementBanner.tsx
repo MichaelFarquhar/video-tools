@@ -1,6 +1,9 @@
 import { useState } from "react";
 import { ChevronDown, ChevronUp, Megaphone, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { Badge } from "@ui/Badge/Badge";
+import { Button } from "@ui/Button/Button";
+import { IconButton } from "@ui/IconButton/IconButton";
 import styles from "./AnnouncementBanner.module.css";
 
 export interface DashboardAnnouncement {
@@ -62,7 +65,9 @@ export function AnnouncementBanner({ announcement }: AnnouncementBannerProps) {
               <span className={styles.iconTile} aria-hidden="true">
                 <Megaphone size={14} strokeWidth={2} />
               </span>
-              <span className={styles.badge}>{announcement.badge}</span>
+              <Badge variant="accent" className={styles.versionBadge}>
+                {announcement.badge}
+              </Badge>
               <h2 className={styles.title}>{announcement.title}</h2>
             </div>
             <p className={styles.summary}>{announcement.summary}</p>
@@ -70,9 +75,9 @@ export function AnnouncementBanner({ announcement }: AnnouncementBannerProps) {
 
           <div className={styles.actions}>
             {hasChangelog && (
-              <button
-                type="button"
-                className={styles.changelogBtn}
+              <Button
+                variant="secondary"
+                size="sm"
                 aria-expanded={expanded}
                 onClick={() => setExpanded((prev) => !prev)}
               >
@@ -82,24 +87,27 @@ export function AnnouncementBanner({ announcement }: AnnouncementBannerProps) {
                     : t("home.announcement.viewChangelog")}
                 </span>
                 {expanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
-              </button>
+              </Button>
             )}
-            <button
-              type="button"
-              className={styles.dismissBtn}
+            <IconButton
+              variant="ghost"
+              size="sm"
               aria-label={t("home.announcement.dismiss")}
               title={t("home.announcement.dismiss")}
               onClick={handleDismiss}
             >
               <X size={14} />
-            </button>
+            </IconButton>
           </div>
         </div>
 
         {hasChangelog && expanded && (
           <ul className={styles.changelogList}>
             {announcement.changelog?.map((entry, idx) => (
-              <li key={`${announcement.id}-item-${idx}`} className={styles.changelogItem}>
+              <li
+                key={`${announcement.id}-item-${idx}`}
+                className={styles.changelogItem}
+              >
                 {entry}
               </li>
             ))}

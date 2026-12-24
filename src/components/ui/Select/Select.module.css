@@ -1,0 +1,33 @@
+.select {
+  min-width: 0;
+  padding: 7px 10px;
+  border-radius: var(--radius);
+  border: 1px solid var(--color-border-strong);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-md);
+  cursor: pointer;
+  outline: none;
+  transition: border-color var(--transition-base);
+}
+
+.elevated {
+  background: var(--color-surface-elevated);
+}
+
+.recessed {
+  background: var(--color-surface-recessed);
+}
+
+.accentBrand:focus {
+  border-color: var(--color-accent);
+}
+
+.accentTool:focus {
+  border-color: var(--tool-color);
+}
+
+.select:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

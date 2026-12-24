@@ -9,7 +9,6 @@ import {
   FolderOpen,
   GripVertical,
   Layers,
-  Loader2,
   Plus,
   Trash2,
   X,
@@ -18,6 +17,10 @@ import { useTranslation } from "react-i18next";
 import { useCancellableAsync } from "@hooks/useCancellableAsync";
 import { usePointerReorder } from "@hooks/usePointerReorder";
 import { useVideoJob } from "@hooks/useVideoJob";
+import { Alert } from "@ui/Alert/Alert";
+import { Badge } from "@ui/Badge/Badge";
+import { Button } from "@ui/Button/Button";
+import { IconButton } from "@ui/IconButton/IconButton";
 import { ModuleHeaderActions } from "@views/ModuleView/ModuleView";
 import { BottomBar } from "../../../components/layout/BottomBar/BottomBar";
 import { ProgressBar } from "../../../components/ProgressBar/ProgressBar";
@@ -181,25 +184,23 @@ export function CombineVideosTool({ ffmpegStatus, settings }: ToolProps) {
   return (
     <>
       <ModuleHeaderActions>
-        <button
-          type="button"
-          className={`${styles.btn} ${styles.btnPrimary}`}
+        <Button
+          variant="primary"
+          icon={<Plus size={15} />}
           onClick={() => void handleBrowse()}
           disabled={isCombining}
         >
-          <Plus size={15} />
           <span>{t("tools.combine.addVideos")}</span>
-        </button>
+        </Button>
         {items.length > 0 && (
-          <button
-            type="button"
-            className={`${styles.btn} ${styles.btnGhost}`}
+          <Button
+            variant="ghost"
+            icon={<Trash2 size={15} />}
             onClick={clearQueue}
             disabled={isCombining}
           >
-            <Trash2 size={15} />
             <span>{t("common.clear")}</span>
-          </button>
+          </Button>
         )}
       </ModuleHeaderActions>
 
@@ -264,33 +265,31 @@ export function CombineVideosTool({ ffmpegStatus, settings }: ToolProps) {
                     }
                     actions={
                       <>
-                        <button
-                          type="button"
-                          className={styles.iconBtn}
+                        <IconButton
+                          size="sm"
                           aria-label={t("tools.combine.ariaMoveUp")}
                           disabled={idx === 0 || isCombining}
                           onClick={() => moveItem(idx, idx - 1)}
                         >
                           <ArrowUp size={14} />
-                        </button>
-                        <button
-                          type="button"
-                          className={styles.iconBtn}
+                        </IconButton>
+                        <IconButton
+                          size="sm"
                           aria-label={t("tools.combine.ariaMoveDown")}
                           disabled={idx === items.length - 1 || isCombining}
                           onClick={() => moveItem(idx, idx + 1)}
                         >
                           <ArrowDown size={14} />
-                        </button>
-                        <button
-                          type="button"
-                          className={`${styles.iconBtn} ${styles.iconBtnDanger}`}
+                        </IconButton>
+                        <IconButton
+                          size="sm"
+                          variant="danger"
                           aria-label={t("tools.combine.ariaRemove")}
                           disabled={isCombining}
                           onClick={() => removeItem(item.id)}
                         >
                           <X size={14} />
-                        </button>
+                        </IconButton>
                       </>
                     }
                   />
@@ -310,52 +309,47 @@ export function CombineVideosTool({ ffmpegStatus, settings }: ToolProps) {
       )}
 
       {error && (
-        <div className={`${styles.banner} ${styles.bannerError}`}>{error}</div>
+        <Alert variant="danger" role="alert">
+          {error}
+        </Alert>
       )}
 
       {result && (
-        <div
-          className={`${styles.banner} ${styles.bannerSuccess} ${styles.resultBanner}`}
+        <Alert
+          variant="success"
+          icon={<CheckCircle2 size={18} />}
+          action={
+            <Button
+              variant="secondary"
+              icon={<FolderOpen size={15} />}
+              onClick={() => void revealItemInDir(result.outputPath)}
+            >
+              <span>{t("common.showInFolder")}</span>
+            </Button>
+          }
         >
-          <div className={styles.resultContent}>
-            <CheckCircle2 size={18} className={styles.bannerIcon} />
-            <div>
-              <strong>{t("tools.combine.success")}</strong>{" "}
-              {t("common.inSecondsSize", {
-                seconds: (result.elapsedMs / 1000).toFixed(2),
-                size: formatBytes(result.outputSizeBytes, i18n.language),
-              })}
-              <div className={styles.resultPath} title={result.outputPath}>
-                {result.outputPath}
-              </div>
-            </div>
+          <strong>{t("tools.combine.success")}</strong>{" "}
+          {t("common.inSecondsSize", {
+            seconds: (result.elapsedMs / 1000).toFixed(2),
+            size: formatBytes(result.outputSizeBytes, i18n.language),
+          })}
+          <div className={styles.resultPath} title={result.outputPath}>
+            {result.outputPath}
           </div>
-          <button
-            type="button"
-            className={`${styles.btn} ${styles.btnSecondary}`}
-            onClick={() => void revealItemInDir(result.outputPath)}
-          >
-            <FolderOpen size={15} />
-            <span>{t("common.showInFolder")}</span>
-          </button>
-        </div>
+        </Alert>
       )}
 
       {plan && items.length > 0 && (
         <BottomBar
           ariaLabel={t("tools.combine.bottomBarAria")}
           actions={
-            <button
-              type="button"
-              className={`${styles.btn} ${styles.btnPrimary}`}
+            <Button
+              variant="primary"
+              loading={isCombining}
+              icon={<Layers size={15} />}
               onClick={() => void handleCombine()}
               disabled={!canCombine}
             >
-              {isCombining ? (
-                <Loader2 size={15} className={styles.spin} />
-              ) : (
-                <Layers size={15} />
-              )}
               <span>
                 {isCombining
                   ? t("tools.combine.combining")
@@ -363,27 +357,23 @@ export function CombineVideosTool({ ffmpegStatus, settings }: ToolProps) {
                     ? t("tools.combine.needMore")
                     : t("tools.combine.combineCount", { count: items.length })}
               </span>
-            </button>
+            </Button>
           }
         >
           <div className={styles.planInfo}>
             <div className={styles.planBadges}>
-              <span
-                className={`${styles.pill} ${
-                  plan.mode === "lossless_copy"
-                    ? styles.pillSuccess
-                    : styles.pillInfo
-                }`}
+              <Badge
+                variant={plan.mode === "lossless_copy" ? "success" : "accent"}
               >
                 {plan.mode === "lossless_copy"
                   ? t("tools.combine.modeLossless")
                   : t("tools.combine.modeAuto")}
-              </span>
-              <span className={`${styles.pill} ${styles.pillNeutral}`}>
+              </Badge>
+              <Badge variant="neutral">
                 {t("tools.combine.outputExt", {
                   ext: plan.outputExtension.toUpperCase(),
                 })}
-              </span>
+              </Badge>
               <span className={`${styles.muted} ${styles.small}`}>
                 {t("tools.combine.estSize", {
                   size: formatBytes(plan.totalInputBytes, i18n.language),

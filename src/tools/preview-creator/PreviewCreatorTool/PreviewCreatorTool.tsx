@@ -4,7 +4,6 @@ import {
   CheckCircle2,
   Film,
   FolderOpen,
-  Loader2,
   Volume2,
   VolumeX,
 } from "lucide-react";
@@ -12,6 +11,13 @@ import { useTranslation } from "react-i18next";
 import { useCancellableAsync } from "@hooks/useCancellableAsync";
 import { useSingleVideo } from "@hooks/useSingleVideo";
 import { useVideoJob } from "@hooks/useVideoJob";
+import { Alert } from "@ui/Alert/Alert";
+import { Button } from "@ui/Button/Button";
+import { Card } from "@ui/Card/Card";
+import { Chip } from "@ui/Chip/Chip";
+import { Field } from "@ui/Field/Field";
+import { Input } from "@ui/Input/Input";
+import { Select } from "@ui/Select/Select";
 import { ModuleHeaderActions } from "@views/ModuleView/ModuleView";
 import { BottomBar } from "../../../components/layout/BottomBar/BottomBar";
 import { ProgressBar } from "../../../components/ProgressBar/ProgressBar";
@@ -209,22 +215,21 @@ export function PreviewCreatorTool({ ffmpegStatus, settings }: ToolProps) {
         <>
           <VideoCard info={video} />
 
-          <div className={styles.panelCard}>
+          <Card>
             <div className={styles.controlsGrid}>
-              <div className={styles.field}>
-                <label
-                  className={styles.fieldLabel}
-                  htmlFor="preview-total-secs"
-                >
-                  {t("tools.preview.previewLength")}
-                </label>
+              <Field
+                label={t("tools.preview.previewLength")}
+                htmlFor="preview-total-secs"
+              >
                 <div className={styles.presetInputRow}>
-                  <input
+                  <Input
                     id="preview-total-secs"
                     type="number"
-                    className={`${styles.input} ${styles.compactInput}`}
+                    className={styles.compactInput}
                     min={1}
-                    max={sourceDuration > 0 ? Math.floor(sourceDuration) : undefined}
+                    max={
+                      sourceDuration > 0 ? Math.floor(sourceDuration) : undefined
+                    }
                     step={1}
                     value={totalDurationSecs}
                     onChange={(e) => {
@@ -238,10 +243,9 @@ export function PreviewCreatorTool({ ffmpegStatus, settings }: ToolProps) {
                   />
                   <div className={styles.presetRow}>
                     {PREVIEW_LENGTH_PRESETS.map((sec) => (
-                      <button
+                      <Chip
                         key={sec}
-                        type="button"
-                        className={`${styles.chipBtn} ${totalDurationSecs === sec ? styles.chipBtnActive : ""}`}
+                        active={totalDurationSecs === sec}
                         onClick={() => {
                           dispatch(setPreviewTotalDurationSecs(sec));
                           clearResult();
@@ -252,24 +256,21 @@ export function PreviewCreatorTool({ ffmpegStatus, settings }: ToolProps) {
                         }
                       >
                         {t("tools.preview.secondsPreset", { n: sec })}
-                      </button>
+                      </Chip>
                     ))}
                   </div>
                 </div>
-              </div>
+              </Field>
 
-              <div className={styles.field}>
-                <label
-                  className={styles.fieldLabel}
-                  htmlFor="preview-segment-secs"
-                >
-                  {t("tools.preview.segmentLength")}
-                </label>
+              <Field
+                label={t("tools.preview.segmentLength")}
+                htmlFor="preview-segment-secs"
+              >
                 <div className={styles.presetInputRow}>
-                  <input
+                  <Input
                     id="preview-segment-secs"
                     type="number"
-                    className={`${styles.input} ${styles.compactInput}`}
+                    className={styles.compactInput}
                     min={0.5}
                     max={totalDurationSecs}
                     step={0.5}
@@ -285,10 +286,9 @@ export function PreviewCreatorTool({ ffmpegStatus, settings }: ToolProps) {
                   />
                   <div className={styles.presetRow}>
                     {SEGMENT_LENGTH_PRESETS.map((sec) => (
-                      <button
+                      <Chip
                         key={sec}
-                        type="button"
-                        className={`${styles.chipBtn} ${segmentDurationSecs === sec ? styles.chipBtnActive : ""}`}
+                        active={segmentDurationSecs === sec}
                         onClick={() => {
                           dispatch(setPreviewSegmentDurationSecs(sec));
                           clearResult();
@@ -296,16 +296,16 @@ export function PreviewCreatorTool({ ffmpegStatus, settings }: ToolProps) {
                         disabled={isCreating || sec > totalDurationSecs}
                       >
                         {t("tools.preview.secondsPreset", { n: sec })}
-                      </button>
+                      </Chip>
                     ))}
                   </div>
                 </div>
-              </div>
+              </Field>
             </div>
 
-            <div className={styles.timelineSection}>
+            <Card variant="recessed" padding="sm" className={styles.timelineSection}>
               <div className={styles.timelineHeader}>
-                <span className={styles.fieldLabel}>
+                <span className={styles.timelineLabel}>
                   {t("tools.preview.timelineLabel")}
                 </span>
                 {plan && (
@@ -319,7 +319,7 @@ export function PreviewCreatorTool({ ffmpegStatus, settings }: ToolProps) {
               </div>
 
               {planError ? (
-                <div className={styles.planWarning}>{planError}</div>
+                <Alert variant="warning">{planError}</Alert>
               ) : (
                 plan && (
                   <>
@@ -376,8 +376,8 @@ export function PreviewCreatorTool({ ffmpegStatus, settings }: ToolProps) {
                   </>
                 )
               )}
-            </div>
-          </div>
+            </Card>
+          </Card>
         </>
       )}
 
@@ -390,70 +390,63 @@ export function PreviewCreatorTool({ ffmpegStatus, settings }: ToolProps) {
       )}
 
       {error && (
-        <div className={`${styles.banner} ${styles.bannerError}`}>{error}</div>
+        <Alert variant="danger" role="alert">
+          {error}
+        </Alert>
       )}
 
       {result && (
-        <div
-          className={`${styles.banner} ${styles.bannerSuccess} ${styles.resultBanner}`}
+        <Alert
+          variant="success"
+          icon={<CheckCircle2 size={18} />}
+          action={
+            <Button
+              variant="secondary"
+              icon={<FolderOpen size={15} />}
+              onClick={() => void revealItemInDir(result.outputPath)}
+            >
+              <span>{t("common.showInFolder")}</span>
+            </Button>
+          }
         >
-          <div className={styles.resultContent}>
-            <CheckCircle2 size={18} className={styles.bannerIcon} />
-            <div>
-              <strong>
-                {t("tools.preview.success", {
-                  count: result.segmentCount,
-                  secs: result.previewDurationSecs.toFixed(1),
-                })}
-              </strong>{" "}
-              {t("common.inSecondsSize", {
-                seconds: (result.elapsedMs / 1000).toFixed(2),
-                size: formatBytes(result.outputSizeBytes, i18n.language),
-              })}
-              <div className={styles.resultPath} title={result.outputPath}>
-                {result.outputPath}
-              </div>
-            </div>
+          <strong>
+            {t("tools.preview.success", {
+              count: result.segmentCount,
+              secs: result.previewDurationSecs.toFixed(1),
+            })}
+          </strong>{" "}
+          {t("common.inSecondsSize", {
+            seconds: (result.elapsedMs / 1000).toFixed(2),
+            size: formatBytes(result.outputSizeBytes, i18n.language),
+          })}
+          <div className={styles.resultPath} title={result.outputPath}>
+            {result.outputPath}
           </div>
-          <button
-            type="button"
-            className={`${styles.btn} ${styles.btnSecondary}`}
-            onClick={() => void revealItemInDir(result.outputPath)}
-          >
-            <FolderOpen size={15} />
-            <span>{t("common.showInFolder")}</span>
-          </button>
-        </div>
+        </Alert>
       )}
 
       {video && (
         <BottomBar
           ariaLabel={t("tools.preview.bottomBarAria")}
           actions={
-            <button
-              type="button"
-              className={`${styles.btn} ${styles.btnPrimary}`}
+            <Button
+              variant="primary"
+              loading={isCreating}
+              icon={<Film size={15} />}
               onClick={() => void handleCreatePreview()}
               disabled={!canCreate}
             >
-              {isCreating ? (
-                <Loader2 size={15} className={styles.spin} />
-              ) : (
-                <Film size={15} />
-              )}
               <span>
                 {isCreating
                   ? t("tools.preview.creating")
                   : t("tools.preview.create")}
               </span>
-            </button>
+            </Button>
           }
         >
           <div className={styles.optionsGroup}>
-            <label className={styles.field}>
-              <span className={styles.fieldLabel}>{t("common.format")}</span>
-              <select
-                className={styles.input}
+            <Field label={t("common.format")}>
+              <Select
                 value={outputFormat}
                 onChange={(e) =>
                   dispatch(
@@ -467,16 +460,12 @@ export function PreviewCreatorTool({ ffmpegStatus, settings }: ToolProps) {
                     {t(opt.labelKey)}
                   </option>
                 ))}
-              </select>
-            </label>
+              </Select>
+            </Field>
 
-            <div className={styles.field}>
-              <span className={styles.fieldLabel}>
-                {t("tools.preview.audio")}
-              </span>
-              <button
-                type="button"
-                className={`${styles.toggleBtn} ${hasAudio && includeAudio ? styles.toggleBtnActive : ""}`}
+            <Field label={t("tools.preview.audio")}>
+              <Chip
+                active={hasAudio && includeAudio}
                 onClick={() => dispatch(togglePreviewIncludeAudio())}
                 disabled={isCreating || !hasAudio}
                 aria-pressed={hasAudio && includeAudio}
@@ -493,8 +482,8 @@ export function PreviewCreatorTool({ ffmpegStatus, settings }: ToolProps) {
                       ? t("tools.preview.audioInclude")
                       : t("tools.preview.audioMuted")}
                 </span>
-              </button>
-            </div>
+              </Chip>
+            </Field>
           </div>
         </BottomBar>
       )}

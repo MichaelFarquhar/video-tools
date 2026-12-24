@@ -15,6 +15,9 @@ import {
 import { useTranslation } from "react-i18next";
 import { useSingleVideo } from "@hooks/useSingleVideo";
 import { useVideoJob } from "@hooks/useVideoJob";
+import { Alert } from "@ui/Alert/Alert";
+import { Button } from "@ui/Button/Button";
+import { Card } from "@ui/Card/Card";
 import { ModuleHeaderActions } from "@views/ModuleView/ModuleView";
 import { BottomBar } from "../../../components/layout/BottomBar/BottomBar";
 import { ProgressBar } from "../../../components/ProgressBar/ProgressBar";
@@ -180,7 +183,7 @@ export function FixThumbnailsTool({ ffmpegStatus, settings }: ToolProps) {
         <>
           <VideoCard info={video} />
 
-          <div className={styles.panelCard}>
+          <Card>
             <div className={styles.previewBox}>
               {analysis?.posterDataUrl ? (
                 <img
@@ -293,11 +296,15 @@ export function FixThumbnailsTool({ ffmpegStatus, settings }: ToolProps) {
               </div>
             )}
 
-            <div className={styles.losslessNote}>
-              <ShieldCheck size={16} className={styles.checkIcon} />
-              <p>{t("tools.fixThumbnailsUi.losslessNote")}</p>
-            </div>
-          </div>
+            <Alert
+              variant="tool"
+              icon={<ShieldCheck size={16} className={styles.checkIcon} />}
+            >
+              <span className={styles.losslessText}>
+                {t("tools.fixThumbnailsUi.losslessNote")}
+              </span>
+            </Alert>
+          </Card>
         </>
       )}
 
@@ -310,73 +317,72 @@ export function FixThumbnailsTool({ ffmpegStatus, settings }: ToolProps) {
       )}
 
       {error && (
-        <div className={`${styles.banner} ${styles.bannerError}`}>{error}</div>
+        <Alert variant="danger" role="alert">
+          {error}
+        </Alert>
       )}
 
       {result && (
-        <div
-          className={`${styles.banner} ${styles.bannerSuccess} ${styles.resultBanner}`}
+        <Alert
+          variant="success"
+          icon={<CheckCircle2 size={18} />}
+          action={
+            <Button
+              variant="secondary"
+              icon={<FolderOpen size={15} />}
+              onClick={() => void revealItemInDir(result.outputPath)}
+            >
+              <span>{t("common.showInFolder")}</span>
+            </Button>
+          }
         >
-          <div className={styles.resultContent}>
-            <CheckCircle2 size={18} className={styles.bannerIcon} />
-            <div>
-              <strong>
-                {result.overwritten
-                  ? t("tools.fixThumbnailsUi.resultOverwritten")
-                  : t("tools.fixThumbnailsUi.resultSaved")}
-              </strong>{" "}
-              {t("tools.fixThumbnailsUi.resultDetails", {
-                parts: [
-                  result.appliedFaststart
-                    ? t("tools.fixThumbnailsUi.resultFaststart")
-                    : null,
-                  result.strippedMarkOfTheWeb
-                    ? t("tools.fixThumbnailsUi.resultMotw")
-                    : null,
-                  result.replacedCoverArt
-                    ? t("tools.fixThumbnailsUi.resultCoverReplaced")
-                    : t("tools.fixThumbnailsUi.resultCoverAdded"),
-                ]
-                  .filter(Boolean)
-                  .join(", "),
-              })}{" "}
-              {t("common.inSecondsSize", {
-                seconds: (result.elapsedMs / 1000).toFixed(2),
-                size: formatBytes(result.outputSizeBytes, i18n.language),
-              })}
-              <div className={styles.resultPath} title={result.outputPath}>
-                {result.outputPath}
-              </div>
-            </div>
+          <strong>
+            {result.overwritten
+              ? t("tools.fixThumbnailsUi.resultOverwritten")
+              : t("tools.fixThumbnailsUi.resultSaved")}
+          </strong>{" "}
+          {t("tools.fixThumbnailsUi.resultDetails", {
+            parts: [
+              result.appliedFaststart
+                ? t("tools.fixThumbnailsUi.resultFaststart")
+                : null,
+              result.strippedMarkOfTheWeb
+                ? t("tools.fixThumbnailsUi.resultMotw")
+                : null,
+              result.replacedCoverArt
+                ? t("tools.fixThumbnailsUi.resultCoverReplaced")
+                : t("tools.fixThumbnailsUi.resultCoverAdded"),
+            ]
+              .filter(Boolean)
+              .join(", "),
+          })}{" "}
+          {t("common.inSecondsSize", {
+            seconds: (result.elapsedMs / 1000).toFixed(2),
+            size: formatBytes(result.outputSizeBytes, i18n.language),
+          })}
+          <div className={styles.resultPath} title={result.outputPath}>
+            {result.outputPath}
           </div>
-          <button
-            type="button"
-            className={`${styles.btn} ${styles.btnSecondary}`}
-            onClick={() => void revealItemInDir(result.outputPath)}
-          >
-            <FolderOpen size={15} />
-            <span>{t("common.showInFolder")}</span>
-          </button>
-        </div>
+        </Alert>
       )}
 
       {video && analysis && (
         <BottomBar
           ariaLabel={t("tools.fixThumbnailsUi.bottomBarAria")}
           actions={
-            <button
-              type="button"
-              className={`${styles.btn} ${styles.btnPrimary}`}
+            <Button
+              variant="primary"
+              loading={isFixing}
+              icon={
+                saveMode === "overwrite" ? (
+                  <Save size={15} />
+                ) : (
+                  <FilePlus2 size={15} />
+                )
+              }
               onClick={() => void handleFix()}
               disabled={!canFix}
             >
-              {isFixing ? (
-                <Loader2 size={15} className={styles.spin} />
-              ) : saveMode === "overwrite" ? (
-                <Save size={15} />
-              ) : (
-                <FilePlus2 size={15} />
-              )}
               <span>
                 {isFixing
                   ? t("tools.fixThumbnailsUi.fixing")
@@ -384,7 +390,7 @@ export function FixThumbnailsTool({ ffmpegStatus, settings }: ToolProps) {
                     ? t("common.overwriteOriginal")
                     : t("common.saveAsNewFile")}
               </span>
-            </button>
+            </Button>
           }
         >
           <SaveModeToggle

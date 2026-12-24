@@ -42,6 +42,7 @@
     "dashboard": "Übersicht",
     "activity": "Aktivität",
     "settings": "Einstellungen",
+    "theme": "Theme",
     "modules": "Module",
     "ffmpegReady": "FFmpeg bereit",
     "ffmpegMissing": "FFmpeg fehlt",
@@ -71,6 +72,134 @@
     "title": "Letzte Aktivität",
     "emptyTitle": "Noch keine Aktivität",
     "emptyDesc": "Abgeschlossene Renderings und der Verarbeitungsverlauf werden hier angezeigt."
+  },
+  "theme": {
+    "title": "Theme",
+    "subtitle": "Visuelle Debug-Ansicht aller gemeinsamen UI-Komponenten und interaktiven Zustände.",
+    "debugBadge": "Debug",
+    "accentLabel": "Werkzeug-Akzentvorschau",
+    "accents": {
+      "default": "Standard",
+      "cyan": "Cyan",
+      "orange": "Orange",
+      "violet": "Violett",
+      "rose": "Rosé",
+      "emerald": "Smaragd"
+    },
+    "sections": {
+      "buttons": "Schaltflächen",
+      "iconButtons": "Symbol-Schaltflächen",
+      "tabs": "Tabs",
+      "segmented": "Segmentierte Steuerungen",
+      "switchesAndSliders": "Schalter & Schieberegler",
+      "inputs": "Eingabefelder, Textbereiche & Auswahllisten",
+      "chipsAndBadges": "Chips & Abzeichen",
+      "alerts": "Hinweise",
+      "progress": "Fortschrittsbalken"
+    },
+    "labels": {
+      "medium": "Mittel",
+      "small": "Klein",
+      "switches": "Schalter",
+      "sliders": "Schieberegler",
+      "chips": "Chips",
+      "badges": "Abzeichen"
+    },
+    "buttons": {
+      "primary": "Primär",
+      "secondary": "Sekundär",
+      "ghost": "Dezent",
+      "ghostDanger": "Gefahr dezent",
+      "loading": "Laden...",
+      "disabled": "Deaktiviert"
+    },
+    "iconButtons": {
+      "moveUp": "Nach oben",
+      "moveDown": "Nach unten",
+      "delete": "Element löschen",
+      "dismiss": "Schließen",
+      "smallDefault": "Kleine Symbol-Schaltfläche",
+      "smallDanger": "Kleine Gefahr-Symbol-Schaltfläche",
+      "disabled": "Deaktivierte Symbol-Schaltfläche"
+    },
+    "tabs": {
+      "withCounts": "Tabs mit Zählern",
+      "withIndicators": "Eingelassene Tabs mit Indikatoren",
+      "container": "Container",
+      "streams": "Streams",
+      "chapters": "Kapitel",
+      "rotate": "Drehen",
+      "flip": "Spiegeln",
+      "crop": "Zuschneiden"
+    },
+    "segmented": {
+      "lossless": "Verlustfrei",
+      "reencode": "Neu kodieren",
+      "saveModeAria": "Speichermodus-Vorschau",
+      "methodAria": "Kodierungsmethoden-Vorschau",
+      "bitrateAria": "Bitraten-Vorschau",
+      "disabledAria": "Deaktivierte segmentierte Steuerung"
+    },
+    "switches": {
+      "active": "Aktiviert",
+      "inactive": "Deaktiviert",
+      "disabled": "Gesperrt"
+    },
+    "sliders": {
+      "balanced": "Ausgewogen",
+      "crfAria": "Videoqualität CRF Schieberegler",
+      "qualityAria": "Bildqualität Schieberegler"
+    },
+    "inputs": {
+      "textLabel": "Textfeld",
+      "textPlaceholder": "Titel eingeben...",
+      "monoLabel": "Monospace-Pfadfeld",
+      "monoHint": "Eingelassene Fläche mit Fokus-Akzent.",
+      "numberLabel": "Zahlenfeld",
+      "selectLabel": "Auswahlliste",
+      "disabledLabel": "Deaktiviertes Feld",
+      "disabledValue": "Schreibgeschützter Wert",
+      "textareaLabel": "Textbereich",
+      "textareaPlaceholder": "Mehrzeilige Beschreibung eingeben..."
+    },
+    "chips": {
+      "includeAudio": "Audio einschließen",
+      "removable": "Entfernbar",
+      "brandActive": "Markenakzent"
+    },
+    "badges": {
+      "neutral": "Neutral",
+      "accent": "Akzent",
+      "tool": "Werkzeug-Akzent",
+      "success": "Erfolg",
+      "warning": "Warnung",
+      "danger": "Fehler",
+      "medium": "Mittleres Abzeichen"
+    },
+    "alerts": {
+      "info": "Informationshinweis mit dezentem Akzent.",
+      "tool": "Hinweis in der Farbe des aktiven Moduls.",
+      "success": "Vorgang erfolgreich abgeschlossen in 1,24 s — 14,2 MB.",
+      "warning": "Warnhinweis für nicht blockierende Probleme.",
+      "danger": "Fehlerhinweis für einen fehlgeschlagenen Vorgang."
+    },
+    "cards": {
+      "default": "Standard-Karte",
+      "defaultDesc": "Hauptcontainer für Werkzeug-Panels.",
+      "recessed": "Eingelassene Karte",
+      "recessedDesc": "Verschachtelter Container für Unterbereiche.",
+      "dashed": "Gestrichelte Karte",
+      "dashedDesc": "Platzhalter für leere Zustände."
+    },
+    "collapsible": {
+      "openTitle": "Klappbarer Bereich (Offen)",
+      "collapsedTitle": "Klappbarer Bereich (Geschlossen)",
+      "body": "Klicken Sie auf die Kopfzeile, um den Inhalt ein- oder auszublenden."
+    },
+    "progress": {
+      "determinate": "Videostreams werden verarbeitet...",
+      "indeterminate": "Quelldatei wird geprüft..."
+    }
   },
   "ffmpegBanner": {
     "title": "FFmpeg nicht erkannt.",

@@ -1,7 +1,10 @@
 import { FilePlus2, Save } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import {
+  SegmentedControl,
+  type SegmentedOption,
+} from "@ui/SegmentedControl/SegmentedControl";
 import type { SaveMode } from "../../lib/settings";
-import styles from "./SaveModeToggle.module.css";
 
 interface SaveModeToggleProps {
   value: SaveMode;
@@ -16,34 +19,29 @@ export function SaveModeToggle({
 }: SaveModeToggleProps) {
   const { t } = useTranslation();
 
+  const options: SegmentedOption<SaveMode>[] = [
+    {
+      value: "new_file",
+      label: t("common.saveAsNewFile"),
+      icon: <FilePlus2 size={14} />,
+    },
+    {
+      value: "overwrite",
+      label: t("common.overwriteOriginal"),
+      icon: <Save size={14} />,
+      tone: "warning",
+    },
+  ];
+
   return (
-    <div
-      className={styles.saveModeToggle}
-      role="radiogroup"
-      aria-label={t("common.outputDestination")}
-    >
-      <button
-        type="button"
-        role="radio"
-        aria-checked={value === "new_file"}
-        className={`${styles.saveModeBtn} ${value === "new_file" ? styles.saveModeBtnActive : ""}`}
-        onClick={() => onChange("new_file")}
-        disabled={disabled}
-      >
-        <FilePlus2 size={14} />
-        <span>{t("common.saveAsNewFile")}</span>
-      </button>
-      <button
-        type="button"
-        role="radio"
-        aria-checked={value === "overwrite"}
-        className={`${styles.saveModeBtn} ${value === "overwrite" ? styles.saveModeBtnDanger : ""}`}
-        onClick={() => onChange("overwrite")}
-        disabled={disabled}
-      >
-        <Save size={14} />
-        <span>{t("common.overwriteOriginal")}</span>
-      </button>
-    </div>
+    <SegmentedControl
+      options={options}
+      value={value}
+      onChange={onChange}
+      ariaLabel={t("common.outputDestination")}
+      disabled={disabled}
+      accent="tool"
+      surface="recessed"
+    />
   );
 }

@@ -1,0 +1,70 @@
+.segmented {
+  display: inline-flex;
+  gap: 3px;
+  padding: 3px;
+  border-radius: var(--radius);
+  border: 1px solid var(--color-border);
+  flex-shrink: 0;
+}
+
+.recessed {
+  background: var(--color-surface-recessed);
+}
+
+.surface {
+  background: var(--color-surface);
+}
+
+.option {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background var(--transition-fast),
+    color var(--transition-fast),
+    border-color var(--transition-fast),
+    opacity var(--transition-fast);
+}
+
+.option:hover:not(:disabled) {
+  color: var(--color-text);
+}
+
+.option:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.activeBrand {
+  background: var(--color-accent-soft-md);
+  border-color: var(--color-accent-border);
+  color: var(--color-text);
+}
+
+.activeTool {
+  background: var(--tool-soft-strong);
+  border-color: var(--tool-border);
+  color: var(--color-text);
+}
+
+.activeDanger {
+  background: var(--color-danger-soft);
+  border-color: var(--color-danger-border);
+  color: var(--color-danger-text);
+}
+
+.activeWarning {
+  background: var(--color-warning-soft-md);
+  border-color: var(--color-warning-border);
+  color: var(--color-warning-text);
+}

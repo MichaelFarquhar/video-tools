@@ -1,5 +1,6 @@
 import { RefreshCw, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { Button } from "@ui/Button/Button";
 import styles from "./VideoHeaderActions.module.css";
 
 interface VideoHeaderActionsProps {
@@ -17,24 +18,22 @@ export function VideoHeaderActions({
 
   return (
     <div className={styles.headerActions}>
-      <button
-        type="button"
-        className={`${styles.btn} ${styles.btnSecondary}`}
+      <Button
+        variant="secondary"
+        icon={<RefreshCw size={15} />}
         onClick={onChangeVideo}
         disabled={disabled}
       >
-        <RefreshCw size={15} />
         <span>{t("common.changeVideo")}</span>
-      </button>
-      <button
-        type="button"
-        className={`${styles.btn} ${styles.btnGhost}`}
+      </Button>
+      <Button
+        variant="ghost"
+        icon={<Trash2 size={15} />}
         onClick={onClear}
         disabled={disabled}
       >
-        <Trash2 size={15} />
         <span>{t("common.clear")}</span>
-      </button>
+      </Button>
     </div>
   );
 }

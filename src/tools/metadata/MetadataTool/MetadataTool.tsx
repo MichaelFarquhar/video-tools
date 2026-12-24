@@ -7,22 +7,24 @@ import {
   FilePlus2,
   FolderOpen,
   Layers,
-  Loader2,
-  RefreshCw,
   RotateCcw,
   Save,
   Tags,
-  Trash2,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useSingleVideo } from "@hooks/useSingleVideo";
 import { useVideoJob } from "@hooks/useVideoJob";
+import { Alert } from "@ui/Alert/Alert";
+import { Button } from "@ui/Button/Button";
+import { Card } from "@ui/Card/Card";
+import { type TabItem, Tabs } from "@ui/Tabs/Tabs";
 import { ModuleHeaderActions } from "@views/ModuleView/ModuleView";
 import { BottomBar } from "../../../components/layout/BottomBar/BottomBar";
 import { ProgressBar } from "../../../components/ProgressBar/ProgressBar";
 import { SaveModeToggle } from "../../../components/SaveModeToggle/SaveModeToggle";
 import { VideoCard } from "../../../components/VideoCard/VideoCard";
 import { VideoDropzone } from "../../../components/VideoDropzone/VideoDropzone";
+import { VideoHeaderActions } from "../../../components/VideoHeaderActions/VideoHeaderActions";
 import {
   type SaveMetadataResult,
   type VideoMetadata,
@@ -35,6 +37,7 @@ import {
 import { type SaveMode, resolveOutputDir } from "../../../lib/settings";
 import { useAppDispatch, useAppSelector } from "../../../store/hooks";
 import {
+  type MetadataTab,
   clearMetadata,
   resetMetadataDraft,
   setMetadataActiveTab,
@@ -202,40 +205,47 @@ export function MetadataTool({ ffmpegStatus, settings }: ToolProps) {
     !isSaving &&
     ffmpegStatus?.available !== false;
 
+  const metadataTabs: TabItem<MetadataTab>[] = [
+    {
+      id: "container",
+      label: t("tools.metadataUi.tabContainer"),
+      icon: <Tags size={14} />,
+      count: populatedTagCount,
+    },
+    {
+      id: "streams",
+      label: t("tools.metadataUi.tabStreams"),
+      icon: <Layers size={14} />,
+      count: editableStreamCount,
+    },
+    {
+      id: "chapters",
+      label: t("tools.metadataUi.tabChapters"),
+      icon: <Bookmark size={14} />,
+      count: chapters.length,
+    },
+  ];
+
   return (
     <>
       {video && (
         <ModuleHeaderActions>
           {hasChanges && (
-            <button
-              type="button"
-              className={`${styles.btn} ${styles.btnGhost}`}
+            <Button
+              variant="ghost"
+              icon={<RotateCcw size={15} />}
               onClick={handleReset}
               disabled={isSaving}
               title={t("tools.metadataUi.resetTitle")}
             >
-              <RotateCcw size={15} />
               <span>{t("common.reset")}</span>
-            </button>
+            </Button>
           )}
-          <button
-            type="button"
-            className={`${styles.btn} ${styles.btnSecondary}`}
-            onClick={() => void handleChangeVideo()}
+          <VideoHeaderActions
+            onChangeVideo={() => void handleChangeVideo()}
+            onClear={handleClear}
             disabled={isSaving || isLoading}
-          >
-            <RefreshCw size={15} />
-            <span>{t("common.changeVideo")}</span>
-          </button>
-          <button
-            type="button"
-            className={`${styles.btn} ${styles.btnGhost}`}
-            onClick={handleClear}
-            disabled={isSaving || isLoading}
-          >
-            <Trash2 size={15} />
-            <span>{t("common.clear")}</span>
-          </button>
+          />
         </ModuleHeaderActions>
       )}
 
@@ -254,52 +264,16 @@ export function MetadataTool({ ffmpegStatus, settings }: ToolProps) {
         <>
           <VideoCard info={video} />
 
-          <div
-            className={styles.modeTabs}
-            role="tablist"
-            aria-label={t("tools.metadataUi.tabsAria")}
-          >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === "container"}
-              className={`${styles.modeTab} ${activeTab === "container" ? styles.modeTabActive : ""}`}
-              onClick={() => dispatch(setMetadataActiveTab("container"))}
-              disabled={isSaving}
-            >
-              <Tags size={14} />
-              <span>{t("tools.metadataUi.tabContainer")}</span>
-              <span className={styles.tabCount}>{populatedTagCount}</span>
-            </button>
+          <Tabs
+            tabs={metadataTabs}
+            value={activeTab}
+            onChange={(tab) => dispatch(setMetadataActiveTab(tab))}
+            ariaLabel={t("tools.metadataUi.tabsAria")}
+            disabled={isSaving}
+            surface="surface"
+          />
 
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === "streams"}
-              className={`${styles.modeTab} ${activeTab === "streams" ? styles.modeTabActive : ""}`}
-              onClick={() => dispatch(setMetadataActiveTab("streams"))}
-              disabled={isSaving}
-            >
-              <Layers size={14} />
-              <span>{t("tools.metadataUi.tabStreams")}</span>
-              <span className={styles.tabCount}>{editableStreamCount}</span>
-            </button>
-
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === "chapters"}
-              className={`${styles.modeTab} ${activeTab === "chapters" ? styles.modeTabActive : ""}`}
-              onClick={() => dispatch(setMetadataActiveTab("chapters"))}
-              disabled={isSaving}
-            >
-              <Bookmark size={14} />
-              <span>{t("tools.metadataUi.tabChapters")}</span>
-              <span className={styles.tabCount}>{chapters.length}</span>
-            </button>
-          </div>
-
-          <div className={styles.panelCard}>
+          <Card>
             {activeTab === "container" && (
               <ContainerTagsPanel
                 tags={formatTags}
@@ -324,7 +298,7 @@ export function MetadataTool({ ffmpegStatus, settings }: ToolProps) {
                 onChange={(next) => dispatch(setMetadataChapters(next))}
               />
             )}
-          </div>
+          </Card>
         </>
       )}
 
@@ -337,58 +311,57 @@ export function MetadataTool({ ffmpegStatus, settings }: ToolProps) {
       )}
 
       {error && (
-        <div className={`${styles.banner} ${styles.bannerError}`}>{error}</div>
+        <Alert variant="danger" role="alert">
+          {error}
+        </Alert>
       )}
 
       {result && (
-        <div
-          className={`${styles.banner} ${styles.bannerSuccess} ${styles.resultBanner}`}
+        <Alert
+          variant="success"
+          icon={<CheckCircle2 size={18} />}
+          action={
+            <Button
+              variant="secondary"
+              icon={<FolderOpen size={15} />}
+              onClick={() => void revealItemInDir(result.outputPath)}
+            >
+              <span>{t("common.showInFolder")}</span>
+            </Button>
+          }
         >
-          <div className={styles.resultContent}>
-            <CheckCircle2 size={18} className={styles.bannerIcon} />
-            <div>
-              <strong>
-                {result.overwritten
-                  ? t("tools.metadataUi.resultOverwritten")
-                  : t("tools.metadataUi.resultNewFile")}
-              </strong>{" "}
-              {t("common.inSecondsSize", {
-                seconds: (result.elapsedMs / 1000).toFixed(2),
-                size: formatBytes(result.outputSizeBytes, i18n.language),
-              })}
-              <div className={styles.resultPath} title={result.outputPath}>
-                {result.outputPath}
-              </div>
-            </div>
+          <strong>
+            {result.overwritten
+              ? t("tools.metadataUi.resultOverwritten")
+              : t("tools.metadataUi.resultNewFile")}
+          </strong>{" "}
+          {t("common.inSecondsSize", {
+            seconds: (result.elapsedMs / 1000).toFixed(2),
+            size: formatBytes(result.outputSizeBytes, i18n.language),
+          })}
+          <div className={styles.resultPath} title={result.outputPath}>
+            {result.outputPath}
           </div>
-          <button
-            type="button"
-            className={`${styles.btn} ${styles.btnSecondary}`}
-            onClick={() => void revealItemInDir(result.outputPath)}
-          >
-            <FolderOpen size={15} />
-            <span>{t("common.showInFolder")}</span>
-          </button>
-        </div>
+        </Alert>
       )}
 
       {video && (
         <BottomBar
           ariaLabel={t("tools.metadataUi.bottomBarAria")}
           actions={
-            <button
-              type="button"
-              className={`${styles.btn} ${styles.btnPrimary}`}
+            <Button
+              variant="primary"
+              loading={isSaving}
+              icon={
+                saveMode === "overwrite" ? (
+                  <Save size={15} />
+                ) : (
+                  <FilePlus2 size={15} />
+                )
+              }
               onClick={() => void handleSave()}
               disabled={!canSave}
             >
-              {isSaving ? (
-                <Loader2 size={15} className={styles.spin} />
-              ) : saveMode === "overwrite" ? (
-                <Save size={15} />
-              ) : (
-                <FilePlus2 size={15} />
-              )}
               <span>
                 {isSaving
                   ? t("common.saving")
@@ -396,7 +369,7 @@ export function MetadataTool({ ffmpegStatus, settings }: ToolProps) {
                     ? t("common.overwriteOriginal")
                     : t("common.saveAsNewFile")}
               </span>
-            </button>
+            </Button>
           }
         >
           <SaveModeToggle
