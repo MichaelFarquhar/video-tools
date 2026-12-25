@@ -15,6 +15,8 @@ export const VIDEO_EXTENSIONS = [
   "mpg",
 ] as const;
 
+const VIDEO_EXTENSION_SET = new Set<string>(VIDEO_EXTENSIONS);
+
 export interface FfmpegStatus {
   available: boolean;
   ffmpegVersion: string | null;
@@ -39,6 +41,25 @@ export interface VideoInfo {
   fps: number | null;
   thumbnailDataUrl: string | null;
   probed: boolean;
+}
+
+export interface ProgressUpdate {
+  percent: number | null;
+  code: string;
+  params?: Record<string, string | number | boolean | null> | null;
+  speed?: string | null;
+}
+
+export type ProgressHandler = (update: ProgressUpdate) => void;
+
+export interface OutputFileResult {
+  outputPath: string;
+  outputSizeBytes: number;
+  elapsedMs: number;
+}
+
+export interface OverwritableOutputResult extends OutputFileResult {
+  overwritten: boolean;
 }
 
 export type CombineMode = "lossless_copy" | "reencode";
@@ -73,11 +94,8 @@ export interface CombinePlan {
   totalDurationSecs: number | null;
 }
 
-export interface CombineResult {
-  outputPath: string;
-  outputSizeBytes: number;
+export interface CombineResult extends OutputFileResult {
   mode: CombineMode;
-  elapsedMs: number;
 }
 
 export type ImageFormat = "png" | "jpg" | "webp";
@@ -120,19 +138,9 @@ export interface CreatePreviewRequest {
   includeAudio: boolean;
 }
 
-export interface ProgressUpdate {
-  percent: number | null;
-  code: string;
-  params?: Record<string, string | number | boolean | null> | null;
-  speed?: string | null;
-}
-
-export interface CreatePreviewResult {
-  outputPath: string;
-  outputSizeBytes: number;
+export interface CreatePreviewResult extends OutputFileResult {
   segmentCount: number;
   previewDurationSecs: number;
-  elapsedMs: number;
 }
 
 export interface MetadataEntry {
@@ -184,12 +192,7 @@ export interface SaveMetadataRequest {
   chapters: ChapterMetadata[];
 }
 
-export interface SaveMetadataResult {
-  outputPath: string;
-  outputSizeBytes: number;
-  overwritten: boolean;
-  elapsedMs: number;
-}
+export type SaveMetadataResult = OverwritableOutputResult;
 
 export type RotationAngle = "none" | "cw90" | "ccw90" | "deg180";
 
@@ -198,6 +201,13 @@ export interface CropRect {
   height: number;
   x: number;
   y: number;
+}
+
+export interface TransformOptions {
+  rotation: RotationAngle;
+  flipHorizontal: boolean;
+  flipVertical: boolean;
+  crop: CropRect | null;
 }
 
 export interface TransformAnalysis {
@@ -210,138 +220,24 @@ export interface TransformAnalysis {
   losslessSupported: boolean;
 }
 
-export interface TransformPreviewRequest {
+export interface TransformPreviewRequest extends TransformOptions {
   inputPath: string;
-  rotation: RotationAngle;
-  flipHorizontal: boolean;
-  flipVertical: boolean;
-  crop: CropRect | null;
 }
 
-export interface TransformVideoRequest {
+export interface TransformVideoRequest extends TransformOptions {
   inputPath: string;
   outputPath: string | null;
   overwrite: boolean;
-  rotation: RotationAngle;
-  flipHorizontal: boolean;
-  flipVertical: boolean;
-  crop: CropRect | null;
   lossless: boolean;
 }
 
-export interface TransformVideoResult {
-  outputPath: string;
-  outputSizeBytes: number;
+export interface TransformVideoResult extends OverwritableOutputResult {
   outputWidth: number;
   outputHeight: number;
   lossless: boolean;
   rotated: boolean;
   flipped: boolean;
   cropped: boolean;
-  overwritten: boolean;
-  elapsedMs: number;
-}
-
-function makeProgressChannel(
-  onProgress?: (update: ProgressUpdate) => void,
-): Channel<ProgressUpdate> {
-  const channel = new Channel<ProgressUpdate>();
-  if (onProgress) {
-    channel.onmessage = onProgress;
-  }
-  return channel;
-}
-
-export function checkFfmpeg(): Promise<FfmpegStatus> {
-  return invoke<FfmpegStatus>("check_ffmpeg");
-}
-
-export function probeVideos(paths: string[]): Promise<VideoInfo[]> {
-  return invoke<VideoInfo[]>("probe_videos", { paths });
-}
-
-export function planCombine(videos: VideoInfo[]): Promise<CombinePlan> {
-  return invoke<CombinePlan>("plan_combine", { videos });
-}
-
-export function combineVideos(
-  inputPaths: string[],
-  outputPath: string,
-  onProgress?: (update: ProgressUpdate) => void,
-): Promise<CombineResult> {
-  return invoke<CombineResult>("combine_videos", {
-    inputPaths,
-    outputPath,
-    onProgress: makeProgressChannel(onProgress),
-  });
-}
-
-export function extractFrames(
-  request: FrameExtractRequest,
-  onProgress?: (update: ProgressUpdate) => void,
-): Promise<FrameExtractResult> {
-  return invoke<FrameExtractResult>("extract_frames", {
-    request,
-    onProgress: makeProgressChannel(onProgress),
-  });
-}
-
-export function planPreview(
-  sourceDurationSecs: number,
-  totalDurationSecs: number,
-  segmentDurationSecs: number,
-): Promise<PreviewPlan> {
-  return invoke<PreviewPlan>("plan_preview", {
-    sourceDurationSecs,
-    totalDurationSecs,
-    segmentDurationSecs,
-  });
-}
-
-export function createPreview(
-  request: CreatePreviewRequest,
-  onProgress?: (update: ProgressUpdate) => void,
-): Promise<CreatePreviewResult> {
-  return invoke<CreatePreviewResult>("create_preview", {
-    request,
-    onProgress: makeProgressChannel(onProgress),
-  });
-}
-
-export function readVideoMetadata(path: string): Promise<VideoMetadata> {
-  return invoke<VideoMetadata>("read_video_metadata", { path });
-}
-
-export function saveVideoMetadata(
-  request: SaveMetadataRequest,
-  onProgress?: (update: ProgressUpdate) => void,
-): Promise<SaveMetadataResult> {
-  return invoke<SaveMetadataResult>("save_video_metadata", {
-    request,
-    onProgress: makeProgressChannel(onProgress),
-  });
-}
-
-export function analyzeTransform(
-  inputPath: string,
-): Promise<TransformAnalysis> {
-  return invoke<TransformAnalysis>("analyze_transform", { inputPath });
-}
-
-export function previewTransformFrame(
-  request: TransformPreviewRequest,
-): Promise<string> {
-  return invoke<string>("preview_transform_frame", { request });
-}
-
-export function transformVideo(
-  request: TransformVideoRequest,
-  onProgress?: (update: ProgressUpdate) => void,
-): Promise<TransformVideoResult> {
-  return invoke<TransformVideoResult>("transform_video", {
-    request,
-    onProgress: makeProgressChannel(onProgress),
-  });
 }
 
 export interface ThumbnailAnalysis {
@@ -361,38 +257,138 @@ export interface FixThumbnailsRequest {
   overwrite: boolean;
 }
 
-export interface FixThumbnailsResult {
-  outputPath: string;
-  outputSizeBytes: number;
-  overwritten: boolean;
+export interface FixThumbnailsResult extends OverwritableOutputResult {
   strippedMarkOfTheWeb: boolean;
   appliedFaststart: boolean;
   replacedCoverArt: boolean;
-  elapsedMs: number;
 }
 
-export function analyzeThumbnails(
-  inputPath: string,
-): Promise<ThumbnailAnalysis> {
-  return invoke<ThumbnailAnalysis>("analyze_thumbnails", { inputPath });
-}
+const makeProgressChannel = (
+  onProgress?: ProgressHandler,
+): Channel<ProgressUpdate> => {
+  const channel = new Channel<ProgressUpdate>();
+  if (onProgress) {
+    channel.onmessage = onProgress;
+  }
+  return channel;
+};
 
-export function fixThumbnails(
-  request: FixThumbnailsRequest,
-  onProgress?: (update: ProgressUpdate) => void,
-): Promise<FixThumbnailsResult> {
-  return invoke<FixThumbnailsResult>("fix_thumbnails", {
+export const checkFfmpeg = (): Promise<FfmpegStatus> =>
+  invoke<FfmpegStatus>("check_ffmpeg");
+
+export const probeVideos = (paths: string[]): Promise<VideoInfo[]> =>
+  invoke<VideoInfo[]>("probe_videos", { paths });
+
+export const planCombine = (videos: VideoInfo[]): Promise<CombinePlan> =>
+  invoke<CombinePlan>("plan_combine", { videos });
+
+export const combineVideos = (
+  inputPaths: string[],
+  outputPath: string,
+  onProgress?: ProgressHandler,
+): Promise<CombineResult> =>
+  invoke<CombineResult>("combine_videos", {
+    inputPaths,
+    outputPath,
+    onProgress: makeProgressChannel(onProgress),
+  });
+
+export const extractFrames = (
+  request: FrameExtractRequest,
+  onProgress?: ProgressHandler,
+): Promise<FrameExtractResult> =>
+  invoke<FrameExtractResult>("extract_frames", {
     request,
     onProgress: makeProgressChannel(onProgress),
   });
-}
 
-export function isVideoPath(path: string): boolean {
+export const planPreview = (
+  sourceDurationSecs: number,
+  totalDurationSecs: number,
+  segmentDurationSecs: number,
+): Promise<PreviewPlan> =>
+  invoke<PreviewPlan>("plan_preview", {
+    sourceDurationSecs,
+    totalDurationSecs,
+    segmentDurationSecs,
+  });
+
+export const createPreview = (
+  request: CreatePreviewRequest,
+  onProgress?: ProgressHandler,
+): Promise<CreatePreviewResult> =>
+  invoke<CreatePreviewResult>("create_preview", {
+    request,
+    onProgress: makeProgressChannel(onProgress),
+  });
+
+export const readVideoMetadata = (path: string): Promise<VideoMetadata> =>
+  invoke<VideoMetadata>("read_video_metadata", { path });
+
+export const saveVideoMetadata = (
+  request: SaveMetadataRequest,
+  onProgress?: ProgressHandler,
+): Promise<SaveMetadataResult> =>
+  invoke<SaveMetadataResult>("save_video_metadata", {
+    request,
+    onProgress: makeProgressChannel(onProgress),
+  });
+
+export const analyzeTransform = (
+  inputPath: string,
+): Promise<TransformAnalysis> =>
+  invoke<TransformAnalysis>("analyze_transform", { inputPath });
+
+export const previewTransformFrame = (
+  request: TransformPreviewRequest,
+): Promise<string> => invoke<string>("preview_transform_frame", { request });
+
+export const transformVideo = (
+  request: TransformVideoRequest,
+  onProgress?: ProgressHandler,
+): Promise<TransformVideoResult> =>
+  invoke<TransformVideoResult>("transform_video", {
+    request,
+    onProgress: makeProgressChannel(onProgress),
+  });
+
+export const analyzeThumbnails = (
+  inputPath: string,
+): Promise<ThumbnailAnalysis> =>
+  invoke<ThumbnailAnalysis>("analyze_thumbnails", { inputPath });
+
+export const fixThumbnails = (
+  request: FixThumbnailsRequest,
+  onProgress?: ProgressHandler,
+): Promise<FixThumbnailsResult> =>
+  invoke<FixThumbnailsResult>("fix_thumbnails", {
+    request,
+    onProgress: makeProgressChannel(onProgress),
+  });
+
+const lastSeparatorIndex = (filePath: string): number =>
+  Math.max(filePath.lastIndexOf("\\"), filePath.lastIndexOf("/"));
+
+const splitDuration = (
+  seconds: number,
+): { hrs: number; mins: number; secs: number } => ({
+  hrs: Math.floor(seconds / 3600),
+  mins: Math.floor((seconds % 3600) / 60),
+  secs: seconds % 60,
+});
+
+const padClockUnit = (value: number): string =>
+  String(value).padStart(2, "0");
+
+const formatClock = (hrs: number, mm: string, ss: string): string =>
+  hrs > 0 ? `${hrs}:${mm}:${ss}` : `${mm}:${ss}`;
+
+export const isVideoPath = (path: string): boolean => {
   const ext = path.split(".").pop()?.toLowerCase() ?? "";
-  return (VIDEO_EXTENSIONS as readonly string[]).includes(ext);
-}
+  return VIDEO_EXTENSION_SET.has(ext);
+};
 
-export function formatBytes(bytes: number, locale?: string): string {
+export const formatBytes = (bytes: number, locale?: string): string => {
   if (bytes === 0) return "0 B";
   const units = ["B", "KB", "MB", "GB", "TB"];
   const idx = Math.min(
@@ -406,37 +402,28 @@ export function formatBytes(bytes: number, locale?: string): string {
     minimumFractionDigits: 0,
   }).format(value);
   return `${formatted} ${units[idx]}`;
-}
+};
 
-export function formatDuration(seconds: number | null): string {
+export const formatDuration = (seconds: number | null): string => {
   if (seconds == null || !Number.isFinite(seconds)) return "--:--";
-  const total = Math.round(seconds);
-  const hrs = Math.floor(total / 3600);
-  const mins = Math.floor((total % 3600) / 60);
-  const secs = total % 60;
-  const mm = String(mins).padStart(2, "0");
-  const ss = String(secs).padStart(2, "0");
-  return hrs > 0 ? `${hrs}:${mm}:${ss}` : `${mm}:${ss}`;
-}
+  const { hrs, mins, secs } = splitDuration(Math.round(seconds));
+  return formatClock(hrs, padClockUnit(mins), padClockUnit(secs));
+};
 
-export function formatTimestamp(seconds: number): string {
+export const formatTimestamp = (seconds: number): string => {
   if (!Number.isFinite(seconds) || seconds < 0) return "00:00.0";
-  const hrs = Math.floor(seconds / 3600);
-  const mins = Math.floor((seconds % 3600) / 60);
-  const secs = seconds % 60;
-  const mm = String(mins).padStart(2, "0");
-  const ss = secs.toFixed(1).padStart(4, "0");
-  return hrs > 0 ? `${hrs}:${mm}:${ss}` : `${mm}:${ss}`;
-}
+  const { hrs, mins, secs } = splitDuration(seconds);
+  return formatClock(hrs, padClockUnit(mins), secs.toFixed(1).padStart(4, "0"));
+};
 
-export function parentDir(filePath: string): string {
-  const idx = Math.max(filePath.lastIndexOf("\\"), filePath.lastIndexOf("/"));
+export const parentDir = (filePath: string): string => {
+  const idx = lastSeparatorIndex(filePath);
   return idx > 0 ? filePath.slice(0, idx) : "";
-}
+};
 
-export function fileStem(filePath: string): string {
-  const sepIdx = Math.max(filePath.lastIndexOf("\\"), filePath.lastIndexOf("/"));
+export const fileStem = (filePath: string): string => {
+  const sepIdx = lastSeparatorIndex(filePath);
   const name = sepIdx >= 0 ? filePath.slice(sepIdx + 1) : filePath;
   const dotIdx = name.lastIndexOf(".");
   return dotIdx > 0 ? name.slice(0, dotIdx) : name;
-}
+};

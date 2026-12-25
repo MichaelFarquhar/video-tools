@@ -48,7 +48,7 @@ import {
 } from "../../i18n/i18n";
 import { SUPPORTED_LANGUAGES, SYSTEM_LANGUAGE } from "../../i18n/languages";
 import { translateBackendError } from "../../i18n/messages";
-import type { FfmpegStatus, ImageFormat } from "../../lib/ffmpeg";
+import type { FfmpegStatus, ImageFormat } from "@lib/ffmpeg";
 import {
   type AppSettings,
   type AudioBitrateKbps,
@@ -56,7 +56,7 @@ import {
   type EncodingPreset,
   type PreviewFormat,
   type SaveMode,
-} from "../../lib/settings";
+} from "@lib/settings";
 import {
   getOrderedTools,
   normalizeModulePrefs,

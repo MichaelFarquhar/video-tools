@@ -4,7 +4,7 @@ import {
   SegmentedControl,
   type SegmentedOption,
 } from "@ui/SegmentedControl/SegmentedControl";
-import type { SaveMode } from "../../lib/settings";
+import type { SaveMode } from "@lib/settings";
 
 interface SaveModeToggleProps {
   value: SaveMode;

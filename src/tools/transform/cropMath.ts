@@ -1,4 +1,4 @@
-import type { CropRect, RotationAngle } from "../../lib/ffmpeg";
+import type { CropRect, RotationAngle } from "@lib/ffmpeg";
 
 export type CropPreset =
   | "none"

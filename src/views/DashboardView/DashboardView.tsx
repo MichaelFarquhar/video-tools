@@ -7,7 +7,7 @@ import {
   type DashboardAnnouncement,
 } from "../../components/AnnouncementBanner/AnnouncementBanner";
 import { FfmpegBanner } from "../../components/FfmpegBanner/FfmpegBanner";
-import type { FfmpegStatus } from "../../lib/ffmpeg";
+import type { FfmpegStatus } from "@lib/ffmpeg";
 import type { ToolDefinition } from "../../tools/types";
 import styles from "./DashboardView.module.css";
 

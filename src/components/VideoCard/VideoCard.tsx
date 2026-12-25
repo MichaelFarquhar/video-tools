@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Film } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Badge } from "@ui/Badge/Badge";
-import { type VideoInfo, formatBytes, formatDuration } from "../../lib/ffmpeg";
+import { type VideoInfo, formatBytes, formatDuration } from "@lib/ffmpeg";
 import styles from "./VideoCard.module.css";
 
 interface VideoCardProps {

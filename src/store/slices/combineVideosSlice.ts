@@ -1,5 +1,5 @@
 import { type PayloadAction, createSlice } from "@reduxjs/toolkit";
-import type { VideoInfo } from "../../lib/ffmpeg";
+import type { VideoInfo } from "@lib/ffmpeg";
 
 export interface QueueItem {
   id: string;

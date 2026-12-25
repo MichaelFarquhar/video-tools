@@ -5,7 +5,7 @@ import { open } from "@tauri-apps/plugin-dialog";
 import { Loader2, Upload } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import i18n from "../../i18n/i18n";
-import { VIDEO_EXTENSIONS, isVideoPath } from "../../lib/ffmpeg";
+import { VIDEO_EXTENSIONS, isVideoPath } from "@lib/ffmpeg";
 import styles from "./VideoDropzone.module.css";
 
 interface VideoDropzoneProps {

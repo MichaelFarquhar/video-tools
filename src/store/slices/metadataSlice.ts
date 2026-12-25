@@ -5,8 +5,8 @@ import type {
   StreamMetadata,
   VideoInfo,
   VideoMetadata,
-} from "../../lib/ffmpeg";
-import type { SaveMode } from "../../lib/settings";
+} from "@lib/ffmpeg";
+import type { SaveMode } from "@lib/settings";
 
 export type MetadataTab = "container" | "streams" | "chapters";
 

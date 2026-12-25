@@ -23,6 +23,7 @@
     /* Path aliases */
     "paths": {
       "@hooks/*": ["./src/hooks/*"],
+      "@lib/*": ["./src/lib/*"],
       "@ui/*": ["./src/components/ui/*"],
       "@views/*": ["./src/views/*"]
     }

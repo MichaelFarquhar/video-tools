@@ -1,6 +1,6 @@
 import { type PayloadAction, createSlice } from "@reduxjs/toolkit";
-import type { VideoInfo } from "../../lib/ffmpeg";
-import type { PreviewFormat } from "../../lib/settings";
+import type { VideoInfo } from "@lib/ffmpeg";
+import type { PreviewFormat } from "@lib/settings";
 
 export interface PreviewCreatorState {
   video: VideoInfo | null;

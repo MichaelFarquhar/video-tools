@@ -1,4 +1,4 @@
-import type { AppSettings } from "../lib/settings";
+import type { AppSettings } from "@lib/settings";
 import { TOOLS } from "./registry";
 import type { ToolDefinition, ToolId } from "./types";
 

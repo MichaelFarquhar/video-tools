@@ -1,5 +1,5 @@
 import { type PointerEvent as ReactPointerEvent, useRef } from "react";
-import type { CropRect } from "../../../lib/ffmpeg";
+import type { CropRect } from "@lib/ffmpeg";
 import { MIN_CROP_SIZE, clampCropRect } from "../cropMath";
 import styles from "./CropOverlay.module.css";
 

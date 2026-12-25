@@ -12,6 +12,7 @@ export default defineConfig(() => ({
   resolve: {
     alias: {
       "@hooks": fileURLToPath(new URL("./src/hooks", import.meta.url)),
+      "@lib": fileURLToPath(new URL("./src/lib", import.meta.url)),
       "@ui": fileURLToPath(new URL("./src/components/ui", import.meta.url)),
       "@views": fileURLToPath(new URL("./src/views", import.meta.url)),
     },

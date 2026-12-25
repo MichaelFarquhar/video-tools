@@ -34,8 +34,8 @@ import {
   fixThumbnails,
   formatBytes,
   formatTimestamp,
-} from "../../../lib/ffmpeg";
-import { type SaveMode, resolveOutputDir } from "../../../lib/settings";
+} from "@lib/ffmpeg";
+import { type SaveMode, resolveOutputDir } from "@lib/settings";
 import { useAppDispatch, useAppSelector } from "../../../store/hooks";
 import {
   clearFixThumbnails,

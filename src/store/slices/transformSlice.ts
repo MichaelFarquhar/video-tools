@@ -4,8 +4,8 @@ import type {
   RotationAngle,
   TransformAnalysis,
   VideoInfo,
-} from "../../lib/ffmpeg";
-import type { SaveMode } from "../../lib/settings";
+} from "@lib/ffmpeg";
+import type { SaveMode } from "@lib/settings";
 import {
   ASPECT_RATIO_VALUES,
   type CropPreset,

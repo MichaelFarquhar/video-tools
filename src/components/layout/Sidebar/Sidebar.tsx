@@ -6,7 +6,7 @@ import {
   Settings,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import type { FfmpegStatus } from "../../../lib/ffmpeg";
+import type { FfmpegStatus } from "@lib/ffmpeg";
 import type { ToolDefinition } from "../../../tools/types";
 import styles from "./Sidebar.module.css";
 

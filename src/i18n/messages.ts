@@ -1,5 +1,5 @@
 import type { TFunction } from "i18next";
-import type { CombineReason, ProgressUpdate } from "../lib/ffmpeg";
+import type { CombineReason, ProgressUpdate } from "@lib/ffmpeg";
 
 /** Keys from the backend are runtime strings, outside the typed key union. */
 type DynamicKeyT = (key: string, options?: Record<string, unknown>) => string;

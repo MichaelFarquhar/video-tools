@@ -1,6 +1,6 @@
 import { type PayloadAction, createSlice } from "@reduxjs/toolkit";
-import type { ThumbnailAnalysis, VideoInfo } from "../../lib/ffmpeg";
-import type { SaveMode } from "../../lib/settings";
+import type { ThumbnailAnalysis, VideoInfo } from "@lib/ffmpeg";
+import type { SaveMode } from "@lib/settings";
 
 export interface FixThumbnailsState {
   video: VideoInfo | null;

@@ -34,8 +34,8 @@ import {
   formatDuration,
   formatTimestamp,
   planPreview,
-} from "../../../lib/ffmpeg";
-import { type PreviewFormat, resolveOutputDir } from "../../../lib/settings";
+} from "@lib/ffmpeg";
+import { type PreviewFormat, resolveOutputDir } from "@lib/settings";
 import { useAppDispatch, useAppSelector } from "../../../store/hooks";
 import {
   clearPreviewCreator,

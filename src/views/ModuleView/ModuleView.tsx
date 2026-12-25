@@ -8,8 +8,8 @@ import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { PageHeader } from "@ui/PageHeader/PageHeader";
 import { FfmpegBanner } from "../../components/FfmpegBanner/FfmpegBanner";
-import type { FfmpegStatus } from "../../lib/ffmpeg";
-import type { AppSettings } from "../../lib/settings";
+import type { FfmpegStatus } from "@lib/ffmpeg";
+import type { AppSettings } from "@lib/settings";
 import type { ToolDefinition, ToolId } from "../../tools/types";
 import styles from "./ModuleView.module.css";
 

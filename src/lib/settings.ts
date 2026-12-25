@@ -1,5 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
-import { type ImageFormat, parentDir } from "./ffmpeg";
+import { type ImageFormat, parentDir } from "@lib/ffmpeg";
 
 export type SaveMode = "new_file" | "overwrite";
 export type EncodingPreset =
@@ -49,29 +49,28 @@ export const DEFAULT_SETTINGS: AppSettings = {
   hiddenModules: [],
 };
 
-export function getSettings(): Promise<AppSettings> {
-  return invoke<AppSettings>("get_settings");
-}
+export const getSettings = (): Promise<AppSettings> =>
+  invoke<AppSettings>("get_settings");
 
-export function saveSettings(nextSettings: AppSettings): Promise<AppSettings> {
-  return invoke<AppSettings>("save_settings", { nextSettings });
-}
+export const saveSettings = (
+  nextSettings: AppSettings,
+): Promise<AppSettings> =>
+  invoke<AppSettings>("save_settings", { nextSettings });
 
-export function resetSettings(): Promise<AppSettings> {
-  return invoke<AppSettings>("reset_settings");
-}
+export const resetSettings = (): Promise<AppSettings> =>
+  invoke<AppSettings>("reset_settings");
 
 /**
  * Returns the configured default output directory when set, otherwise falls back
  * to the source file's parent directory.
  */
-export function resolveOutputDir(
+export const resolveOutputDir = (
   settings: AppSettings,
   fallbackFilePath: string,
-): string {
+): string => {
   const custom = settings.defaultOutputDir.trim();
   if (custom) {
     return custom.replace(/[\\/]+$/, "");
   }
   return parentDir(fallbackFilePath);
-}
+};

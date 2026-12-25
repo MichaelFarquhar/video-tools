@@ -1,7 +1,7 @@
 import { AlertTriangle } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Alert } from "@ui/Alert/Alert";
-import type { FfmpegStatus } from "../../lib/ffmpeg";
+import type { FfmpegStatus } from "@lib/ffmpeg";
 
 interface FfmpegBannerProps {
   ffmpegStatus: FfmpegStatus | null;

@@ -14,7 +14,7 @@ import { Chip } from "@ui/Chip/Chip";
 import { Field } from "@ui/Field/Field";
 import { IconButton } from "@ui/IconButton/IconButton";
 import { Input } from "@ui/Input/Input";
-import type { MetadataEntry, StreamMetadata } from "../../../lib/ffmpeg";
+import type { MetadataEntry, StreamMetadata } from "@lib/ffmpeg";
 import styles from "./StreamsPanel.module.css";
 
 const DISPOSITION_FLAGS = [

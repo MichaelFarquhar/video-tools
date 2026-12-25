@@ -41,8 +41,8 @@ import {
   formatDuration,
   planCombine,
   probeVideos,
-} from "../../../lib/ffmpeg";
-import { resolveOutputDir } from "../../../lib/settings";
+} from "@lib/ffmpeg";
+import { resolveOutputDir } from "@lib/settings";
 import { useAppDispatch, useAppSelector } from "../../../store/hooks";
 import {
   addItems,

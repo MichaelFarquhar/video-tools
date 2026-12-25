@@ -6,14 +6,14 @@ import { ModuleView } from "@views/ModuleView/ModuleView";
 import { SettingsView } from "@views/SettingsView/SettingsView";
 import { ThemeView } from "@views/ThemeView/ThemeView";
 import { Sidebar } from "../components/layout/Sidebar/Sidebar";
-import { type FfmpegStatus, checkFfmpeg } from "../lib/ffmpeg";
+import { type FfmpegStatus, checkFfmpeg } from "@lib/ffmpeg";
 import {
   type AppSettings,
   DEFAULT_SETTINGS,
   getSettings,
   resetSettings,
   saveSettings,
-} from "../lib/settings";
+} from "@lib/settings";
 import { getVisibleTools } from "../tools/modulePrefs";
 import { TOOLS } from "../tools/registry";
 import styles from "./App.module.css";

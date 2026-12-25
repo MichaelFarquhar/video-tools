@@ -1,5 +1,5 @@
 import { type PayloadAction, createSlice } from "@reduxjs/toolkit";
-import type { ImageFormat, VideoInfo } from "../../lib/ffmpeg";
+import type { ImageFormat, VideoInfo } from "@lib/ffmpeg";
 
 export interface ExtractFramesState {
   video: VideoInfo | null;

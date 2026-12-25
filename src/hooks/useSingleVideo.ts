@@ -3,7 +3,7 @@ import { isTauri } from "@tauri-apps/api/core";
 import { useTranslation } from "react-i18next";
 import { pickVideoFiles } from "../components/VideoDropzone/VideoDropzone";
 import { translateBackendError } from "../i18n/messages";
-import { type VideoInfo, probeVideos } from "../lib/ffmpeg";
+import { type VideoInfo, probeVideos } from "@lib/ffmpeg";
 
 interface UseSingleVideoOptions<TExtra> {
   dialogTitle: string;

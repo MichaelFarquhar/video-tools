@@ -4,7 +4,7 @@ import { Button } from "@ui/Button/Button";
 import { Card } from "@ui/Card/Card";
 import { IconButton } from "@ui/IconButton/IconButton";
 import { Input } from "@ui/Input/Input";
-import { type ChapterMetadata, formatTimestamp } from "../../../lib/ffmpeg";
+import { type ChapterMetadata, formatTimestamp } from "@lib/ffmpeg";
 import styles from "./ChaptersPanel.module.css";
 
 interface ChaptersPanelProps {
