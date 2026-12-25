@@ -23,7 +23,7 @@ import { Button } from "@ui/Button/Button";
 import { IconButton } from "@ui/IconButton/IconButton";
 import { ModuleHeaderActions } from "@views/ModuleView/ModuleView";
 import { BottomBar } from "../../../components/layout/BottomBar/BottomBar";
-import { ProgressBar } from "../../../components/ProgressBar/ProgressBar";
+import { ProgressBar } from "@ui/ProgressBar/ProgressBar";
 import { VideoCard } from "../../../components/VideoCard/VideoCard";
 import {
   VideoDropzone,
@@ -32,7 +32,7 @@ import {
 import {
   translateBackendError,
   translateCombineReason,
-} from "../../../i18n/messages";
+} from "@i18n/messages";
 import {
   type CombinePlan,
   type CombineResult,

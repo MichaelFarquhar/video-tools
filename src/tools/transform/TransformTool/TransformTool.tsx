@@ -38,7 +38,7 @@ import {
 import { type TabItem, Tabs } from "@ui/Tabs/Tabs";
 import { ModuleHeaderActions } from "@views/ModuleView/ModuleView";
 import { BottomBar } from "../../../components/layout/BottomBar/BottomBar";
-import { ProgressBar } from "../../../components/ProgressBar/ProgressBar";
+import { ProgressBar } from "@ui/ProgressBar/ProgressBar";
 import { SaveModeToggle } from "../../../components/SaveModeToggle/SaveModeToggle";
 import { VideoCard } from "../../../components/VideoCard/VideoCard";
 import { VideoDropzone } from "../../../components/VideoDropzone/VideoDropzone";

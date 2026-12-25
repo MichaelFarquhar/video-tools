@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useRef, useState } from "react";
 import { revealItemInDir } from "@tauri-apps/plugin-opener";
 import { useTranslation } from "react-i18next";
-import { translateBackendError, translateProgress } from "../i18n/messages";
+import { translateBackendError, translateProgress } from "@i18n/messages";
 import type { ProgressUpdate } from "@lib/ffmpeg";
 
 interface UseVideoJobOptions<TResult> {

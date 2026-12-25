@@ -8,7 +8,7 @@ import { Field } from "@ui/Field/Field";
 import { IconButton } from "@ui/IconButton/IconButton";
 import { Input } from "@ui/Input/Input";
 import { Textarea } from "@ui/Textarea/Textarea";
-import type en from "../../../i18n/locales/en.json";
+import type en from "@i18n/locales/en.json";
 import type { MetadataEntry } from "@lib/ffmpeg";
 import styles from "./ContainerTagsPanel.module.css";
 

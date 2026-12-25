@@ -198,7 +198,10 @@
     },
     "progress": {
       "determinate": "Videostreams werden verarbeitet...",
-      "indeterminate": "Quelldatei wird geprüft..."
+      "indeterminate": "Quelldatei wird geprüft...",
+      "completed": "Export abgeschlossen",
+      "inline": "Kompakter Inline-Fortschritt",
+      "previewAria": "Vorschau-Fortschritt in Prozent"
     }
   },
   "ffmpegBanner": {

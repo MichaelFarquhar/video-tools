@@ -44,7 +44,7 @@ import { Slider } from "@ui/Slider/Slider";
 import { Switch } from "@ui/Switch/Switch";
 import { type TabItem, Tabs } from "@ui/Tabs/Tabs";
 import { Textarea } from "@ui/Textarea/Textarea";
-import { ProgressBar } from "../../components/ProgressBar/ProgressBar";
+import { ProgressBar } from "@ui/ProgressBar/ProgressBar";
 import type { ToolColor } from "../../tools/types";
 import styles from "./ThemeView.module.css";
 
@@ -73,6 +73,7 @@ export function ThemeView() {
   const [switchB, setSwitchB] = useState(false);
   const [crfValue, setCrfValue] = useState(20);
   const [qualityValue, setQualityValue] = useState(85);
+  const [progressValue, setProgressValue] = useState(64);
   const [textValue, setTextValue] = useState("");
   const [monoValue, setMonoValue] = useState("/usr/local/bin/ffmpeg");
   const [numValue, setNumValue] = useState(1920);
@@ -622,14 +623,37 @@ export function ThemeView() {
       <Card>
         <h2 className={styles.sectionTitle}>{t("theme.sections.progress")}</h2>
         <div className={styles.stack}>
+          <Slider
+            min={0}
+            max={100}
+            step={1}
+            value={progressValue}
+            valueLabel={`${progressValue}%`}
+            aria-label={t("theme.progress.previewAria")}
+            onChange={setProgressValue}
+          />
           <ProgressBar
-            percent={64}
+            percent={progressValue}
             label={t("theme.progress.determinate")}
             detail="2.4x"
           />
           <ProgressBar
             percent={null}
             label={t("theme.progress.indeterminate")}
+          />
+          <ProgressBar
+            percent={100}
+            tone="success"
+            icon={<CheckCircle2 size={14} />}
+            label={t("theme.progress.completed")}
+          />
+          <ProgressBar
+            variant="inline"
+            tone="brand"
+            size="sm"
+            showSpinner={false}
+            percent={progressValue}
+            label={t("theme.progress.inline")}
           />
         </div>
       </Card>

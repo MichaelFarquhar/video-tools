@@ -198,7 +198,10 @@
     },
     "progress": {
       "determinate": "Traitement des flux vidéo...",
-      "indeterminate": "Inspection du fichier source..."
+      "indeterminate": "Inspection du fichier source...",
+      "completed": "Exportation terminée",
+      "inline": "Progression compacte intégrée",
+      "previewAria": "Pourcentage de progression de l'aperçu"
     }
   },
   "ffmpegBanner": {

@@ -198,7 +198,10 @@
     },
     "progress": {
       "determinate": "ビデオストリームを処理中...",
-      "indeterminate": "ソースファイルを検査中..."
+      "indeterminate": "ソースファイルを検査中...",
+      "completed": "エクスポート完了",
+      "inline": "コンパクトなインライン進捗",
+      "previewAria": "プレビュー進捗率"
     }
   },
   "ffmpegBanner": {

@@ -6,41 +6,35 @@ import {
   Settings,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { Link, useLocation } from "wouter";
 import type { FfmpegStatus } from "@lib/ffmpeg";
+import { ROUTES, parseToolId, toolPath } from "../../../App/routes";
 import type { ToolDefinition } from "../../../tools/types";
 import styles from "./Sidebar.module.css";
 
 interface SidebarProps {
   tools: ToolDefinition[];
-  activeId: string;
-  homeId: string;
-  activityId: string;
-  settingsId: string;
-  themeId: string;
   inTauri: boolean;
   ffmpegStatus: FfmpegStatus | null;
-  onSelect: (id: string) => void;
   onRetryFfmpeg: () => void;
 }
 
 export function Sidebar({
   tools,
-  activeId,
-  homeId,
-  activityId,
-  settingsId,
-  themeId,
   inTauri,
   ffmpegStatus,
-  onSelect,
   onRetryFfmpeg,
 }: SidebarProps) {
   const { t } = useTranslation();
-  const activeTool = tools.find((tool) => tool.id === activeId);
-  const isHome = activeId === homeId;
-  const isActivity = activeId === activityId;
-  const isSettings = activeId === settingsId;
-  const isTheme = activeId === themeId;
+  const [location] = useLocation();
+  const activeToolId = parseToolId(location);
+  const activeTool = activeToolId
+    ? tools.find((tool) => tool.id === activeToolId)
+    : undefined;
+  const isHome = location === ROUTES.home;
+  const isActivity = location === ROUTES.activity;
+  const isSettings = location === ROUTES.settings;
+  const isTheme = location === ROUTES.theme;
 
   const statusLedClass =
     !inTauri || ffmpegStatus === null
@@ -67,10 +61,10 @@ export function Sidebar({
 
       <div className={styles.railInner}>
         <nav className={styles.primaryNav} aria-label={t("nav.mainViews")}>
-          <button
-            type="button"
+          <Link
+            href={ROUTES.home}
             className={`${styles.primaryItem} ${isHome ? styles.primaryItemActive : ""}`}
-            onClick={() => onSelect(homeId)}
+            aria-current={isHome ? "page" : undefined}
           >
             <span className={styles.primaryItemLeft}>
               <LayoutGrid
@@ -84,12 +78,12 @@ export function Sidebar({
               className={`${styles.primaryDot} ${isHome ? styles.primaryDotActive : ""}`}
               aria-hidden="true"
             />
-          </button>
+          </Link>
 
-          <button
-            type="button"
+          <Link
+            href={ROUTES.activity}
             className={`${styles.primaryItem} ${isActivity ? styles.primaryItemActive : ""}`}
-            onClick={() => onSelect(activityId)}
+            aria-current={isActivity ? "page" : undefined}
           >
             <span className={styles.primaryItemLeft}>
               <Activity
@@ -103,12 +97,12 @@ export function Sidebar({
               className={`${styles.primaryDot} ${isActivity ? styles.primaryDotActive : ""}`}
               aria-hidden="true"
             />
-          </button>
+          </Link>
 
-          <button
-            type="button"
+          <Link
+            href={ROUTES.settings}
             className={`${styles.primaryItem} ${isSettings ? styles.primaryItemActive : ""}`}
-            onClick={() => onSelect(settingsId)}
+            aria-current={isSettings ? "page" : undefined}
           >
             <span className={styles.primaryItemLeft}>
               <Settings
@@ -122,12 +116,12 @@ export function Sidebar({
               className={`${styles.primaryDot} ${isSettings ? styles.primaryDotActive : ""}`}
               aria-hidden="true"
             />
-          </button>
+          </Link>
 
-          <button
-            type="button"
+          <Link
+            href={ROUTES.theme}
             className={`${styles.primaryItem} ${isTheme ? styles.primaryItemActive : ""}`}
-            onClick={() => onSelect(themeId)}
+            aria-current={isTheme ? "page" : undefined}
           >
             <span className={styles.primaryItemLeft}>
               <Palette
@@ -141,7 +135,7 @@ export function Sidebar({
               className={`${styles.primaryDot} ${isTheme ? styles.primaryDotActive : ""}`}
               aria-hidden="true"
             />
-          </button>
+          </Link>
         </nav>
 
         <div className={styles.modulesBlock}>
@@ -153,14 +147,14 @@ export function Sidebar({
           <nav className={styles.nav} aria-label={t("nav.videoTools")}>
             {tools.map((tool) => {
               const Icon = tool.icon;
-              const isActive = tool.id === activeId;
+              const isActive = tool.id === activeToolId;
               return (
-                <button
+                <Link
                   key={tool.id}
-                  type="button"
+                  href={toolPath(tool.id)}
                   data-tool-color={tool.color}
                   className={`${styles.cartridge} ${isActive ? styles.cartridgeActive : ""}`}
-                  onClick={() => onSelect(tool.id)}
+                  aria-current={isActive ? "page" : undefined}
                 >
                   <span className={styles.iconTile}>
                     <Icon
@@ -172,7 +166,7 @@ export function Sidebar({
                   <span className={styles.cartridgeName}>
                     {t(`tools.${tool.id}.name`)}
                   </span>
-                </button>
+                </Link>
               );
             })}
           </nav>

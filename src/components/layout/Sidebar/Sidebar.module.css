@@ -55,6 +55,7 @@
   font-size: var(--font-size-lg);
   font-weight: var(--font-weight-medium);
   line-height: 1.2;
+  text-decoration: none;
   cursor: pointer;
   transition:
     background var(--transition-base),
@@ -158,6 +159,7 @@
   color: var(--color-text);
   font: inherit;
   text-align: left;
+  text-decoration: none;
   cursor: pointer;
   overflow: hidden;
   transition:

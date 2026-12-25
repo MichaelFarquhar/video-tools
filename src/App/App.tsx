@@ -1,10 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { isTauri } from "@tauri-apps/api/core";
-import { ActivityView } from "@views/ActivityView/ActivityView";
-import { DashboardView } from "@views/DashboardView/DashboardView";
-import { ModuleView } from "@views/ModuleView/ModuleView";
-import { SettingsView } from "@views/SettingsView/SettingsView";
-import { ThemeView } from "@views/ThemeView/ThemeView";
+import { useLocation } from "wouter";
 import { Sidebar } from "../components/layout/Sidebar/Sidebar";
 import { type FfmpegStatus, checkFfmpeg } from "@lib/ffmpeg";
 import {
@@ -15,16 +11,12 @@ import {
   saveSettings,
 } from "@lib/settings";
 import { getVisibleTools } from "../tools/modulePrefs";
-import { TOOLS } from "../tools/registry";
+import { AppRoutes } from "./AppRoutes";
+import { parseToolId } from "./routes";
 import styles from "./App.module.css";
 
-const HOME_ID = "home";
-const ACTIVITY_ID = "activity";
-const SETTINGS_ID = "settings";
-const THEME_ID = "theme";
-
 function App() {
-  const [activeId, setActiveId] = useState<string>(HOME_ID);
+  const [location] = useLocation();
   const [ffmpegStatus, setFfmpegStatus] = useState<FfmpegStatus | null>(null);
   const [settings, setSettings] = useState<AppSettings>(DEFAULT_SETTINGS);
   const inTauri = isTauri();
@@ -98,64 +90,35 @@ function App() {
   }, [inTauri, settings.ffmpegPath, settings.ffprobePath, refreshFfmpeg]);
 
   const visibleTools = getVisibleTools(settings);
-  const activeTool = TOOLS.find((t) => t.id === activeId);
-  const activeToolVisible =
-    activeTool != null && visibleTools.some((tool) => tool.id === activeId);
-
-  useEffect(() => {
-    if (activeTool != null && !activeToolVisible) {
-      setActiveId(HOME_ID);
-    }
-  }, [activeTool, activeToolVisible]);
+  const activeToolId = parseToolId(location);
+  const activeTool = activeToolId
+    ? visibleTools.find((tool) => tool.id === activeToolId)
+    : undefined;
 
   return (
     <div className={styles.appShell}>
       <div className={styles.sidebarSlot}>
         <Sidebar
           tools={visibleTools}
-          activeId={activeId}
-          homeId={HOME_ID}
-          activityId={ACTIVITY_ID}
-          settingsId={SETTINGS_ID}
-          themeId={THEME_ID}
           inTauri={inTauri}
           ffmpegStatus={ffmpegStatus}
-          onSelect={setActiveId}
           onRetryFfmpeg={() => void refreshFfmpeg()}
         />
       </div>
 
       <main
         className={styles.workspace}
-        data-tool-color={activeToolVisible ? activeTool?.color : undefined}
+        data-tool-color={activeTool?.color}
       >
-        {activeTool && activeToolVisible ? (
-          <ModuleView
-            tool={activeTool}
-            ffmpegStatus={ffmpegStatus}
-            settings={settings}
-          />
-        ) : activeId === ACTIVITY_ID ? (
-          <ActivityView />
-        ) : activeId === SETTINGS_ID ? (
-          <SettingsView
-            settings={settings}
-            ffmpegStatus={ffmpegStatus}
-            inTauri={inTauri}
-            onUpdateSettings={handleUpdateSettings}
-            onResetSettings={handleResetSettings}
-            onRetryFfmpeg={() => void refreshFfmpeg()}
-          />
-        ) : activeId === THEME_ID ? (
-          <ThemeView />
-        ) : (
-          <DashboardView
-            tools={visibleTools}
-            ffmpegStatus={ffmpegStatus}
-            onSelectTool={setActiveId}
-            onNavigateSettings={() => setActiveId(SETTINGS_ID)}
-          />
-        )}
+        <AppRoutes
+          visibleTools={visibleTools}
+          ffmpegStatus={ffmpegStatus}
+          settings={settings}
+          inTauri={inTauri}
+          onUpdateSettings={handleUpdateSettings}
+          onResetSettings={handleResetSettings}
+          onRetryFfmpeg={() => void refreshFfmpeg()}
+        />
       </main>
     </div>
   );

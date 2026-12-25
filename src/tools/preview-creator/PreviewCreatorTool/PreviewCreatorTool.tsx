@@ -20,11 +20,11 @@ import { Input } from "@ui/Input/Input";
 import { Select } from "@ui/Select/Select";
 import { ModuleHeaderActions } from "@views/ModuleView/ModuleView";
 import { BottomBar } from "../../../components/layout/BottomBar/BottomBar";
-import { ProgressBar } from "../../../components/ProgressBar/ProgressBar";
+import { ProgressBar } from "@ui/ProgressBar/ProgressBar";
 import { VideoCard } from "../../../components/VideoCard/VideoCard";
 import { VideoDropzone } from "../../../components/VideoDropzone/VideoDropzone";
 import { VideoHeaderActions } from "../../../components/VideoHeaderActions/VideoHeaderActions";
-import { translateBackendError } from "../../../i18n/messages";
+import { translateBackendError } from "@i18n/messages";
 import {
   type CreatePreviewResult,
   type PreviewPlan,

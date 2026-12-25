@@ -1,11 +1,48 @@
-.card {
+.root {
   display: flex;
   flex-direction: column;
   gap: 10px;
+}
+
+.card {
   padding: 14px 16px;
   background: var(--color-surface);
-  border: 1px solid var(--tool-border);
+  border: 1px solid var(--progress-border);
   border-radius: var(--radius);
+}
+
+.inline {
+  gap: 6px;
+}
+
+.toneTool {
+  --progress-color: var(--tool-color);
+  --progress-border: var(--tool-border);
+  --progress-glow: var(--tool-glow);
+}
+
+.toneBrand {
+  --progress-color: var(--color-accent-hover);
+  --progress-border: var(--color-accent-border);
+  --progress-glow: var(--color-accent-glow);
+}
+
+.toneSuccess {
+  --progress-color: var(--color-success);
+  --progress-border: var(--color-success-border);
+  --progress-glow: var(--color-success-soft-md);
+}
+
+.toneWarning {
+  --progress-color: var(--color-warning);
+  --progress-border: var(--color-warning-border);
+  --progress-glow: var(--color-warning-soft-md);
+}
+
+.toneDanger {
+  --progress-color: var(--color-danger);
+  --progress-border: var(--color-danger-border);
+  --progress-glow: var(--color-danger-soft);
 }
 
 .header {
@@ -31,10 +68,18 @@
   white-space: nowrap;
 }
 
+.icon {
+  display: inline-flex;
+  align-items: center;
+  color: var(--progress-color);
+  flex-shrink: 0;
+}
+
 .meta {
   display: inline-flex;
   align-items: center;
   gap: 10px;
+  margin-left: auto;
   flex-shrink: 0;
   font-variant-numeric: tabular-nums;
 }
@@ -49,14 +94,13 @@
   font-size: var(--font-size-sm);
   font-family: var(--font-mono);
   font-weight: var(--font-weight-semibold);
-  color: var(--tool-color);
+  color: var(--progress-color);
   min-width: 36px;
   text-align: right;
 }
 
 .track {
   position: relative;
-  height: 8px;
   width: 100%;
   background: var(--color-surface-recessed);
   border: 1px solid var(--color-border);
@@ -64,11 +108,23 @@
   overflow: hidden;
 }
 
+.sizeSm {
+  height: 5px;
+}
+
+.sizeMd {
+  height: 8px;
+}
+
+.sizeLg {
+  height: 12px;
+}
+
 .fill {
   height: 100%;
-  background: var(--tool-color);
+  background: var(--progress-color);
   border-radius: calc(var(--radius) / 2);
-  box-shadow: 0 0 10px var(--tool-glow);
+  box-shadow: 0 0 10px var(--progress-glow);
   transition: width var(--transition-base) ease-out;
 }
 
@@ -77,9 +133,9 @@
   top: 0;
   bottom: 0;
   width: 35%;
-  background: var(--tool-color);
+  background: var(--progress-color);
   border-radius: calc(var(--radius) / 2);
-  box-shadow: 0 0 10px var(--tool-glow);
+  box-shadow: 0 0 10px var(--progress-glow);
   animation: slide 1.2s ease-in-out infinite;
 }
 
@@ -99,7 +155,7 @@
 }
 
 .spin {
-  color: var(--tool-color);
+  color: var(--progress-color);
   flex-shrink: 0;
   animation: spin 0.9s linear infinite;
 }

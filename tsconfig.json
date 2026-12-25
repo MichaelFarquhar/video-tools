@@ -23,7 +23,9 @@
     /* Path aliases */
     "paths": {
       "@hooks/*": ["./src/hooks/*"],
+      "@i18n/*": ["./src/i18n/*"],
       "@lib/*": ["./src/lib/*"],
+      "@theme/*": ["./src/theme/*"],
       "@ui/*": ["./src/components/ui/*"],
       "@views/*": ["./src/views/*"]
     }

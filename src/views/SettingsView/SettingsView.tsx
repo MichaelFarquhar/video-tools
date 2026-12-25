@@ -45,9 +45,9 @@ import {
   type LanguagePreference,
   getLanguagePreference,
   setLanguagePreference,
-} from "../../i18n/i18n";
-import { SUPPORTED_LANGUAGES, SYSTEM_LANGUAGE } from "../../i18n/languages";
-import { translateBackendError } from "../../i18n/messages";
+} from "@i18n/i18n";
+import { SUPPORTED_LANGUAGES, SYSTEM_LANGUAGE } from "@i18n/languages";
+import { translateBackendError } from "@i18n/messages";
 import type { FfmpegStatus, ImageFormat } from "@lib/ffmpeg";
 import {
   type AppSettings,
